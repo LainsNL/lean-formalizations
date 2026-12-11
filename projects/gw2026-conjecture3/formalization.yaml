@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Even-Order Latin Squares with Pairwise-Intersecting Transversals and No Pinned Entry"
+  description: >-
+    Machine-checked, zero-Mathlib Lean 4.36.0 formalization settling Ghafari–Wanless
+    Conjecture 3 (arXiv:2607.17547v1) in full and strengthening its existence threshold from
+    even n >= 28 down to every even integer n >= 14. All six advertised theorems in
+    Challenge.lean—GW26.conjecture3 (all even n >= 28), GW26.even_ge_16 (zero-sporadic
+    two-family theorem for all even n >= 16), GW26.even_ge_14 (all even n >= 14),
+    GW26.family_4k_ge16_exists (16-row parity-split affine cap for n = 4k >= 16),
+    GW26.family_4k2_ge18_exists (18-row shifted-interval affine cap for n = 4k + 2 >= 18),
+    and GW26.order_14_exists (5-row perturbation of Z_14 modifying 46 cells)—are original
+    constructive results first presented by this project, relying solely on the constructive
+    axioms [propext, Quot.sound]. An accompanying module (GW26.FidelityEquiv) proves logical
+    equivalence with the orthogonal-array set-of-triples definition.
+  authors:
+    - "LainsNL"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "LainsNL"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B15", "68V20"]
+
+sources:
+  - title: "Even-Order Latin Squares with Pairwise-Intersecting Transversals and No Pinned Entry"
+    authors:
+      - "LainsNL"
+    type: "original-proof"
+    location: "projects/gw2026-conjecture3/paper/even_order_latin_squares.pdf"
+    relationship: "other"
+    note: >-
+      First presentation and machine-checked constructive proof of all six advertised
+      theorems in Challenge.lean (GW26.conjecture3, GW26.even_ge_16, GW26.even_ge_14,
+      GW26.family_4k_ge16_exists, GW26.family_4k2_ge18_exists, and GW26.order_14_exists),
+      accompanied by the English and Chinese manuscripts in projects/gw2026-conjecture3/paper/.
+  - title: "Latin squares whose transversals intersect in unusual ways"
+    authors:
+      - "Afsane Ghafari"
+      - "Ian M. Wanless"
+    contributors:
+      - name: "Nick Wormald"
+        role: "problem-proposer"
+    id: "https://arxiv.org/abs/2607.17547v1"
+    type: "article"
+    location: "arXiv:2607.17547v1 (July 2026)"
+    relationship: "background"
+    note: >-
+      Source of Conjecture 3 (answering Nick Wormald's question for even n >= 28), verified
+      computationally in that preprint only for n = 28 and even 32 <= n <= 10,000 (leaving
+      n = 30 and all n > 10,000 open). All six advertised theorems in Challenge.lean present
+      new constructive proofs first developed by this project rather than formalizing a proof
+      from arXiv:2607.17547v1.
+  - title: "Latin squares with restricted transversals"
+    authors:
+      - "Judith Egan"
+      - "Ian M. Wanless"
+    id: "https://doi.org/10.1002/jcd.20297"
+    type: "article"
+    location: "Journal of Combinatorial Designs 20 (2012), no. 2, 124-141"
+    relationship: "background"
+    note: >-
+      Background classification establishing nonexistence of good Latin squares for even n <= 8.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All six advertised theorems in Challenge.lean (GW26.conjecture3, GW26.even_ge_16,
+    GW26.even_ge_14, GW26.family_4k_ge16_exists, GW26.family_4k2_ge18_exists, and
+    GW26.order_14_exists) are completely formalized in Lean 4.36.0 (Init only, no Mathlib)
+    with zero sorry and only [propext, Quot.sound]. Even orders n = 10 and n = 12 remain open
+    and are outside the scope of these formalized results.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gemini"]
+      framework: "agent"
+      tool_setup: "Human-directed multi-round construction synthesis, Lean 4 formalization, and independent multi-kernel verification."
+      cost:
+        wall_time: "multi-round iterative construction and formal proof development"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Constructive zero-Mathlib proof engineering using shifted Nat arithmetic and branchless affine transversal caps."
+  spend_usd: "subscription-based"
+  notes: "All advertised proofs depend strictly on [propext, Quot.sound] with zero Classical.choice and zero external dependencies."
+
+fidelity:
+  divergences: >-
+    none known; GW26.FidelityEquiv proves logical equivalence between the functional
+    Fin n -> Fin n -> Fin n definitions in GW26.Spec and the set-of-triples orthogonal-array
+    encoding (and verifies that 0-transversal Latin squares are rejected by GW26.GoodLatinSquare).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "LainsNL"
+  notes: >-
+    Verified locally with lake build, #print axioms, leanchecker, leanchecker-paranoid,
+    nanoda_bin, con-ron, con-leche, Challenge/Solution export AST comparison, and Palomar
+    source requirement checks; bwrap-sandboxed lake comparator runs in Linux CI.
+
+alignment:
+  namespace: "GW26"
+  statements:
+    - source: "Original constructive resolution of Ghafari–Wanless Conjecture 3 (even n >= 28)"
+      lean: "GW26.conjecture3"
+      module: "Solution"
+      status: "proved"
+      note: "First proved by this project; immediate corollary of GW26.even_ge_16."
+    - source: "Original unified two-family theorem (all even n >= 16, zero sporadic cases)"
+      lean: "GW26.even_ge_16"
+      module: "Solution"
+      status: "proved"
+      note: "First proved by this project; combines GW26.family_4k_ge16_exists and GW26.family_4k2_ge18_exists."
+    - source: "Original gap-free existence theorem (all even n >= 14)"
+      lean: "GW26.even_ge_14"
+      module: "Solution"
+      status: "proved"
+      note: "First proved by this project; combines GW26.even_ge_16 with GW26.order_14_exists."
+    - source: "Original uniform construction for n = 4k >= 16 (k >= 4)"
+      lean: "GW26.family_4k_ge16_exists"
+      module: "Solution"
+      status: "proved"
+      note: "16-row parity-split affine cap family with singleton pairwise witness intersections."
+    - source: "Original uniform construction for n = 4k + 2 >= 18 (k >= 4)"
+      lean: "GW26.family_4k2_ge18_exists"
+      module: "Solution"
+      status: "proved"
+      note: "18-row shifted-interval affine cap family with empty triple intersection."
+    - source: "Original explicit order-14 construction (n = 14)"
+      lean: "GW26.order_14_exists"
+      module: "Solution"
+      status: "proved"
+      note: "5-row perturbation of Z_14 modifying 46 cells with singleton pairwise witness intersections."
+
+acknowledgements: "Lean 4, the Palomar Registry, and the authors of arXiv:2607.17547v1."

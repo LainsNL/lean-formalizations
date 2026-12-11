@@ -1,0 +1,14 @@
+name = "GW26"
+version = "0.1.0"
+defaultTargets = ["GW26", "Challenge", "Solution"]
+
+[[lean_lib]]
+name = "GW26"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

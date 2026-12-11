@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GW26.conjecture3",
+    "GW26.even_ge_16",
+    "GW26.even_ge_14",
+    "GW26.family_4k_ge16_exists",
+    "GW26.family_4k2_ge18_exists",
+    "GW26.order_14_exists"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound"],
+  "enable_nanoda": true
+}

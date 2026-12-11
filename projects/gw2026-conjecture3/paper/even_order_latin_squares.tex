@@ -1,0 +1,1134 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm,headheight=14pt]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta,positioning}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{24,68,118}
+\definecolor{softbg}{RGB}{242,246,251}
+\definecolor{tradebg}{RGB}{252,239,224}
+\definecolor{bulkbg}{RGB}{231,243,235}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Even-Order Latin Squares with Pairwise-Intersecting Transversals and No Pinned Entry},
+  pdfauthor={LainsNL},
+  pdfsubject={Combinatorics (05B15)}
+}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\captionsetup{font=small,labelfont={bf,color=accent},skip=5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Even-Order Latin Squares with Intersecting Transversals and No Pinned Entry}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{problem}[theorem]{Problem}
+
+\theoremstyle{remark}
+\newtheorem{openprob}[theorem]{Open Problem}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\lowC}{\mathcal{L}_C}
+\newcommand{\lowS}{\mathcal{L}_S}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{\vspace{-1.0em}\textbf{\Large Even-Order Latin Squares with Pairwise-Intersecting\\[2pt] Transversals and No Pinned Entry}}
+\author{LainsNL}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\vspace{-0.6em}
+
+\begin{abstract}
+\noindent
+A \emph{pinned entry} of a Latin square is an entry that belongs to every transversal. Answering a question of Wormald, Ghafari and Wanless recently conjectured (\texttt{arXiv:2607.17547v1}, Conjecture~3) that for every even integer $n \ge 28$ there exists a Latin square of order $n$ admitting at least one transversal, no two disjoint transversals, and no pinned entry, and checked this computationally for $n = 28$ and $32 \le n \le 10\,000$.
+
+We prove this conjecture in full and lower the threshold to every even integer $n \ge 14$. Our proof is completely explicit and elementary, combining the cyclic displacement-sum congruence with a three-peak pigeonhole criterion and branchless affine transversal caps:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item a single uniform family with a $16$-row parity-split affine cap covering all $n = 4k \ge 16$ (modifying $7$ head rows with $14$ local trade entries), whose three witness transversals meet pairwise in singletons;
+  \item a single uniform family with an $18$-row shifted-interval affine cap covering all $n = 4k + 2 \ge 18$ (modifying $6$ head rows with a single $5 \times 6$ integer trade of $20$ changed entries); and
+  \item an explicit minimal-height $5$-row perturbation of the cyclic square of order $14$ ($46$ modified entries), whose three witness transversals likewise meet pairwise in singletons.
+\end{itemize}
+Together with the known nonexistence for even $n \le 8$ (Egan and Wanless, 2012), this leaves only the two even orders $n = 10$ and $n = 12$ open across all even integers. We conclude with elementary algebraic obstructions, a summary of exhaustive structural exclusions across cyclic, dicyclic, multi-axis cross, and sparse-trade regimes at orders $10$, $11$, and $12$, the tightest empirical near-miss frontiers found, and two structural phenomena explaining why order~$12$ narrowly resists unpinned intersection.
+
+\medskip
+\noindent\textbf{MSC 2020:} 05B15. \quad
+\textbf{Keywords:} Latin square, transversal, disjoint transversals, pinned entry, Latin trade.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{Latin square} of order $n$ is an $n \times n$ array filled with $n$ symbols such that each symbol occurs exactly once in every row and exactly once in every column. A \emph{transversal} is a selection of $n$ cells, one from each row and one from each column, containing each symbol exactly once. The existence and abundance of transversals have been central to combinatorial design theory since Euler and Ryser~\cite{Rys51}; see Wanless~\cite{Wan11} and Montgomery~\cite{Mon24} for comprehensive surveys.
+
+Although asymptotically almost every Latin square decomposes completely into disjoint transversals (Bowtell and Montgomery~\cite{BM26}, preprint), individual squares of even order can behave very differently. By a classical parity argument of Euler (extended by Mann~\cite{M44}), the Cayley table of the cyclic group $\Z_n$ has no transversal whenever $n$ is even; see also~\cite{CW10,CW17,Wan04}. Even when transversals exist, they can be severely constrained: Ghafari and Wanless~\cite{GW24} (preprint) constructed, for every even $n \ge 10$, a Latin square of order $n$ with at least $\lfloor n/6 \rfloor$ \emph{pinned entries}, meaning entries shared by every transversal. Any square with a pinned entry trivially lacks two disjoint transversals.
+
+Nick Wormald asked whether even-order Latin squares with transversals can fail to contain two disjoint transversals \emph{without} possessing any pinned entry. Formally, let us call a Latin square $L$ of order $n$ \emph{good} if:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $L$ admits at least one transversal;
+  \item every two transversals of $L$ share at least one cell (no two disjoint transversals); and
+  \item no cell of $L$ belongs to every transversal (no pinned entry).
+\end{enumerate}
+(Note that condition~(1) is essential, since a square with no transversals would satisfy~(2) and~(3) vacuously. Moreover, conditions~(1)--(3) immediately force $L$ to possess at least three distinct transversals.) In a recent preprint, Ghafari and Wanless~\cite{GW26} proposed the following conjecture.
+
+\begin{conjecture}[Ghafari and Wanless~{\cite[Conjecture~3]{GW26}}]\label{conj:gw}
+For every even integer $n \ge 28$, there exists a good Latin square of order $n$.
+\end{conjecture}
+
+Using a randomised transversal-finding algorithm applied to perturbations of cyclic squares, Ghafari and Wanless~\cite{GW26} established the existence of good Latin squares for $n = 28$ and for all even $n$ with $32 \le n \le 10\,000$ (leaving $n = 30$ and all even $n > 10\,000$ open), and noted that by the exhaustive classification through order~$9$ of Egan and Wanless~\cite{EW12}, no good Latin square exists for even $n \le 8$. (For odd orders, no small analogue applies directly to cyclic tables because odd cyclic squares decompose into disjoint transversals; our focus here is strictly on even orders, though odd orders with unpinned intersecting transversals behave quite differently.)
+
+Our main result settles Conjecture~\ref{conj:gw} completely and pushes the existence threshold fourteen units lower, to $n = 14$, with no sporadic exceptions above $14$.
+
+\begin{theorem}\label{thm:main}
+For every even integer $n \ge 14$, there exists a good Latin square of order $n$.
+\end{theorem}
+
+Theorem~\ref{thm:main} follows immediately from three explicit, self-contained constructions.
+
+\begin{theorem}[Congruence class $n \equiv 0 \pmod 4$]\label{thm:4k}
+For every integer $k \ge 4$, the Latin square $M_{4k}$ of order $n = 4k$ defined in Section~\ref{sec:4k} is good. It modifies only $7$ head rows (via even-column transpositions and two disjoint integer trades totaling $14$ altered cells) together with $k - 4$ uniform bulk swaps, and admits three explicit transversals $T_0, T_1, T_2$ from a single branchless $16$-row parity-split affine cap such that $|T_i \cap T_j| = 1$ for all $0 \le i < j \le 2$ and $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{theorem}
+
+\begin{theorem}[Congruence class $n \equiv 2 \pmod 4$]\label{thm:4k2}
+For every integer $k \ge 4$, the Latin square $N_{4k+2}$ of order $n = 4k + 2$ defined in Section~\ref{sec:4k2} is good. It modifies only $6$ head rows (via an even-column $3$-cycle, one transposition, and a single $5 \times 6$ integer trade of $20$ altered cells) together with $k - 4$ uniform bulk swaps, and admits three explicit transversals $T_0, T_1, T_2$ from a single branchless $18$-row shifted-interval affine cap such that $(|T_0 \cap T_1|, |T_0 \cap T_2|, |T_1 \cap T_2|) = (2, 2, 1)$ and $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{theorem}
+
+\begin{theorem}[Order $n = 14$]\label{thm:14}
+The Latin square $L_{14}$ of order $14$ defined in Section~\ref{sec:14} is good. It differs from the cyclic addition table of $\Z_{14}$ in only $46$ cells, all supported in rows $\{0, 1, 2, 3, 4\}$, and admits three explicit transversals $T_0, T_1, T_2$ with $|T_i \cap T_j| = 1$ for all $0 \le i < j \le 2$ and $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{theorem}
+
+Combining Theorems~\ref{thm:4k} and~\ref{thm:4k2} covers \emph{every} even integer $n \ge 16$ using only two branchless families and zero sporadic cases; Theorem~\ref{thm:14} adds $n = 14$. Compared with Conjecture~\ref{conj:gw}, seven additional even orders ($n = 14, 16, 18, 20, 22, 24, 26$) are resolved alongside $n = 30$ and all even $n > 10\,000$. Table~\ref{tab:overview} summarizes the three constructions, and Figure~\ref{fig:schematic} displays the shared row decomposition of $M_{4k}$ and $N_{4k+2}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of the three explicit constructions proving Theorem~\ref{thm:main}. Here $m = k - 4 \ge 0$, head rows are the modified rows inside the fixed cap, and overlap sizes denote $(|T_0 \cap T_1|, |T_0 \cap T_2|, |T_1 \cap T_2|)$.}\label{tab:overview}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Square & Orders covered & Head / cap rows & Total $[\sum \ell_r, \sum u_r]$ & Pairwise overlaps \\
+\midrule
+$M_{4k}$ & $n = 4m+16 \ge 16$ & $7$ / $16$ & $[-(2m+7),\, 2m+9]$ & $(1, 1, 1)$ for all $m \ge 0$ \\
+$N_{4k+2}$ & $n = 4m+18 \ge 18$ & $6$ / $18$ & $[-(2m+7),\, 2m+10]$ & $(2, 2, 1)$ for all $m \ge 0$ \\
+$L_{14}$ & $n = 14$ & $5$ / $14$ & $[-6,\, 8]$ & $(1, 1, 1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=accent!80, line width=0.7pt, minimum height=0.95cm, align=center}
+]
+  % Left: Family M_{4k}
+  \node[font=\small\bfseries, color=accent] at (3.25, 1.05) {Family $M_{4k}$ ($n = 4m + 16$, $m \ge 0$)};
+  \node[box, fill=softbg, minimum width=2.45cm] (mhead) at (1.225, 0) {Head rows\\$0 \dots 6$};
+  \node[draw=orange!70!black, fill=tradebg, line width=0.6pt, font=\scriptsize, inner sep=2pt] at (1.225, -0.78) {trades in $\{6\dots 11\}$};
+  \node[box, fill=white, minimum width=1.65cm, right=0pt of mhead] (mpad) {Zero rows\\$7 \dots 15$};
+  \node[box, fill=bulkbg, minimum width=2.4cm, right=0pt of mpad] (mbulk) {$m$ bulk blocks\\$16 \dots 4m{+}15$};
+  \draw[decorate, line width=0.6pt, accent, <->] (0, 0.62) -- (4.1, 0.62) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$16$-row parity-split cap};
+  \draw[line width=0.6pt, green!40!black, <->] (4.1, 0.62) -- (6.5, 0.62) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$4t$ swaps};
+
+  % Right: Family N_{4k+2}
+  \node[font=\small\bfseries, color=accent] at (11.15, 1.05) {Family $N_{4k+2}$ ($n = 4m + 18$, $m \ge 0$)};
+  \node[box, fill=softbg, minimum width=2.15cm] (nhead) at (8.775, 0) {Head rows\\$0 \dots 5$};
+  \node[draw=orange!70!black, fill=tradebg, line width=0.6pt, font=\scriptsize, inner sep=2pt] at (8.775, -0.78) {$5\times 6$ trade in $\{6\dots 11\}$};
+  \node[box, fill=white, minimum width=2.15cm, right=0pt of nhead] (npad) {Zero rows\\$6 \dots 17$};
+  \node[box, fill=bulkbg, minimum width=2.4cm, right=0pt of npad] (nbulk) {$m$ bulk blocks\\$18 \dots 4m{+}17$};
+  \draw[line width=0.6pt, accent, <->] (7.7, 0.62) -- (12.0, 0.62) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$18$-row shifted-interval cap};
+  \draw[line width=0.6pt, green!40!black, <->] (12.0, 0.62) -- (14.4, 0.62) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$4t$ swaps};
+\end{tikzpicture}
+\caption{Uniform row decomposition of $M_{4k}$ and $N_{4k+2}$. In both families the even-column background is perturbed only on the head and $4$-row bulk blocks, while the local integer trades sit inside columns $\{6, \dots, 11\}$ and are completely decoupled from $m$.}\label{fig:schematic}
+\end{figure}
+
+Our constructions improve on earlier perturbations of $\Z_n$ in two structural ways. First, rather than using periodic divisor swaps of modulus $d = 3$ or $d = 4$ (whose interaction with the half-period $n/2$ typically forces $k \bmod 2$ branching and pushes the head height up to $12$--$15$ rows), both $M_{4k}$ and $N_{4k+2}$ use \emph{purely modulo-$2$} periodic backgrounds combined with tiny literal $\Z$-valid trades shifted to columns $\{6, \dots, 11\}$. Second, to certify unpinnedness uniformly without solving a new matching problem for each $n$, each transversal is built by splitting a fixed cap table into a \emph{low} piece (independent of $m$) and a \emph{high} piece (shifted rigidly by $+2m$), stitched cleanly into a linear bulk traversal. In $N_{4k+2}$, mixing one high-shifted cap ($e_1 = 2m + 10$) with two low-shifted caps ($e_0 = 2, e_2 = 0$) achieves a surplus of $+3$ above the minimum needed amplitude and reaches all the way down to $n = 18$.
+
+Finally, in Sections~\ref{sec:remarks} and~\ref{sec:exclusions12}, we examine the remaining small orders $n = 10$, $11$, and $12$. We establish elementary algebraic barriers showing that standard divisor-swap assemblies require $n \ge 26$ (Proposition~\ref{prop:divswap}), that modulo-$4$ quotient row-peak certificates fail at $n = 12$ (Proposition~\ref{prop:mod4-12}), that no $+(m,m,m)$-autotopic Latin square of order $n = 4m$ ($m$ odd) exists (Proposition~\ref{prop:333-nonexist}), and that for every $n = 3k$, reducing cyclic displacements modulo~$3$ neither obstructs $L_0$ itself nor permits either of the two minimal defect-elimination patterns in any Latin square (Lemma~\ref{lem:no-mod3-parity}). These results are complemented by exhaustive orbit, multi-axis cross, dicyclic, and sparse-trade exclusions, together with the tightest empirical near-miss witnesses and a structural anatomy of the order-$12$ boundary.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout the paper, for a positive integer $n$, we index the rows, columns, and symbols of a Latin square $L$ of order $n$ by $\{0, 1, \dots, n - 1\}$, identified with $\Z_n$ when reducing modulo $n$. We write $x \bmod n$ for the unique remainder of $x \in \Z$ in $\{0, 1, \dots, n - 1\}$, and denote the cyclic addition table by $L_0(r, c) = (r + c) \bmod n$. A transversal is represented as a bijection $T : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ such that $r \mapsto L(r, T(r))$ is also a bijection; we identify $T$ with its set of cells $\{(r, T(r)) : 0 \le r < n\}$.
+
+Every Latin square $L$ of order $n$ can be written in the form
+\begin{equation}\label{eq:disp}
+  L(r, c) = (r + c + \Delta(r, c)) \bmod n
+\end{equation}
+for a chosen integer \emph{displacement function} $\Delta : \{0, \dots, n-1\}^2 \to \Z$. The classical Euler--Mann parity obstruction takes the following quantitative form (cf.~\cite{CW17,GW26}).
+
+\begin{lemma}[Displacement-sum congruence]\label{lem:mod}
+Let $n = 2m$ be a positive even integer, and let $L$ be a Latin square of order $n$ represented by~\eqref{eq:disp} with integer displacement $\Delta$. Then every transversal $T$ of $L$ satisfies
+\[
+  \sum_{r=0}^{n-1} \Delta(r, T(r)) \equiv m \pmod{2m}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since both $r \mapsto T(r)$ and $r \mapsto L(r, T(r))$ are permutations of $\{0, 1, \dots, n - 1\}$, summing the congruences $L(r, T(r)) \equiv r + T(r) + \Delta(r, T(r)) \pmod{n}$ over all $r \in \{0, \dots, n - 1\}$ yields
+\[
+  \sum_{r=0}^{n-1} \Delta(r, T(r)) \equiv -\sum_{r=0}^{n-1} r = -\frac{2m(2m - 1)}{2} = m - 2m^2 \equiv m \pmod{2m}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Three-peak criterion]\label{lem:3peak}
+Let $n = 2m$ be a positive even integer and let $L$ be a Latin square of order $n$ with integer displacement $\Delta$. Suppose there exist integers $\ell_r \le u_r$ ($0 \le r < n$) such that $\ell_r \le \Delta(r, c) \le u_r$ for all $r, c \in \{0, \dots, n - 1\}$, satisfying
+\[
+  \sum_{r=0}^{n-1} \ell_r > -m
+  \qquad\text{and}\qquad
+  \sum_{r=0}^{n-1} u_r < 3m.
+\]
+Suppose further that there exist three distinct rows $r_0, r_1, r_2$, columns $c_0, c_1, c_2$, and positive integers $\delta_0, \delta_1, \delta_2$ such that for each $i \in \{0, 1, 2\}$,
+\[
+  \Delta(r_i, c) \le u_{r_i} - \delta_i \quad \text{for all } c \ne c_i,
+\]
+and $\sum_{r=0}^{n-1} u_r - \delta_i - \delta_j < m$ for all $0 \le i < j \le 2$. Then every transversal of $L$ contains at least two of the three \emph{peak cells} $(r_0, c_0), (r_1, c_1), (r_2, c_2)$. In particular, $L$ has no two disjoint transversals.
+\end{lemma}
+
+\begin{proof}
+Let $T$ be any transversal of $L$, and write $S = \sum_{r=0}^{n-1} \Delta(r, T(r))$. By assumption,
+\[
+  -m < \sum_{r=0}^{n-1} \ell_r \le S \le \sum_{r=0}^{n-1} u_r < 3m.
+\]
+The unique integer strictly between $-m$ and $3m$ that is congruent to $m$ modulo $2m$ is $m$ itself, so Lemma~\ref{lem:mod} forces $S = m$. If $T$ omitted two distinct peak cells $(r_i, c_i)$ and $(r_j, c_j)$ ($i < j$), then we would have $\Delta(r_i, T(r_i)) \le u_{r_i} - \delta_i$ and $\Delta(r_j, T(r_j)) \le u_{r_j} - \delta_j$, while $\Delta(r, T(r)) \le u_r$ for all remaining rows $r$, giving
+\[
+  m = S \le \sum_{r=0}^{n-1} u_r - \delta_i - \delta_j < m,
+\]
+a contradiction. Thus every transversal intersects $P = \{(r_0, c_0), (r_1, c_1), (r_2, c_2)\}$ in at least two elements. For any two transversals $T_1, T_2$, the pigeonhole principle gives $|T_1 \cap T_2| \ge |T_1 \cap P| + |T_2 \cap P| - |P| \ge 2 + 2 - 3 = 1$.
+\end{proof}
+
+\begin{lemma}[Unpinning via three transversals]\label{lem:unpin}
+If a Latin square $L$ admits three transversals $T_0, T_1, T_2$ such that $T_0 \cap T_1 \cap T_2 = \emptyset$, then $L$ has at least one transversal and no pinned entry.
+\end{lemma}
+
+\begin{proof}
+Existence is witnessed by $T_0$. For any cell $(r, c)$, the condition $T_0 \cap T_1 \cap T_2 = \emptyset$ yields some $q \in \{0, 1, 2\}$ with $T_q(r) \ne c$, so $(r, c)$ is not pinned.
+\end{proof}
+
+To verify Latinness simultaneously for all $n$ in an arithmetic progression, we compose two elementary operations.
+
+\begin{lemma}[Residue-class row permutations and literal $\Z$-trades]\label{lem:latin-ops}
+Let $d \ge 2$ divide $n$, and let $\pi$ be a permutation of $\{0, \dots, n - 1\}$ such that $\pi(r) \equiv r \pmod d$ for all $r$.
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item Defining $B(r, c) = L_0(\pi(r), c)$ when $c \equiv 0 \pmod d$ and $B(r, c) = L_0(r, c)$ otherwise produces a Latin square $B$ of order $n$, with integer displacement $\Delta_{\mathrm{bg}}(r, c) = \pi(r) - r$ for $c \equiv 0 \pmod d$ and $0$ otherwise.
+  \item More generally, for any Latin square $B(r, c) = (r + c + \Delta_B(r, c)) \bmod n$, let $I, J \subseteq \{0, \dots, n - 1\}$ be subsets and suppose $\widetilde{\Delta} : I \times J \to \Z$ satisfies the following \emph{literal $\Z$-trade} identity (without reduction modulo $n$):
+  \begin{align*}
+    \{\!\{ r + c + \widetilde{\Delta}(r, c) : c \in J \}\!\}
+      &= \{\!\{ r + c + \Delta_B(r, c) : c \in J \}\!\}
+      && \text{for every } r \in I, \\
+    \{\!\{ r + c + \widetilde{\Delta}(r, c) : r \in I \}\!\}
+      &= \{\!\{ r + c + \Delta_B(r, c) : r \in I \}\!\}
+      && \text{for every } c \in J,
+  \end{align*}
+  where $\{\!\{\cdot\}\!\}$ denotes a multiset. Then replacing $\Delta_B$ by $\widetilde{\Delta}$ on $I \times J$ produces a Latin square $L$ of order $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), every column $c$ of $B$ is either identical to column $c$ of $L_0$ (if $d \nmid c$) or obtained by permuting its entries via $\pi$ (if $d \mid c$), hence is a bijection. In any row $r$, as $c$ ranges over $\{c : d \mid c\}$, the values $(\pi(r) + c) \bmod n$ exhaust the residue class of $\pi(r) \equiv r \pmod d$, because $d \mid n$; the remaining columns $d \nmid c$ contribute $(r + c) \bmod n$, exhausting all other residue classes modulo $d$. Hence every row of $B$ is a bijection.
+
+For~(2), reducing the equal multisets modulo $n$ shows that $L$ has the same multiset of symbols as $B$ in every row $r$ (restricted to $J$, hence across all of $\Z_n$) and in every column $c$ (restricted to $I$, hence across all of $\Z_n$). Since $B$ is Latin, so is $L$.
+\end{proof}
+
+Note the key advantage of part~(2): a literal $\Z$-trade identity on fixed sets $I, J$ is checked \emph{once} in $\Z$, and then holds automatically modulo $n$ for every $n > \max(I \cup J)$ with $d \mid n$ (provided $I \cup J \neq \emptyset$ and $\pi|_I$ is independent of $n$) without any wrap-around condition on the symbols $r + c + \widetilde{\Delta}(r, c)$.
+
+Finally, the following quick observation clarifies the design of our modulo-$2$ backgrounds in Sections~\ref{sec:4k}--\ref{sec:14}.
+
+\begin{proposition}[Parity of modulo-$2$ background amplitude]\label{prop:mod2-parity}
+Let $n$ be a positive even integer, set $d = 2$, and let $\pi$ be a permutation of $\{0, \dots, n - 1\}$ satisfying $\pi(r) \equiv r \pmod 2$ for all $r$. For $\Delta_{\mathrm{bg}}$ as in Lemma~\ref{lem:latin-ops}\textup{(1)}, set $\ell_r^{\mathrm{bg}} = \min\{0, \pi(r) - r\}$ and $u_r^{\mathrm{bg}} = \max\{0, \pi(r) - r\}$. Then
+\[
+  \sum_{r=0}^{n-1} u_r^{\mathrm{bg}} = -\sum_{r=0}^{n-1} \ell_r^{\mathrm{bg}} = \frac{1}{2} \sum_{r=0}^{n-1} |\pi(r) - r| \in 2\Z_{\ge 0}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $\pi$ is a bijection, $\sum_r (\pi(r) - r) = 0$, so $\sum_r u_r^{\mathrm{bg}} = -\sum_r \ell_r^{\mathrm{bg}} = \frac{1}{2}\sum_r |\pi(r) - r|$. Write $\pi(r) - r = 2t_r$ with $t_r \in \Z$ and $\sum_r t_r = 0$. Then $\sum_r u_r^{\mathrm{bg}} = \sum_{t_r > 0} 2t_r$ is even.
+\end{proof}
+
+\section{A Branchless Family for All \texorpdfstring{$n = 4k \ge 16$}{n = 4k >= 16}}\label{sec:4k}
+
+Let $k \ge 4$, write $m = k - 4 \ge 0$, and set $n = 4k = 4m + 16$ (so $n/2 = 2m + 8$).
+
+\subsection{Definition and Latinness of $M_{4k}$}
+
+\begin{construction}\label{con:4k}
+Define the integer displacement $\Delta^{(1)}_m : \{0, \dots, n - 1\}^2 \to \{-2, -1, 0, 1, 2, 3\}$ in two steps:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Background swaps.} Let $\pi$ be the product of disjoint even-step transpositions
+  \[
+    (0\ 2)(1\ 3)(4\ 6) \prod_{t=0}^{m-1} (16 + 4t \;\; 18 + 4t).
+  \]
+  On even columns $c$, set $\Delta_{\mathrm{bg}}(r, c) = \pi(r) - r$ (which is $+2$ for $r \in \{0, 1, 4\}$ and $r = 16 + 4t$, $-2$ for $r \in \{2, 3, 6\}$ and $r = 18 + 4t$, and $0$ otherwise); on odd columns $c$, set $\Delta_{\mathrm{bg}}(r, c) = 0$.
+  \item \emph{Two disjoint literal $\Z$-trades.} On the boxes $I_A \times J_A = \{0, 1, 2\} \times \{6, 7, 8, 9\}$ and $I_B \times J_B = \{4, 5\} \times \{10, 11\}$, override $\Delta_{\mathrm{bg}}$ by the values $\Delta^{(1)}_m(r, c)$ given in Table~\ref{tab:trades-4k}. (Two cells of $I_A \times J_A$, namely $(0, 7)$ and $(2, 6)$, retain their background values $0$ and $-2$, so exactly $10 + 4 = 14$ entries are altered in Step~2.)
+\end{enumerate}
+Set $M_{4k}(r, c) = (r + c + \Delta^{(1)}_m(r, c)) \bmod n$.
+\end{construction}
+
+\begin{table}[!htbp]
+\centering
+\caption{The two disjoint literal $\Z$-trades in Construction~\ref{con:4k}: $T_A$ on $\{0, 1, 2\} \times \{6, 7, 8, 9\}$ (top, $10$ changed cells) and $T_B$ on $\{4, 5\} \times \{10, 11\}$ (bottom, $4$ changed cells). Left: pre-trade integers $r + c + \Delta_{\mathrm{bg}}$; center: post-trade displacements $\Delta^{(1)}_m$; right: post-trade integers $r + c + \Delta^{(1)}_m$.}\label{tab:trades-4k}
+\small
+\begin{tabular}{@{}r cccc c cccc c cccc@{}}
+\toprule
+& \multicolumn{4}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{4}{c}{$\Delta^{(1)}_m(r, c)$} && \multicolumn{4}{c}{$r + c + \Delta^{(1)}_m$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r \backslash c$ & $6$ & $7$ & $8$ & $9$ && $6$ & $7$ & $8$ & $9$ && $6$ & $7$ & $8$ & $9$ \\
+\midrule
+$0$ & $8$ & $7$ & $10$ & $9$ && $+3$ & $0$ & $0$ & $+1$ && $9$ & $7$ & $8$ & $10$ \\
+$1$ & $9$ & $8$ & $11$ & $10$ && $+1$ & $+1$ & $+1$ & $+1$ && $8$ & $9$ & $10$ & $11$ \\
+$2$ & $6$ & $9$ & $8$ & $11$ && $-2$ & $-1$ & $+1$ & $-2$ && $6$ & $8$ & $11$ & $9$ \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}r cc c cc c cc@{}}
+\toprule
+& \multicolumn{2}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{2}{c}{$\Delta^{(1)}_m(r, c)$} && \multicolumn{2}{c}{$r + c + \Delta^{(1)}_m$} \\
+\cmidrule{2-3}\cmidrule{5-6}\cmidrule{8-9}
+$r \backslash c$ & $10$ & $11$ && $10$ & $11$ && $10$ & $11$ \\
+\midrule
+$4$ & $16$ & $15$ && $+1$ & $+1$ && $15$ & $16$ \\
+$5$ & $15$ & $16$ && $+1$ & $-1$ && $16$ & $15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k-nodisj}
+For every $m \ge 0$, the array $M_{4k}$ ($n = 4m + 16$) is a Latin square with no two disjoint transversals.
+\end{lemma}
+
+\begin{proof}
+Since $n \ge 16$, both trade boxes lie inside $\{0, \dots, 5\} \times \{6, \dots, 11\} \subset \{0, \dots, n - 1\}^2$ and are disjoint from each other and from the bulk rows $r \ge 16$. Every transposition in $\pi$ connects rows of the same parity, and direct inspection of Table~\ref{tab:trades-4k} verifies identical row multisets and identical column multisets in $\Z$ before and after replacing $T_A$ (row multisets $\{7, 8, 9, 10\}$, $\{8, 9, 10, 11\}$, $\{6, 8, 9, 11\}$; column multisets $\{6, 8, 9\}$, $\{7, 8, 9\}$, $\{8, 10, 11\}$, $\{9, 10, 11\}$) and $T_B$ (row multisets $\{15, 16\}$, $\{15, 16\}$; column multisets $\{15, 16\}$, $\{15, 16\}$). Two applications of Lemma~\ref{lem:latin-ops} prove that $M_{4k}$ is a Latin square.
+
+Next, inspect the row extrema $\ell_r \le \Delta^{(1)}_m(r, c) \le u_r$ across all $c \in \{0, \dots, n - 1\}$:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item For head rows $r = 0, 1, 2, 3, 4, 5, 6$, we have
+  \[
+    (\ell_0, \dots, \ell_6) = (0, 0, -2, -2, 0, -1, -2), \qquad
+    (u_0, \dots, u_6) = (3, 2, 1, 0, 2, 1, 0),
+  \]
+  summing to $-7$ and $+9$, respectively.
+  \item Rows $r \in \{7, \dots, 15\}$ are untouched: $\ell_r = u_r = 0$.
+  \item For each bulk block $t \in \{0, \dots, m - 1\}$, row $16 + 4t$ has $(\ell_r, u_r) = (0, 2)$, row $18 + 4t$ has $(\ell_r, u_r) = (-2, 0)$, and rows $17 + 4t, 19 + 4t$ have $(\ell_r, u_r) = (0, 0)$.
+\end{itemize}
+Therefore $\sum_{r=0}^{n-1} \ell_r = -(2m + 7) > -(2m + 8) = -n/2$ and $\sum_{r=0}^{n-1} u_r = 2m + 9 < 6m + 24 = 3n/2$. Moreover, in each of the three rows $r_0 = 0, r_1 = 2, r_2 = 5$, the upper bound $u_{r_i}$ is attained at a \emph{unique} column inside $\{6, \dots, 11\}$ (since outside the trade boxes the background maxima on rows $0, 2, 5$ are $2, 0, 0$, respectively):
+\[
+  p_0 = (0, 6) \;\; (\Delta = 3), \qquad
+  p_1 = (2, 8) \;\; (\Delta = 1), \qquad
+  p_2 = (5, 10) \;\; (\Delta = 1),
+\]
+each with drop $\delta_i = 1$. Since $\sum_r u_r - \delta_i - \delta_j = (2m + 9) - 2 = 2m + 7 < 2m + 8 = n/2$, Lemma~\ref{lem:3peak} implies that $M_{4k}$ has no two disjoint transversals.
+\end{proof}
+
+\subsection{Three Uniform Witness Transversals via a Parity-Split Cap}
+
+Define the $8$-element \emph{low} column and symbol subsets of $\{0, \dots, 15\}$ by
+\begin{align*}
+  \lowC &= \{x \in \{0, \dots, 15\} : x < 12 \text{ if } 2 \mid x,\; x < 5 \text{ if } 2 \nmid x\} = \{0, 1, 2, 3, 4, 6, 8, 10\}, \\
+  \lowS &= \{y \in \{0, \dots, 15\} : y < 6 \text{ if } 2 \mid y,\; y < 11 \text{ if } 2 \nmid y\} = \{0, 1, 2, 3, 4, 5, 7, 9\},
+\end{align*}
+and define the two lifting maps $\lambda_C, \lambda_S : \{0, \dots, 15\} \to \{0, \dots, n - 1\}$ by
+\[
+  \lambda_C(x) = \begin{cases} x & \text{if } x \in \lowC, \\ 2m + x & \text{if } x \notin \lowC, \end{cases}
+  \qquad
+  \lambda_S(y) = \begin{cases} y & \text{if } y \in \lowS, \\ 2m + y & \text{if } y \notin \lowS. \end{cases}
+\]
+Observe that both $\lambda_C$ and $\lambda_S$ preserve parity (since $2m$ is even). Using the shifts $(e_0, e_1, e_2) = (2, 4, 0)$ and the permutations $p_q, s_q$ of $\{0, \dots, 15\}$ with displacement entries $d_q$ listed in Table~\ref{tab:cap-4k}, define for each $q \in \{0, 1, 2\}$ and each row $r \in \{0, \dots, n - 1\}$:
+\begin{equation}\label{eq:uq-4k}
+  u_q(r) = \begin{cases}
+    \lambda_C(p_q(r)) & \text{if } 0 \le r < 16, \\
+    2m + 10 - 2t & \text{if } r = 16 + 4t \;\; (0 \le t < m), \\
+    4m + 14 - 2t & \text{if } r = 16 + 4t + 1 \;\; (0 \le t < m), \\
+    2m + 3 - 2t  & \text{if } r = 16 + 4t + 2 \;\; (0 \le t < m), \\
+    4m + 15 - 2t & \text{if } r = 16 + 4t + 3 \;\; (0 \le t < m),
+  \end{cases}
+\end{equation}
+and set $T_q(r) = (e_q + u_q(r)) \bmod n$.
+
+\begin{table}[!htbp]
+\centering
+\caption{The branchless $3 \times 16$ parity-split affine cap for $M_{4k}$ ($n = 4m + 16$), with shifts $e_0 = 2$, $e_1 = 4$, $e_2 = 0$. The flag \textsf{L}/\textsf{H} records membership in $\lowC$ (equivalently, $s_q(r) \in \lowS$). Asterisks mark the two peak cells hit by each transversal: $T_0$ skips $p_0 = (0,6)$, $T_1$ skips $p_1 = (2,8)$, and $T_2$ skips $p_2 = (5,10)$.}\label{tab:cap-4k}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}r rrr c c rrr c c rrr c@{}}
+\toprule
+& \multicolumn{4}{c}{$q = 0 \;\; (e_0 = 2)$} && \multicolumn{4}{c}{$q = 1 \;\; (e_1 = 4)$} && \multicolumn{4}{c}{$q = 2 \;\; (e_2 = 0)$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r$ & $p_0$ & $s_0$ & $d_0$ & $\lowC$ && $p_1$ & $s_1$ & $d_1$ & $\lowC$ && $p_2$ & $s_2$ & $d_2$ & $\lowC$ \\
+\midrule
+$0$ & $10$ & $0$ & $2$ & \textsf{L} && $2^{*}$ & $1$ & $3$ & \textsf{L} && $6^{*}$ & $5$ & $3$ & \textsf{L} \\
+$1$ & $2$ & $1$ & $2$ & \textsf{L} && $10$ & $9$ & $2$ & \textsf{L} && $10$ & $9$ & $2$ & \textsf{L} \\
+$2$ & $6^{*}$ & $5$ & $1$ & \textsf{L} && $13$ & $11$ & $0$ & \textsf{H} && $8^{*}$ & $7$ & $1$ & \textsf{L} \\
+$3$ & $15$ & $6$ & $0$ & \textsf{H} && $15$ & $6$ & $0$ & \textsf{H} && $15$ & $6$ & $0$ & \textsf{H} \\
+$4$ & $14$ & $8$ & $2$ & \textsf{H} && $8$ & $2$ & $2$ & \textsf{L} && $14$ & $8$ & $2$ & \textsf{H} \\
+$5$ & $8^{*}$ & $2$ & $1$ & \textsf{L} && $6^{*}$ & $0$ & $1$ & \textsf{L} && $0$ & $1$ & $0$ & \textsf{L} \\
+$6$ & $11$ & $13$ & $0$ & \textsf{H} && $1$ & $3$ & $0$ & \textsf{L} && $1$ & $3$ & $0$ & \textsf{L} \\
+\midrule
+$7$ & $0$ & $3$ & $0$ & \textsf{L} && $4$ & $7$ & $0$ & \textsf{L} && $12$ & $15$ & $0$ & \textsf{H} \\
+$8$ & $3$ & $7$ & $0$ & \textsf{L} && $14$ & $10$ & $0$ & \textsf{H} && $7$ & $11$ & $0$ & \textsf{H} \\
+$9$ & $4$ & $9$ & $0$ & \textsf{L} && $0$ & $5$ & $0$ & \textsf{L} && $3$ & $0$ & $0$ & \textsf{L} \\
+$10$ & $5$ & $11$ & $0$ & \textsf{H} && $7$ & $13$ & $0$ & \textsf{H} && $4$ & $2$ & $0$ & \textsf{L} \\
+$11$ & $13$ & $12$ & $0$ & \textsf{H} && $9$ & $8$ & $0$ & \textsf{H} && $11$ & $10$ & $0$ & \textsf{H} \\
+$12$ & $7$ & $15$ & $0$ & \textsf{H} && $12$ & $12$ & $0$ & \textsf{H} && $5$ & $13$ & $0$ & \textsf{H} \\
+$13$ & $9$ & $10$ & $0$ & \textsf{H} && $3$ & $4$ & $0$ & \textsf{L} && $13$ & $14$ & $0$ & \textsf{H} \\
+$14$ & $12$ & $14$ & $0$ & \textsf{H} && $5$ & $15$ & $0$ & \textsf{H} && $2$ & $4$ & $0$ & \textsf{L} \\
+$15$ & $1$ & $4$ & $0$ & \textsf{L} && $11$ & $14$ & $0$ & \textsf{H} && $9$ & $12$ & $0$ & \textsf{H} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k-trans}
+For every $m \ge 0$, the functions $T_0, T_1, T_2$ are transversals of $M_{4k}$ ($n = 4m + 16$) whose pairwise intersections are
+\[
+  T_0 \cap T_1 = \{p_2\}, \qquad T_0 \cap T_2 = \{p_1\}, \qquad T_1 \cap T_2 = \{p_0\},
+\]
+and hence $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{lemma}
+
+\begin{proof}
+Fix $q \in \{0, 1, 2\}$. We verify the four required properties directly.
+
+\emph{1. Column bijectivity.} In Table~\ref{tab:cap-4k}, each $p_q$ is a permutation of $\{0, \dots, 15\}$. As $x$ ranges over $\{0, \dots, 15\}$, the image $\lambda_C(\{0, \dots, 15\})$ consists of:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item even integers $\{0, 2, 4, 6, 8, 10\}$ (from $x \in \lowC$ even) and $\{2m + 12, 2m + 14\}$ (from $x \in \{12, 14\}$);
+  \item odd integers $\{1, 3\}$ (from $x \in \lowC$ odd) and $\{2m + 5, 2m + 7, \dots, 2m + 15\}$ (from $x \in \{5, 7, 9, 11, 13, 15\}$).
+\end{itemize}
+Meanwhile, as $t$ runs over $\{0, 1, \dots, m - 1\}$ in~\eqref{eq:uq-4k}, the four bulk branches produce:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item even integers $\{12, 14, \dots, 2m + 10\}$ (from $r = 16 + 4t$) and $\{2m + 16, 2m + 18, \dots, 4m + 14\}$ (from $r = 16 + 4t + 1$);
+  \item odd integers $\{5, 7, \dots, 2m + 3\}$ (from $r = 16 + 4t + 2$) and $\{2m + 17, 2m + 19, \dots, 4m + 15\}$ (from $r = 16 + 4t + 3$).
+\end{itemize}
+These eight sets partition $\{0, 1, \dots, 4m + 15\}$ into disjoint intervals of even and odd integers (with total size $6 + 2 + 2 + 6 + 4m = n$, including when $m = 0$). Hence $u_q$ is a bijection on $\{0, \dots, n - 1\}$, and adding the constant shift $e_q$ modulo $n$ preserves bijectivity.
+
+\emph{2. Displacement evaluation.} For every bulk row $r = 16 + 4t + \mathrm{rem}$ ($0 \le t < m$), the shift $e_q \in \{0, 2, 4\}$ and modulus $n = 4m + 16$ are both even, so $T_q(r) \equiv u_q(r) \pmod 2$. Thus $T_q(r)$ is even for $\mathrm{rem} \in \{0, 1\}$ and odd for $\mathrm{rem} \in \{2, 3\}$. Since $r \ge 16$, Construction~\ref{con:4k} gives $\Delta^{(1)}_m(r, T_q(r)) = 2$ if $\mathrm{rem} = 0$, and $0$ if $\mathrm{rem} \in \{1, 2, 3\}$.
+
+Now consider a cap row $r \in \{0, \dots, 15\}$, and put $x = p_q(r)$.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item If $x \in \lowC$, then $0 \le x \le 10$ and $0 \le e_q \le 4$, so $0 \le e_q + x \le 14 < 16 \le n$; thus $T_q(r) = e_q + x$ independently of $m$, with zero modular wrap-around. Direct check against Construction~\ref{con:4k} and Table~\ref{tab:trades-4k} confirms $\Delta^{(1)}_m(r, e_q + x) = d_q(r)$ for every \textsf{L}-row in Table~\ref{tab:cap-4k}.
+  \item If $x \notin \lowC$, then $x \in \{5, 7, 9, 11, 12, 13, 14, 15\}$, so $b \coloneqq e_q + x$ satisfies $5 \le b \le 19$ and $T_q(r) = (2m + b) \bmod n \equiv b \pmod 2$. Whenever $m \ge 4$, we have $13 \le 2m + b \le 2m + 19 < 4m + 16 = n$, so $T_q(r) = 2m + b$ neither wraps modulo $n$ nor enters the trade columns $\{6, \dots, 11\}$; therefore $\Delta^{(1)}_m(r, T_q(r)) = \Delta_{\mathrm{bg}}(r, b)$, which matches $d_q(r)$ in every \textsf{H}-row of Table~\ref{tab:cap-4k}. For $m \in \{2, 3\}$, we still have $2m + b \le 2m + 19 < 4m + 16 = n$ (no wrap-around), and the only \textsf{H}-entries with $2m + b \le 11$ have $b \in \{5, 7\}$ (at $m = 2$, $(q, r, x) \in \{(0, 10, 5), (2, 8, 7), (2, 12, 5)\}$; at $m = 3$, $(q, r, x) = (2, 12, 5)$), all of which lie in zero rows $r \ge 6$ strictly outside the trade rows $\{0, \dots, 5\}$. Finally, for $m \in \{0, 1\}$, Table~\ref{tab:wrap-4k} checks all \textsf{H}-entries where $2m + b \ge n$ or ($r < 6$ and $2m + b \le 11$); every single one matches $d_q(r)$.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exhaustive check of every \textsf{H}-entry in Table~\ref{tab:cap-4k} at $m \in \{0, 1\}$ with $e_q + 2m + p_q(r) \ge n$ or ($r < 6$ and $e_q + 2m + p_q(r) \le 11$); in all cases $\Delta^{(1)}_m(r, c) = d_q(r)$, where $c = (e_q + 2m + p_q(r)) \bmod n$.}\label{tab:wrap-4k}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $n$ & $q$ & $r$ & $p_q(r)$ & $e_q + 2m + p_q(r)$ & $c$ & $\Delta^{(1)}_m(r, c) = d_q(r)$ \\
+\midrule
+$0$ & $16$ & $0$ & $3$ & $15$ & $17$ & $1$ & $0$ \\
+$0$ & $16$ & $0$ & $4$ & $14$ & $16$ & $0$ & $+2$ \\
+$0$ & $16$ & $1$ & $2$ & $13$ & $17$ & $1$ & $0$ \\
+$0$ & $16$ & $1$ & $3$ & $15$ & $19$ & $3$ & $0$ \\
+$0$ & $16$ & $1$ & $8$ & $14$ & $18$ & $2$ & $0$ \\
+$0$ & $16$ & $1$ & $12$ & $12$ & $16$ & $0$ & $0$ \\
+$1$ & $20$ & $1$ & $3$ & $15$ & $21$ & $1$ & $0$ \\
+$1$ & $20$ & $1$ & $8$ & $14$ & $20$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{3. Symbol bijectivity.} Define $\psi_q : \{0, \dots, n - 1\} \to \Z_n$ by
+\[
+  \psi_q(v) = (e_q + 4 + v + 8 \cdot \ind_{2 \mid v}) \bmod n.
+\]
+Note that $\psi_q$ is a bijection on $\{0, \dots, n - 1\}$: it maps the even residues onto the even residues by translation by $(e_q + 12) \bmod n$, and the odd residues onto the odd residues by translation by $(e_q + 4) \bmod n$ (both $e_q$ and $n$ are even). We claim that $M_{4k}(r, T_q(r)) = \psi_q(v_q(r))$ for all $r$, where
+\[
+  v_q(r) = \begin{cases}
+    \lambda_S(s_q(r)) & \text{if } 0 \le r < 16, \\
+    2m + 16 + 2t & \text{if } r = 16 + 4t \;\; (0 \le t < m), \\
+    11 + 2t      & \text{if } r = 16 + 4t + 1 \;\; (0 \le t < m), \\
+    2m + 17 + 2t & \text{if } r = 16 + 4t + 2 \;\; (0 \le t < m), \\
+    6 + 2t       & \text{if } r = 16 + 4t + 3 \;\; (0 \le t < m).
+  \end{cases}
+\]
+For $0 \le r < 16$, direct row-by-row inspection of Table~\ref{tab:cap-4k} confirms that $p_q(r) \in \lowC \iff s_q(r) \in \lowS$ and
+\[
+  r + p_q(r) + d_q(r) = s_q(r) + 4 + 8 \cdot \ind_{2 \mid s_q(r)}.
+\]
+Adding $e_q$, plus $2m$ on both sides whenever $p_q(r) \notin \lowC$ (equivalently $s_q(r) \notin \lowS$), and using $\ind_{2 \mid \lambda_S(y)} = \ind_{2 \mid y}$ yields $r + T_q(r) + \Delta^{(1)}_m(r, T_q(r)) \equiv \psi_q(\lambda_S(s_q(r))) \pmod n$. For the bulk rows $r = 16 + 4t + \mathrm{rem}$ ($0 \le t < m$), substituting~\eqref{eq:uq-4k} and the evaluated displacements gives:
+\begin{align*}
+  \mathrm{rem} = 0:\quad & (16+4t) + (2m+10-2t) + 2 = 2m + 28 + 2t = 4 + (2m+16+2t) + 8, \\
+  \mathrm{rem} = 1:\quad & (17+4t) + (4m+14-2t) + 0 = 4m + 31 + 2t \equiv 15 + 2t = 4 + (11+2t) \pmod n, \\
+  \mathrm{rem} = 2:\quad & (18+4t) + (2m+3-2t) + 0 = 2m + 21 + 2t = 4 + (2m+17+2t), \\
+  \mathrm{rem} = 3:\quad & (19+4t) + (4m+15-2t) + 0 = 4m + 34 + 2t \equiv 18 + 2t = 4 + (6+2t) + 8 \pmod n.
+\end{align*}
+Adding $e_q$ confirms $M_{4k}(r, T_q(r)) = \psi_q(v_q(r))$ in every case. Since each $s_q$ in Table~\ref{tab:cap-4k} is a permutation of $\{0, \dots, 15\}$, $\lambda_S(\{0, \dots, 15\})$ consists of even $\{0, 2, 4\} \cup \{2m+6, 2m+8, \dots, 2m+14\}$ and odd $\{1, 3, 5, 7, 9\} \cup \{2m+11, 2m+13, 2m+15\}$. Combined with the four bulk intervals---even $\{6, 8, \dots, 2m+4\} \cup \{2m+16, \dots, 4m+14\}$ and odd $\{11, 13, \dots, 2m+9\} \cup \{2m+17, \dots, 4m+15\}$---the image of $v_q$ partitions $\{0, 1, \dots, 4m + 15\}$. Thus $v_q$ and $\psi_q \circ v_q$ are bijections, proving that $T_q$ is a transversal.
+
+\emph{4. Exact pairwise intersections.} For every bulk row $r \ge 16$, $u_q(r)$ is independent of $q$, so $T_a(r) - T_b(r) \equiv e_a - e_b \pmod n$. Since $e_0, e_1, e_2 \in \{0, 2, 4\}$ are pairwise distinct and $n \ge 16$, we have $T_a(r) \ne T_b(r)$ for all $a \ne b$ and all $r \ge 16$.
+
+For each cap row $r \in \{0, \dots, 15\}$ and pair $0 \le a < b \le 2$, write $T_q(r) \equiv \alpha_q m + \beta_q \pmod n$, where $\alpha_q = 0$ if $p_q(r) \in \lowC$ and $\alpha_q = 2$ otherwise, and $\beta_q = e_q + p_q(r) \in \{0, \dots, 19\}$.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item If $\alpha_a = \alpha_b$, then $|\beta_a - \beta_b| \le 15 < 16 \le n$, so $T_a(r) = T_b(r)$ if and only if $\beta_a = \beta_b$. Inspecting Table~\ref{tab:cap-4k}, this equality holds \emph{only} at $(a, b, r) = (0, 1, 5)$ ($\beta = 10$, giving $p_2$), $(0, 2, 2)$ ($\beta = 8$, giving $p_1$), and $(1, 2, 0)$ ($\beta = 6$, giving $p_0$).
+  \item If $\alpha_a \ne \alpha_b$, reorder the pair so that $\alpha_a = 2$ and $\alpha_b = 0$, and put $\Delta\beta = \beta_a - \beta_b$. Inspecting all $18$ mixed-flag pairs $(a, b, r)$ in Table~\ref{tab:cap-4k} shows that $2 \le \Delta\beta \le 13$ in every case. Consequently, for \emph{every} integer $m \ge 0$,
+  \[
+    0 < 2 \le 2m + \Delta\beta \le 2m + 13 < 4m + 16 = n,
+  \]
+  so $T_a(r) - T_b(r) \equiv 2m + \Delta\beta \not\equiv 0 \pmod n$.
+\end{itemize}
+Hence $T_0 \cap T_1 = \{p_2\}$, $T_0 \cap T_2 = \{p_1\}$, and $T_1 \cap T_2 = \{p_0\}$ for every $m \ge 0$. As $p_0, p_1, p_2$ lie in distinct rows, $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:4k}]
+Combine Lemmas~\ref{lem:4k-nodisj}, \ref{lem:4k-trans}, and~\ref{lem:unpin}.
+\end{proof}
+
+\section{A Branchless Family for All \texorpdfstring{$n = 4k + 2 \ge 18$}{n = 4k + 2 >= 18}}\label{sec:4k2}
+
+Let $k \ge 4$, write $m = k - 4 \ge 0$, and set $n = 4k + 2 = 4m + 18$ (so $n/2 = 2m + 9$). By Proposition~\ref{prop:mod2-parity}, any finite-support even-column head background has balanced even amplitude $U_{\mathrm{bg}} = -L_{\mathrm{bg}} \in 2\Z_{\ge 0}$. Using $U_{\mathrm{bg}} = 6$ via one $3$-cycle and one transposition leaves a generous $2$-unit margin above $-n/2 = -(2m + 9)$ while enabling a compact $5 \times 6$ integer trade with upper sum $10$ (surplus $+3$ above the lower magnitude $7$).
+
+\subsection{Definition and Latinness of $N_{4k+2}$}
+
+\begin{construction}\label{con:4k2}
+Define the integer displacement $\Delta^{(2)}_m : \{0, \dots, n - 1\}^2 \to \Z$ (taking values in $\{-4, -3, -2, -1, 0, 1, 2, 3\}$) in two steps:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Background cycles.} Let $\sigma$ be the permutation of $\{0, \dots, n - 1\}$ given by
+  \[
+    (0\ 2\ 4)(3\ 5) \prod_{t=0}^{m-1} (18 + 4t \;\; 20 + 4t).
+  \]
+  On even columns $c$, set $\Delta_{\mathrm{bg}}(r, c) = \sigma(r) - r$ (explicitly, $+2$ for $r \in \{0, 2, 3\}$ and $r = 18 + 4t$, $-4$ for $r = 4$, $-2$ for $r = 5$ and $r = 20 + 4t$, and $0$ otherwise); on odd columns $c$, set $\Delta_{\mathrm{bg}}(r, c) = 0$.
+  \item \emph{A single $5 \times 6$ literal $\Z$-trade.} On the box $\{0, 1, 2, 3, 4\} \times \{6, 7, 8, 9, 10, 11\}$, override $\Delta_{\mathrm{bg}}$ by the matrix $\Delta^{(2)}_m(r, c)$ in Table~\ref{tab:trade-4k2}. (Ten of the $30$ cells retain their background values, so exactly $20$ entries change; row $5$ is untouched by Step~2.)
+\end{enumerate}
+Set $N_{4k+2}(r, c) = (r + c + \Delta^{(2)}_m(r, c)) \bmod n$.
+\end{construction}
+
+\begin{table}[!htbp]
+\centering
+\caption{The single $5 \times 6$ literal $\Z$-trade on $\{0, 1, 2, 3, 4\} \times \{6, 7, 8, 9, 10, 11\}$ in Construction~\ref{con:4k2} ($20$ altered entries). Bold displacements mark the three unique drop-$1$ peaks $q_0 = (1, 7)$, $q_1 = (2, 6)$, and $q_2 = (4, 8)$.}\label{tab:trade-4k2}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}r cccccc c cccccc c cccccc@{}}
+\toprule
+& \multicolumn{6}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{6}{c}{$\Delta^{(2)}_m(r, c)$} && \multicolumn{6}{c}{$r + c + \Delta^{(2)}_m$} \\
+\cmidrule{2-7}\cmidrule{9-14}\cmidrule{16-21}
+$r \backslash c$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ && $6$ & $7$ & $8$ & $9$ & $10$ & $11$ && $6$ & $7$ & $8$ & $9$ & $10$ & $11$ \\
+\midrule
+$0$ & $8$ & $7$ & $10$ & $9$ & $12$ & $11$ && $+2$ & $0$ & $+1$ & $+2$ & $0$ & $+1$ && $8$ & $7$ & $9$ & $11$ & $10$ & $12$ \\
+$1$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ && $0$ & $\mathbf{+2}$ & $-1$ & $-1$ & $+1$ & $-1$ && $7$ & $10$ & $8$ & $9$ & $12$ & $11$ \\
+$2$ & $10$ & $9$ & $12$ & $11$ & $14$ & $13$ && $\mathbf{+3}$ & $0$ & $0$ & $+1$ & $+2$ & $0$ && $11$ & $9$ & $10$ & $12$ & $14$ & $13$ \\
+$3$ & $11$ & $10$ & $13$ & $12$ & $15$ & $14$ && $+1$ & $+1$ & $+1$ & $+1$ & $+2$ & $0$ && $10$ & $11$ & $12$ & $13$ & $15$ & $14$ \\
+$4$ & $6$ & $11$ & $8$ & $13$ & $10$ & $15$ && $-4$ & $-3$ & $\mathbf{+1}$ & $-3$ & $-3$ & $0$ && $6$ & $8$ & $13$ & $10$ & $11$ & $15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k2-nodisj}
+For every $m \ge 0$, the array $N_{4k+2}$ ($n = 4m + 18$) is a Latin square with no two disjoint transversals.
+\end{lemma}
+
+\begin{proof}
+Since $n \ge 18$, the trade box $\{0, \dots, 4\} \times \{6, \dots, 11\}$ lies strictly inside $\{0, \dots, n - 1\}^2$ and misses both row~$5$ and all bulk rows $r \ge 18$. Every cycle of $\sigma$ preserves parity modulo~$2$. Comparing the left and right blocks of Table~\ref{tab:trade-4k2} confirms identical multisets in $\Z$ for every row $r \in \{0, \dots, 4\}$ and every column $c \in \{6, \dots, 11\}$:
+\begin{align*}
+  \text{rows } 0\text{--}4:\;\; & \{7,8,9,10,11,12\},\; \{7,8,9,10,11,12\},\; \{9,10,11,12,13,14\}, \\
+                                & \{10,11,12,13,14,15\},\; \{6,8,10,11,13,15\}; \\
+  \text{cols } 6\text{--}11:\;\; & \{6,7,8,10,11\},\; \{7,8,9,10,11\},\; \{8,9,10,12,13\}, \\
+                                 & \{9,10,11,12,13\},\; \{10,11,12,14,15\},\; \{11,12,13,14,15\}.
+\end{align*} By Lemma~\ref{lem:latin-ops}, $N_{4k+2}$ is Latin.
+
+The row extrema $\ell_r \le \Delta^{(2)}_m(r, c) \le u_r$ are:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item Head rows $r = 0, 1, 2, 3, 4, 5$:
+  \[
+    (\ell_0, \dots, \ell_5) = (0, -1, 0, 0, -4, -2), \qquad
+    (u_0, \dots, u_5) = (2, 2, 3, 2, 1, 0),
+  \]
+  summing to $-7$ and $+10$, respectively.
+  \item Padding rows $r \in \{6, \dots, 17\}$: $\ell_r = u_r = 0$.
+  \item Bulk rows $18 + 4t + \mathrm{rem}$ ($0 \le t < m$): $(\ell_r, u_r) = (0, 2)$ for $\mathrm{rem} = 0$, $(-2, 0)$ for $\mathrm{rem} = 2$, and $(0, 0)$ for $\mathrm{rem} \in \{1, 3\}$.
+\end{itemize}
+Hence $\sum_{r=0}^{n-1} \ell_r = -(2m + 7) > -(2m + 9) = -n/2$ and $\sum_{r=0}^{n-1} u_r = 2m + 10 < 6m + 27 = 3n/2$. Outside the trade columns $\{6, \dots, 11\}$, rows $1, 2, 4$ have background maxima $0, 2, 0$, respectively; combining this with Table~\ref{tab:trade-4k2} shows that $u_r$ is uniquely attained in rows $r_0 = 1$, $r_1 = 2$, $r_2 = 4$ at the three peak cells
+\[
+  q_0 = (1, 7) \;\; (\Delta = 2), \qquad
+  q_1 = (2, 6) \;\; (\Delta = 3), \qquad
+  q_2 = (4, 8) \;\; (\Delta = 1),
+\]
+each with drop $\delta_i = 1$. Since $\sum_r u_r - \delta_i - \delta_j = (2m + 10) - 2 = 2m + 8 < 2m + 9 = n/2$, Lemma~\ref{lem:3peak} shows that $N_{4k+2}$ has no two disjoint transversals.
+\end{proof}
+
+\subsection{Three Uniform Witness Transversals via a Shifted-Interval Cap}
+
+Here the lifting map is even simpler---a single threshold split at $9$: define $\mu : \{0, \dots, 17\} \to \{0, \dots, n - 1\}$ by
+\[
+  \mu(x) = \begin{cases} x & \text{if } 0 \le x < 9, \\ 2m + x & \text{if } 9 \le x < 18. \end{cases}
+\]
+Set the three even, $m$-dependent shifts
+\[
+  e_0 = 2, \qquad e_1 = 2m + 10, \qquad e_2 = 0.
+\]
+Using the permutations $p_q, s_q$ of $\{0, \dots, 17\}$ and displacements $d_q$ in Table~\ref{tab:cap-4k2}, define for each $q \in \{0, 1, 2\}$ and each row $r \in \{0, \dots, n - 1\}$:
+\begin{equation}\label{eq:uq-4k2}
+  u_q(r) = \begin{cases}
+    \mu(p_q(r)) & \text{if } 0 \le r < 18, \\
+    2m + 8 - j  & \text{if } r = 18 + 2j \;\; (0 \le j < 2m), \\
+    4m + 17 - j & \text{if } r = 19 + 2j \;\; (0 \le j < 2m),
+  \end{cases}
+\end{equation}
+and set $T_q(r) = (e_q + u_q(r)) \bmod n$. Notice that the linear term of $T_q(r)$ on a cap row $r < 18$ reduces cleanly modulo $n = 4m + 18$:
+\begin{equation}\label{eq:lin-4k2}
+  T_q(r) = (\alpha_{q,r} m + \beta_{q,r}) \bmod n,
+\end{equation}
+where for $q \in \{0, 2\}$ we have $(\alpha_{q,r}, \beta_{q,r}) = (0, e_q + p_q(r))$ if $p_q(r) < 9$ and $(2, e_q + p_q(r))$ if $p_q(r) \ge 9$, while for the high-shifted cap $q = 1$ (since $2m + 10 + 2m + x \equiv x - 8 \pmod{4m + 18}$) we have
+\[
+  (\alpha_{1,r}, \beta_{1,r}) = \begin{cases}
+    (2, 10 + p_1(r)) & \text{if } 0 \le p_1(r) < 9, \\
+    (0, p_1(r) - 8)  & \text{if } 9 \le p_1(r) < 18.
+  \end{cases}
+\]
+
+\begin{table}[!htbp]
+\centering
+\caption{The branchless $3 \times 18$ shifted-interval affine cap for $N_{4k+2}$ ($n = 4m + 18$), with mixed shifts $e_0 = 2$ (low), $e_1 = 2m + 10$ (high), and $e_2 = 0$ (low). The flag \textsf{L}/\textsf{H} indicates $p_q(r) < 9$ vs.\ $p_q(r) \ge 9$ (equivalently $s_q(r) < 9$ vs.\ $s_q(r) \ge 9$). Asterisks mark the two peak cells hit by each transversal: $T_0$ skips $q_0 = (1,7)$, $T_1$ skips $q_1 = (2,6)$, and $T_2$ skips $q_2 = (4,8)$.}\label{tab:cap-4k2}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}r rrr c c rrr c c rrr c@{}}
+\toprule
+& \multicolumn{4}{c}{$q = 0 \;\; (e_0 = 2)$} && \multicolumn{4}{c}{$q = 1 \;\; (e_1 = 2m + 10)$} && \multicolumn{4}{c}{$q = 2 \;\; (e_2 = 0)$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r$ & $p_0$ & $s_0$ & $d_0$ & $<9$ && $p_1$ & $s_1$ & $d_1$ & $<9$ && $p_2$ & $s_2$ & $d_2$ & $<9$ \\
+\midrule
+$0$ & $16$ & $9$ & $2$ & \textsf{H} && $17$ & $10$ & $2$ & \textsf{H} && $16$ & $9$ & $2$ & \textsf{H} \\
+$1$ & $8$ & $1$ & $1$ & \textsf{L} && $15^{*}$ & $9$ & $2$ & \textsf{H} && $7^{*}$ & $1$ & $2$ & \textsf{L} \\
+$2$ & $4^{*}$ & $0$ & $3$ & \textsf{L} && $8$ & $3$ & $2$ & \textsf{L} && $6^{*}$ & $2$ & $3$ & \textsf{L} \\
+$3$ & $14$ & $10$ & $2$ & \textsf{H} && $6$ & $2$ & $2$ & \textsf{L} && $4$ & $0$ & $2$ & \textsf{L} \\
+$4$ & $6^{*}$ & $2$ & $1$ & \textsf{L} && $16^{*}$ & $12$ & $1$ & \textsf{H} && $15$ & $10$ & $0$ & \textsf{H} \\
+$5$ & $15$ & $11$ & $0$ & \textsf{H} && $5$ & $1$ & $0$ & \textsf{L} && $17$ & $13$ & $0$ & \textsf{H} \\
+\midrule
+$6$ & $7$ & $4$ & $0$ & \textsf{L} && $3$ & $0$ & $0$ & \textsf{L} && $8$ & $5$ & $0$ & \textsf{L} \\
+$7$ & $5$ & $3$ & $0$ & \textsf{L} && $7$ & $5$ & $0$ & \textsf{L} && $5$ & $3$ & $0$ & \textsf{L} \\
+$8$ & $17$ & $16$ & $0$ & \textsf{H} && $12$ & $11$ & $0$ & \textsf{H} && $13$ & $12$ & $0$ & \textsf{H} \\
+$9$ & $13$ & $13$ & $0$ & \textsf{H} && $4$ & $4$ & $0$ & \textsf{L} && $11$ & $11$ & $0$ & \textsf{H} \\
+$10$ & $11$ & $12$ & $0$ & \textsf{H} && $13$ & $14$ & $0$ & \textsf{H} && $3$ & $4$ & $0$ & \textsf{L} \\
+$11$ & $3$ & $5$ & $0$ & \textsf{L} && $14$ & $16$ & $0$ & \textsf{H} && $14$ & $16$ & $0$ & \textsf{H} \\
+$12$ & $12$ & $15$ & $0$ & \textsf{H} && $10$ & $13$ & $0$ & \textsf{H} && $12$ & $15$ & $0$ & \textsf{H} \\
+$13$ & $10$ & $14$ & $0$ & \textsf{H} && $11$ & $15$ & $0$ & \textsf{H} && $10$ & $14$ & $0$ & \textsf{H} \\
+$14$ & $1$ & $6$ & $0$ & \textsf{L} && $1$ & $6$ & $0$ & \textsf{L} && $1$ & $6$ & $0$ & \textsf{L} \\
+$15$ & $2$ & $8$ & $0$ & \textsf{L} && $2$ & $8$ & $0$ & \textsf{L} && $2$ & $8$ & $0$ & \textsf{L} \\
+$16$ & $0$ & $7$ & $0$ & \textsf{L} && $0$ & $7$ & $0$ & \textsf{L} && $0$ & $7$ & $0$ & \textsf{L} \\
+$17$ & $9$ & $17$ & $0$ & \textsf{H} && $9$ & $17$ & $0$ & \textsf{H} && $9$ & $17$ & $0$ & \textsf{H} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k2-trans}
+For every $m \ge 0$, the functions $T_0, T_1, T_2$ are transversals of $N_{4k+2}$ ($n = 4m + 18$) whose pairwise intersections are
+\[
+  T_0 \cap T_1 = \{(3, 2m + 16),\, (4, 8)\}, \quad
+  T_0 \cap T_2 = \{(2, 6),\, (5, 2m + 17)\}, \quad
+  T_1 \cap T_2 = \{(1, 7)\},
+\]
+and hence $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{lemma}
+
+\begin{proof}
+Fix $q \in \{0, 1, 2\}$.
+
+\emph{1. Column bijectivity.} Each $p_q$ in Table~\ref{tab:cap-4k2} permutes $\{0, \dots, 17\}$, so $\mu(p_q(\{0, \dots, 17\})) = \{0, \dots, 8\} \cup \{2m + 9, \dots, 2m + 17\}$. As $j$ ranges over $\{0, \dots, 2m - 1\}$ in~\eqref{eq:uq-4k2}, the even bulk rows fill $\{9, \dots, 2m + 8\}$ and the odd bulk rows fill $\{2m + 18, \dots, 4m + 17\}$. These four contiguous intervals partition $\{0, \dots, 4m + 17\}$ (including when $m = 0$). Adding $e_q$ modulo $n$ yields a bijection $T_q$.
+
+\emph{2. Displacement evaluation.} Because $e_q$ and $n = 4m + 18$ are both even, $T_q(r) \equiv u_q(r) \pmod 2$. For a bulk row $r = 18 + 2j$ ($0 \le j < 2m$), $u_q(r) = 2m + 8 - j$ is even precisely when $j = 2t$ is even ($r = 18 + 4t$, giving $\Delta^{(2)}_m = +2$) and odd when $j = 2t + 1$ is odd ($r = 20 + 4t$, giving $\Delta^{(2)}_m = 0$). For a bulk row $r = 19 + 2j$, row~$r$ is untouched so $\Delta^{(2)}_m = 0$.
+
+For a cap row $r \in \{0, \dots, 17\}$, use~\eqref{eq:lin-4k2}:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item If $\alpha_{q,r} = 0$, then $0 \le \beta_{q,r} \le 10 < 18 \le n$ (specifically $\beta_{0,r} \in [2, 10]$, $\beta_{1,r} \in [1, 9]$, $\beta_{2,r} \in [0, 8]$), so $T_q(r) = \beta_{q,r}$ independently of $m$. Inspecting Construction~\ref{con:4k2} and Table~\ref{tab:trade-4k2} confirms $\Delta^{(2)}_m(r, \beta_{q,r}) = d_q(r)$ for every such entry.
+  \item If $\alpha_{q,r} = 2$, then $9 \le \beta_{q,r} \le 19$ (specifically $[11, 19]$, $[10, 18]$, $[9, 17]$ for $q = 0, 1, 2$), and checking rows $r \in \{0, 1, 2, 3, 4\}$ in Table~\ref{tab:cap-4k2} shows that every such entry with $r < 5$ in fact satisfies $\beta_{q,r} \ge 12$. For every $m \ge 1$, we have $2m + \beta_{q,r} \le 2m + 19 < 4m + 18 = n$ (no wrap-around), so $T_q(r) = 2m + \beta_{q,r}$ misses the trade box $\{0, \dots, 4\} \times \{6, \dots, 11\}$ and satisfies $T_q(r) \equiv \beta_{q,r} \pmod 2$. Hence $\Delta^{(2)}_m(r, T_q(r)) = \Delta_{\mathrm{bg}}(r, \beta_{q,r})$, matching $d_q(r)$ throughout Table~\ref{tab:cap-4k2}. At $m = 0$ ($n = 18$), the only entries with $\beta_{q,r} \ge 18$ are the three cells in Table~\ref{tab:wrap-4k2}, which wrap to columns $0$ or $1$ (still preserving parity and missing $\{6, \dots, 11\}$) and all match $d_q(r)$.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{The only three entries of Table~\ref{tab:cap-4k2} with $\alpha_{q,r} = 2$ and $\beta_{q,r} \ge 18$ (which wrap modulo $18$ exclusively at $m = 0$). Every cell has $\Delta^{(2)}_0(r, \beta_{q,r} \bmod 18) = d_q(r)$.}\label{tab:wrap-4k2}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & $r$ & $p_q(r)$ & $\beta_{q,r}$ & $c = \beta_{q,r} \bmod 18$ & $\Delta^{(2)}_0(r, c) = d_q(r)$ \\
+\midrule
+$0$ & $0$ & $16$ & $18$ & $0$ & $+2$ \\
+$0$ & $8$ & $17$ & $19$ & $1$ & $0$ \\
+$1$ & $2$ & $8$ & $18$ & $0$ & $+2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{3. Symbol bijectivity.} We show that $N_{4k+2}(r, T_q(r)) = (e_q + 9 + w_q(r)) \bmod n$ for all $r$, where
+\[
+  w_q(r) = \begin{cases}
+    \mu(s_q(r)) & \text{if } 0 \le r < 18, \\
+    2m + 19 + 2t & \text{if } r = 18 + 4t \;\; (0 \le t < m), \\
+    2m + 18 + 2t & \text{if } r = 20 + 4t \;\; (0 \le t < m), \\
+    9 + j        & \text{if } r = 19 + 2j \;\; (0 \le j < 2m).
+  \end{cases}
+\]
+For every cap row $0 \le r < 18$, row-by-row inspection of Table~\ref{tab:cap-4k2} verifies $(p_q(r) < 9) \iff (s_q(r) < 9)$ and the single linear identity
+\[
+  r + p_q(r) + d_q(r) = 9 + s_q(r).
+\]
+Adding $e_q$ (and $2m$ on both sides when $p_q(r) \ge 9$) yields $r + T_q(r) + \Delta^{(2)}_m(r, T_q(r)) \equiv e_q + 9 + \mu(s_q(r)) \pmod n$. For the bulk rows:
+\begin{align*}
+  r = 18 + 4t:\quad & (18+4t) + (2m+8-2t) + 2 = 2m + 28 + 2t = 9 + (2m + 19 + 2t), \\
+  r = 20 + 4t:\quad & (20+4t) + (2m+7-2t) + 0 = 2m + 27 + 2t = 9 + (2m + 18 + 2t), \\
+  r = 19 + 2j:\quad & (19+2j) + (4m+17-j) + 0 = 4m + 36 + j \equiv 9 + (9 + j) \pmod n.
+\end{align*}
+Since each $s_q$ permutes $\{0, \dots, 17\}$, the cap values cover $\{0, \dots, 8\} \cup \{2m + 9, \dots, 2m + 17\}$, the odd bulk rows cover $\{9, \dots, 2m + 8\}$, and the two even bulk branches interleave over the odd and even elements of $\{2m + 18, \dots, 4m + 17\}$. Together they partition $\{0, \dots, n - 1\}$, so $w_q$ and hence $r \mapsto N_{4k+2}(r, T_q(r))$ are bijections.
+
+\emph{4. Exact pairwise intersections.} On bulk rows $r \ge 18$, $u_q(r)$ is independent of $q$ and the three shifts satisfy $0 = e_2 < e_0 = 2 < e_1 = 2m + 10 < 4m + 18 = n$ for every $m \ge 0$, so $T_0(r), T_1(r), T_2(r)$ are pairwise distinct.
+
+On cap rows $r \in \{0, \dots, 17\}$, use~\eqref{eq:lin-4k2} with $\alpha_{q,r} \in \{0, 2\}$ and $\beta_{q,r} \in [0, 10]$ (when $\alpha = 0$) or $\beta_{q,r} \in [9, 19]$ (when $\alpha = 2$).
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item When $\alpha_{a,r} = \alpha_{b,r}$, we have $|\beta_{a,r} - \beta_{b,r}| \le 10 < 18 \le n$, so $T_a(r) = T_b(r) \iff \beta_{a,r} = \beta_{b,r}$. From Table~\ref{tab:cap-4k2}, the only equalities are:
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item $(a, b) = (0, 1)$: row $3$ ($\alpha = 2, \beta = 16$, giving column $2m + 16$) and row $4$ ($\alpha = 0, \beta = 8$, peak $q_2$);
+    \item $(a, b) = (0, 2)$: row $2$ ($\alpha = 0, \beta = 6$, peak $q_1$) and row $5$ ($\alpha = 2, \beta = 17$, giving column $2m + 17$);
+    \item $(a, b) = (1, 2)$: row $1$ ($\alpha = 0, \beta = 7$, peak $q_0$).
+  \end{itemize}
+  \item When $\alpha_{a,r} \ne \alpha_{b,r}$, orient the pair so that $\alpha_{a,r} = 2$ and $\alpha_{b,r} = 0$, and put $\Delta\beta = \beta_{a,r} - \beta_{b,r}$. Across all $30$ mixed-flag pairs $(a, b, r)$ in Table~\ref{tab:cap-4k2}, direct inspection gives $4 \le \Delta\beta \le 15$. Hence, for \emph{every} integer $m \ge 0$,
+  \[
+    0 < 4 \le 2m + \Delta\beta \le 2m + 15 < 4m + 18 = n,
+  \]
+  so no coincidence occurs.
+\end{itemize}
+Therefore the pairwise intersections are exactly as stated for all $m \ge 0$. Since the row sets $\{3, 4\}$, $\{2, 5\}$, and $\{1\}$ are pairwise disjoint, $T_0 \cap T_1 \cap T_2 = \emptyset$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:4k2}]
+Combine Lemmas~\ref{lem:4k2-nodisj}, \ref{lem:4k2-trans}, and~\ref{lem:unpin}.
+\end{proof}
+
+\section{The Order-\texorpdfstring{$14$}{14} Construction}\label{sec:14}
+
+At $n = 14$ ($m = 7$), a strict three-peak displacement with drops $(1, 1, 1)$ requires $\sum_r \ell_r \ge -6$ and $\sum_r u_r = 8$. Proposition~\ref{prop:mod2-parity} restricts any pure modulo-$2$ background to even amplitude $U_{\mathrm{bg}} \in \{0, 2, 4\}$. To obtain odd amplitude $U_{\mathrm{bg}} = 5$ (leaving a full $+3$ surplus for three drop-$1$ peaks inside $[-6, 8]$), we embed a hybrid period-$6$ core---combining a period-$3$ swap on rows $\{0, 2\}$ with a period-$2$ swap on rows $\{3, 4\}$---inside just $5$ rows of $\Z_{14}$.
+
+\begin{construction}\label{con:14}
+Define $\Delta_{14} : \{0, \dots, 13\}^2 \to \{-2, -1, 0, 1, 2, 3, 4\}$ by taking the values in Table~\ref{tab:delta-14} on rows $r \in \{0, 1, 2, 3, 4\}$ and setting $\Delta_{14}(r, c) = 0$ on all remaining rows $r \in \{5, \dots, 13\}$. Set $L_{14}(r, c) = (r + c + \Delta_{14}(r, c)) \bmod 14$.
+\end{construction}
+
+Note that $L_{14}$ modifies exactly $46$ of the $196$ cells of $L_0$, supported on rows $0, \dots, 4$. Moreover, $5$ is the minimum possible height of a contiguous active strip $\{0, \dots, H - 1\}$ without vertical column wrap-around: if only rows $0, \dots, H - 1$ are modified and every symbol $r + c + \Delta(r, c)$ stays in $\{c, c + 1, \dots, c + H - 1\}$, then $u_r \le H - 1 - r$ for each $0 \le r < H$, so $H = 4$ enforces $\sum_{r=0}^3 u_r \le 3 + 2 + 1 + 0 = 6 < 7$.
+
+\begin{table}[!htbp]
+\centering
+\caption{The $5$ active rows of the displacement matrix $\Delta_{14}$ ($46$ nonzero cells; rows $5, \dots, 13$ are identically zero). Columns $3, \dots, 8$ form a hybrid period-$6$ core (period~$3$ on rows $0, 2$ and period~$2$ on rows $3, 4$). Bold entries mark the three unique drop-$1$ peaks $(0, 0)$, $(1, 1)$, and $(2, 9)$.}\label{tab:delta-14}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}r rrrrrrrrrrrrrr rr@{}}
+\toprule
+$r \backslash c$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ & $13$ & $\ell_r$ & $u_r$ \\
+\midrule
+$0$ & $\mathbf{+4}$ & $+1$ & $+3$ & $0$ & $+3$ & $+3$ & $0$ & $+3$ & $+3$ & $0$ & $+2$ & $+3$ & $+3$ & $0$ & $0$ & $4$ \\
+$1$ & $0$ & $\mathbf{+1}$ & $-1$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $-1$ & $1$ \\
+$2$ & $-2$ & $-2$ & $-1$ & $+1$ & $-2$ & $-2$ & $+1$ & $-2$ & $-2$ & $\mathbf{+2}$ & $-2$ & $-2$ & $-2$ & $+1$ & $-2$ & $2$ \\
+$3$ & $0$ & $0$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $-1$ & $1$ \\
+$4$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $-1$ & $-1$ & $0$ & $-2$ & $0$ & $-2$ & $0$ \\
+\midrule
+\textsf{Sum} & & & & & & & & & & & & & & & $-6$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Three explicit transversals $T_0, T_1, T_2$ of $L_{14}$, listing column $c = T_q(r)$, displacement $\Delta = \Delta_{14}(r, c)$, and symbol $s = L_{14}(r, c)$ for each row $r \in \{0, \dots, 13\}$. Asterisks mark the peak cells $(0, 0)$, $(1, 1)$, and $(2, 9)$.}\label{tab:trans-14}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}r rrr c rrr c rrr@{}}
+\toprule
+& \multicolumn{3}{c}{$T_0$} && \multicolumn{3}{c}{$T_1$} && \multicolumn{3}{c}{$T_2$} \\
+\cmidrule{2-4}\cmidrule{6-8}\cmidrule{10-12}
+$r$ & $c$ & $\Delta$ & $s$ && $c$ & $\Delta$ & $s$ && $c$ & $\Delta$ & $s$ \\
+\midrule
+$0$ & $5$ & $+3$ & $8$ && $0^{*}$ & $+4$ & $4$ && $0^{*}$ & $+4$ & $4$ \\
+$1$ & $1^{*}$ & $+1$ & $3$ && $7$ & $0$ & $8$ && $1^{*}$ & $+1$ & $3$ \\
+$2$ & $9^{*}$ & $+2$ & $13$ && $9^{*}$ & $+2$ & $13$ && $6$ & $+1$ & $9$ \\
+$3$ & $6$ & $+1$ & $10$ && $8$ & $+1$ & $12$ && $4$ & $+1$ & $8$ \\
+$4$ & $7$ & $0$ & $11$ && $13$ & $0$ & $3$ && $11$ & $0$ & $1$ \\
+$5$ & $4$ & $0$ & $9$ && $6$ & $0$ & $11$ && $7$ & $0$ & $12$ \\
+$6$ & $10$ & $0$ & $2$ && $4$ & $0$ & $10$ && $8$ & $0$ & $0$ \\
+$7$ & $13$ & $0$ & $6$ && $2$ & $0$ & $9$ && $12$ & $0$ & $5$ \\
+$8$ & $11$ & $0$ & $5$ && $12$ & $0$ & $6$ && $5$ & $0$ & $13$ \\
+$9$ & $12$ & $0$ & $7$ && $10$ & $0$ & $5$ && $2$ & $0$ & $11$ \\
+$10$ & $8$ & $0$ & $4$ && $11$ & $0$ & $7$ && $10$ & $0$ & $6$ \\
+$11$ & $3$ & $0$ & $0$ && $5$ & $0$ & $2$ && $13$ & $0$ & $10$ \\
+$12$ & $0$ & $0$ & $12$ && $3$ & $0$ & $1$ && $9$ & $0$ & $7$ \\
+$13$ & $2$ & $0$ & $1$ && $1$ & $0$ & $0$ && $3$ & $0$ & $2$ \\
+\midrule
+\textsf{Sum} & & $+7$ & && & $+7$ & && & $+7$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:14}]
+We check directly from Table~\ref{tab:delta-14} that $L_{14}$ is a Latin square. For each column $c \in \{0, \dots, 13\}$, the five integer shifts $r + \Delta_{14}(r, c)$ ($0 \le r \le 4$) form a permutation of $\{0, 1, 2, 3, 4\}$:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $c = 0$: $(4, 1, 0, 3, 2)$; \quad $c = 1$: $(1, 2, 0, 3, 4)$; \quad $c = 2$: $(3, 0, 1, 4, 2)$;
+  \item $c \in \{3, 13\}$: $(0, 1, 3, 2, 4)$; \quad $c = 6$: $(0, 1, 3, 4, 2)$; \quad $c \in \{4, 8, 12\}$: $(3, 1, 0, 4, 2)$; \quad $c \in \{5, 7, 11\}$: $(3, 1, 0, 2, 4)$;
+  \item $c = 9$: $(0, 1, 4, 2, 3)$; \quad $c = 10$: $(2, 1, 0, 4, 3)$.
+\end{itemize}
+Since rows $5, \dots, 13$ satisfy $r + \Delta_{14}(r, c) = r$, every column $c$ of $L_{14}$ contains all $14$ symbols $\{0, \dots, 13\}$. For the rows, rows $5, \dots, 13$ are cyclic shifts of $\Z_{14}$, while adding $r + c$ modulo $14$ to Table~\ref{tab:delta-14} produces the five row permutations:
+\begin{align*}
+  r = 0:\;& (4, 2, 5, 3, 7, 8, 6, 10, 11, 9, 12, 0, 1, 13), \\
+  r = 1:\;& (1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0), \\
+  r = 2:\;& (0, 1, 3, 6, 4, 5, 9, 7, 8, 13, 10, 11, 12, 2), \\
+  r = 3:\;& (3, 4, 6, 5, 8, 7, 10, 9, 12, 11, 0, 13, 2, 1), \\
+  r = 4:\;& (2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 1, 0, 3),
+\end{align*}
+each containing every residue in $\{0, \dots, 13\}$ exactly once. Hence $L_{14}$ is Latin.
+
+From the final two columns of Table~\ref{tab:delta-14}, $\sum_{r=0}^{13} \ell_r = -6 > -7$ and $\sum_{r=0}^{13} u_r = 8 < 21$. The maxima in rows $0, 1, 2$ are uniquely attained at $(0, 0)$ ($\Delta = 4$, symbol $4$), $(1, 1)$ ($\Delta = 1$, symbol $3$), and $(2, 9)$ ($\Delta = 2$, symbol $13$), each with drop $\delta_i = 1$. Since $8 - 1 - 1 = 6 < 7$, Lemma~\ref{lem:3peak} guarantees that $L_{14}$ has no two disjoint transversals.
+
+Finally, Table~\ref{tab:trans-14} exhibits three maps $T_0, T_1, T_2$ whose column lists $c$ and symbol lists $s = (r + c + \Delta_{14}(r, c)) \bmod 14$ are each permutations of $\{0, \dots, 13\}$, so all three are transversals. Comparing columns row by row yields exact singleton pairwise intersections
+\[
+  T_0 \cap T_1 = \{(2, 9)\}, \qquad T_0 \cap T_2 = \{(1, 1)\}, \qquad T_1 \cap T_2 = \{(0, 0)\},
+\]
+whence $T_0 \cap T_1 \cap T_2 = \emptyset$. By Lemma~\ref{lem:unpin}, $L_{14}$ is good.
+\end{proof}
+
+\begin{remark}[Hybrid period-$6$ splicing]
+Duplicating the period-$6$ block in columns $3, \dots, 8$ of Table~\ref{tab:delta-14} (where rows $0, 2$ repeat with period~$3$ and rows $3, 4$ with period~$2$) $2t$ times ($t \ge 0$) produces a Latin square of order $n = 14 + 12t$ whose head displacement bounds remain $[-6, 8]$. Appending $3t$ disjoint even-column step-$2$ swaps $(6 + 4j\;\; 8 + 4j)$ ($0 \le j < 3t$) shifts the bounds to $[-(6t + 6),\, 6t + 8]$ against $n/2 = 6t + 7$, preserving the three-peak obstruction of Lemma~\ref{lem:3peak} for every $n \equiv 2 \pmod{12}$. Because Theorem~\ref{thm:4k2} already establishes unpinned transversal triples uniformly for all $n \equiv 2 \pmod 4$ with $n \ge 18$, we do not pursue transversal triples for this secondary series.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main} and Remarks on Orders \texorpdfstring{$10$ and $12$}{10 and 12}}\label{sec:remarks}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $n \ge 14$ be even. If $n = 14$, apply Theorem~\ref{thm:14}. If $n \ge 16$ and $n \equiv 0 \pmod 4$, write $n = 4k$ with $k \ge 4$ and apply Theorem~\ref{thm:4k}. If $n \ge 18$ and $n \equiv 2 \pmod 4$, write $n = 4k + 2$ with $k \ge 4$ and apply Theorem~\ref{thm:4k2}.
+\end{proof}
+
+Since Egan and Wanless~\cite{EW12} established that no good Latin square exists for even $n \le 8$, only the two orders $n = 10$ and $n = 12$ remain unsettled. Both orders resist the displacement methods used above for sharp structural reasons, which we record briefly.
+
+\begin{proposition}[Threshold for independent three-row peak blocks]\label{prop:divswap}
+Let $L$ be a row-disjoint perturbation of the cyclic square $L_0$ of even order $n = 2m$ obtained by combining $k \ge 3$ three-row ``peak blocks'' $B_{d_1}, \dots, B_{d_k}$ (for integers $d_1 \ge \dots \ge d_k \ge 2$), where each $B_d$ contributes row-extrema sums $(-(d + 1),\, 2d - 1)$ and a single row attaining a unique maximum with drop $d - 1$ (for instance, rows $\{4, 5, 6\}$ of Construction~\ref{con:4k} realize $d = 2$, while the blocks of~\cite{GW26} realize $d = 4$), together with $s \ge 0$ symmetric two-row step swaps contributing $(-e_j, e_j)$ ($e_j \ge 1$), leaving the remaining $n - 3k - 2s \ge 0$ rows unperturbed. If $\sum_{r=0}^{n-1} \ell_r \ge -(m - 1)$ (excluding target sum $-m$) and $\sum_{r=0}^{n-1} u_r - (d_i - 1) \ge m$ for every $i \in \{1, \dots, k\}$ (so that no peak is forced individually at target sum $+m$), then $n \ge 26$. If in addition every $d_i$ divides $n$, then $n \ge 28$.
+\end{proposition}
+
+\begin{proof}
+Set $D = \sum_{i=1}^k d_i$ and $S = \sum_{j=1}^s e_j$. The lower-bound assumption $-(D + k) - S \ge -(m - 1)$ gives
+\[
+  m \ge D + S + k + 1.
+\]
+(Since $d_i \ge 2$ and $k \ge 3$, this bound alone already forces $m \ge 3k + 1 \ge 10$, hence $n \ge 20$.) Applying the upper unpinning condition to the largest parameter $d_1$ yields
+\[
+  (2D - k + S) - (d_1 - 1) \ge m \ge D + S + k + 1,
+\]
+which cancels $S$ and simplifies to $D - d_1 \ge 2k$. Since $d_1 = \max_i d_i$, we have $(k - 1) d_1 \ge D - d_1 \ge 2k > 2(k - 1)$, so $d_1 \ge 3$ because $d_1$ is an integer. Therefore $D = (D - d_1) + d_1 \ge 2k + 3$, and substituting back gives
+\[
+  m \ge (2k + 3) + S + k + 1 = 3k + 4 + S \ge 13,
+\]
+whence $n = 2m \ge 26$. Equality $m = 13$ forces $k = 3$, $S = 0$, $D - d_1 = 6$, and $d_1 = 3$, i.e., $(d_1, d_2, d_3) = (3, 3, 3)$. Because $3 \nmid 26$, imposing the divisibility requirement $d_i \mid n$ raises the minimum order to $n = 28$ (where $(d_1, d_2, d_3) = (4, 4, 2)$ and $S = 0$ satisfy both inequalities, with extrema sums $[-13, 17]$ against $m = 14$).
+\end{proof}
+
+Proposition~\ref{prop:divswap} explains why merging two peaks inside the shared four-row modulo-$2$ head of Construction~\ref{con:4k} (and inside the single $5 \times 6$ trade of Construction~\ref{con:4k2}) lowers the threshold from $n = 28$ to $n = 16$ and $n = 18$, respectively. At $n = 12$, one might alternatively lift displacements from a cyclic quotient of order~$4$ (such as $\Z_{12} \twoheadrightarrow \Z_4$ or the dicyclic quotient $\mathrm{Dic}_3 \twoheadrightarrow \Z_4$), since any group $G$ of order~$12$ admitting a surjection $\phi : G \to \Z_4$ satisfies $\sum_{g \in G} \phi(g) \equiv 2 \pmod 4$. However, no pure row-peak argument certifies the absence of disjoint transversals there either.
+
+\begin{proposition}[Mod-$4$ quotient row-peak barrier at $n = 12$]\label{prop:mod4-12}
+Let $G$ be a group of order $12$ with a surjective homomorphism $\phi : G \to \Z_4$, let $L$ be a Latin square indexed by $G$, and let $\Delta_4 : G^2 \to \Z$ be any integer lift satisfying $\Delta_4(r, c) \equiv \phi(L(r, c)) - \phi(r) - \phi(c) \pmod 4$. Put $\ell_r = \min_{c \in G} \Delta_4(r, c)$ and $u_r = \max_{c \in G} \Delta_4(r, c)$, and suppose $\sum_{r \in G} \ell_r \ge -2$ and $\sum_{r \in G} u_r = 2 + C < 6$ (with $C \in \Z_{\ge 0}$). Let $R^* \subseteq G$ be the set of rows possessing a unique maximum, with drops $d_r \ge 1$ ($r \in R^*$). If every $r \in R^*$ satisfies $d_r \le C$ (so no peak row is forced individually at target sum $+2$), then $R^*$ admits a bipartition $R^* = S_1 \sqcup S_2$ with $\sum_{r \in S_1} d_r \le C$ and $\sum_{r \in S_2} d_r \le C$.
+\end{proposition}
+
+\begin{proof}
+Because each row of $L$ permutes $G$, we have $\sum_{c \in G} \Delta_4(r, c) \equiv \sum_{g \in G} \phi(g) - 12\phi(r) - \sum_{g \in G} \phi(g) = 0 \pmod 4$. For each $r \in R^*$, the hypothesis $1 \le d_r \le C \le 3$ ensures $4 \nmid d_r$. If all eleven non-peak entries of row~$r$ were equal to $u_r - d_r$, then the row sum would be $12 u_r - 11 d_r \equiv d_r \not\equiv 0 \pmod 4$, a contradiction. Thus $\ell_r \le u_r - d_r - 1$, i.e., $u_r - \ell_r \ge d_r + 1$ for every $r \in R^*$, while $u_r - \ell_r \ge 0$ for $r \notin R^*$. Summing over $G$ yields
+\[
+  C + 4 \ge \sum_{r \in G} (u_r - \ell_r) \ge \sum_{r \in R^*} (d_r + 1) = |R^*| + \sum_{r \in R^*} d_r.
+\]
+Put $p = |R^*|$. If $p = 0$ or $p \ge 4$, then $\sum_{r \in R^*} d_r \le C$, so $S_1 = R^*$ and $S_2 = \emptyset$ suffices. If $p = 1$, then $S_1 = R^*$ and $S_2 = \emptyset$ works since $d_r \le C$. If $p = 2$, assign one row to $S_1$ and the other to $S_2$. Finally, if $p = 3$, order $R^* = \{r_1, r_2, r_3\}$ with $d_{r_1} \ge d_{r_2} \ge d_{r_3} \ge 1$; then $d_{r_1} \le C$ and $d_{r_2} + d_{r_3} = \sum_{r \in R^*} d_r - d_{r_1} \le (C + 1) - 1 = C$, so $S_1 = \{r_1\}$ and $S_2 = \{r_2, r_3\}$ gives the required partition.
+\end{proof}
+
+Under the hypotheses of Proposition~\ref{prop:mod4-12}, the upper-bound slack $C$ at the $\Delta_4$-target sum $2 \pmod 4$ therefore cannot exclude a pair of transversals $(T_1, T_2)$ whose intersections with the peak entries are disjoint ($T_1$ avoiding $S_1$ and $T_2$ avoiding $S_2$).
+
+Targeted exhaustive searches and empirical frontiers extending these observations for $n = 10$, $11$, and $12$ are consolidated in Section~\ref{sec:exclusions12}.
+
+\section{Further Obstructions and Empirical Frontiers at Orders \texorpdfstring{$10$, $11$, and $12$}{10, 11, and 12}}\label{sec:exclusions12}
+
+To clarify which structural mechanisms remain viable at the two open even orders $n = 10$ and $n = 12$ (along with the adjacent odd order $n = 11$), we establish three additional elementary obstructions, summarize our exhaustive computer-assisted exclusions with zero unresolved cases, record the sharpest empirical near-miss witnesses found, and highlight two geometric and modular phenomena governing the order-$12$ boundary.
+
+\paragraph{Notation.}
+For a Latin square $L$ of order $n$ on $\{0, 1, \dots, n-1\}$, we write:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item $t(L)$ for the total number of transversals of $L$;
+  \item $D(L)$ for the number of unordered pairs of disjoint transversals of $L$, and $\rho(L) = D(L)/\smash{\tbinom{t(L)}{2}}$ for its \emph{disjoint-pair fraction} (defined when $t(L) \ge 2$);
+  \item $\mathrm{dom}(L)$ for the number of \emph{dominating transversals} of $L$, namely transversals that share at least one cell with every other transversal of $L$;
+  \item $\Delta_{\max}(L)$ for the \emph{maximum cell degree} of $L$, i.e., the largest number of transversals passing through a single cell $(r,c)$;
+  \item $p(L)$ for the number of pinned entries of $L$ (cells of degree $t(L)$ when $t(L) \ge 1$);
+  \item $\tau(L)$ for the minimum size of a \emph{hitting set} of cells meeting every transversal of $L$; when $\tau(L) = 2$ and two cells $x, y$ form a hitting pair whose transversal sets overlap (so some transversal contains both $x$ and $y$), we call $\{x, y\}$ an \emph{overlapping hitting pair} (every transversal containing $\{x, y\}$ is necessarily dominating);
+  \item $d_H(L, L') = |\{(r,c) : L(r,c) \neq L'(r,c)\}|$ for the \emph{Hamming distance} between two Latin squares $L, L'$ of order~$n$.
+\end{itemize}
+Thus $L$ is good precisely when $t(L) \ge 1$, $D(L) = 0$, and $p(L) = 0$ (equivalently, $\Delta_{\max}(L) < t(L)$ and $\mathrm{dom}(L) = t(L)$).
+
+\subsection{Further Algebraic Obstructions}
+
+\begin{proposition}[Nonexistence of $+(m,m,m)$-autotopic squares of order $4m$, $m$ odd]\label{prop:333-nonexist}
+Let $n = 4m$ with $m \ge 1$ odd. There exists no Latin square $L$ of order $n$ on $\Z_n$ admitting the shift autotopism $(r, c, s) \mapsto (r + m, c + m, s + m) \bmod n$, that is, satisfying $L(r + m, c + m) \equiv L(r, c) + m \pmod n$ for all $r, c \in \Z_n$.
+\end{proposition}
+
+\begin{proof}
+Suppose such a Latin square $L$ exists, and define $\delta(r, c) = (L(r, c) - c) \bmod n$. By hypothesis, $\delta(r + m, c + m) \equiv \delta(r, c) \pmod n$, so $\delta$ is constant on each orbit of the order-$4$ shift $(r, c) \mapsto (r + m, c + m)$. Partition the $n^2 = 16m^2$ cells into $4m^2$ orbits of size~$4$, and form two complete sets of orbit representatives: the horizontal band $R = \{0, \dots, m-1\} \times \Z_n$ and the vertical band $C = \Z_n \times \{0, \dots, m-1\}$.
+
+Because each row $r$ of $L$ is a permutation of $\Z_n$,
+\[
+  \sum_{c=0}^{n-1} \delta(r, c) \equiv \sum_{s=0}^{n-1} s - \sum_{c=0}^{n-1} c \equiv 0 \pmod n,
+\]
+and summing over $r \in \{0, \dots, m-1\}$ gives $\sum_{(r,c) \in R} \delta(r, c) \equiv 0 \pmod n$. On the other hand, in each column $c \in \{0, \dots, m-1\}$, the entries $\{L(r, c) : r \in \Z_n\}$ permute $\Z_n$, so
+\[
+  \sum_{(r,c) \in C} \delta(r, c) \equiv m \sum_{s=0}^{n-1} s - n \sum_{c=0}^{m-1} c \equiv m \cdot \frac{4m(4m-1)}{2} \equiv 2m^2(4m-1) \equiv 2m \pmod{4m}
+\]
+because $m$ is odd. Since $R$ and $C$ each pick exactly one cell from every orbit and $\delta$ is orbit-constant, $\sum_R \delta \equiv \sum_C \delta \pmod n$, yielding $0 \equiv 2m \pmod{4m}$, a contradiction. (In particular, at $n = 12$ and $m = 3$, this rules out $+(3,3,3)$-autotopic Latin squares via $0 \not\equiv 6 \pmod{12}$.)
+\end{proof}
+
+\begin{lemma}[Fixed-axis derangement pairing and coset-turn rigidity]\label{lem:derange-turn}
+Let $L$ be a Latin square of order $n$.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item If $L$ admits an autotopism $(\alpha, \beta, \gamma)$ fixing one coordinate identically and acting without fixed points on the other two (for example, the cyclic shifts $+(6,6,0)$, $+(4,4,0)$, or $+(3,3,0)$ on $\Z_{12}$), then every transversal $T$ is disjoint from its image under $(\alpha, \beta, \gamma)$; hence $L$ cannot be good (indeed, if $t(L) \ge 1$ then $D(L) \ge 1$).
+  \item Every pure $\Z_2$-turn square of $\Z_{12}$ (any of the $2^{36}$ squares formed from $L_0$ by turning a subset of the $2 \times 2$ blocks $\{r, r+6\} \times \{c, c+6\}$) is invariant under the Klein four-group $\langle (6,0,6), (0,6,6) \rangle$, which partitions its transversals into $4$-tuples of pairwise disjoint translates. Every pure $3 \times 3$ coset turning of $\Z_{12}$ along cosets of $4\Z_{12}$ preserves $L(r,c) \equiv r + c \pmod 4$, and therefore has $t(L) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), suppose without loss of generality that $\gamma = \mathrm{id}$ while $\alpha$ and $\beta$ are derangements. For any transversal $T$, the image $T' = \{(\alpha(r), \beta(c)) : (r,c) \in T\}$ is again a transversal using the symbols $L(\alpha(r), \beta(c)) = L(r,c)$, and if $(r', c') = (\alpha(r), \beta(c)) \in T \cap T'$ for some $(r, c) \in T$, then $L(r', c') = L(\alpha(r), \beta(c)) = L(r, c)$; because every symbol occurs at most once in the transversal $T$, this forces $(r', c') = (r, c)$ and hence $\alpha(r) = r$, contradicting that $\alpha$ is a derangement. Thus $T \cap T' = \emptyset$. The cases $\alpha = \mathrm{id}$ and $\beta = \mathrm{id}$ follow by conjugacy.
+
+For~(2), turning a $2 \times 2$ block $\{r, r+6\} \times \{c, c+6\}$ exchanges its two entries of residue $r+c \pmod{12}$ with its two entries of residue $r+c+6 \pmod{12}$, preserving the autotopisms $(r,c,s) \mapsto (r+6,c,s+6)$ and $(r,c+6,s+6)$. If $T$ is a transversal containing $(r,c)$ and $(r+6, c')$, then $c' \not\equiv c \pmod 6$: otherwise either $c' = c$ (violating distinct columns) or $c' \equiv c + 6 \pmod{12}$, whence $L(r+6, c') = L(r, c)$ (violating distinct symbols), and $T$ is trivially disjoint from its $(0,6,6)$-translate since $T$ chooses one cell per row. Consequently the four translates of $T$ under $\langle (6,0,6), (0,6,6) \rangle$ are pairwise disjoint. Finally, rearranging entries within cosets of $4\Z_{12}$ preserves row, column, and symbol residues modulo~$4$, so $L(r,c) - r - c \equiv 0 \pmod 4$ everywhere; yet any transversal of order~$12$ has $\sum (L(r,c) - r - c) \equiv -66 \equiv 2 \pmod 4$, so $t(L) = 0$.
+\end{proof}
+
+\begin{lemma}[Modulo-$3$ sum congruence and impossibility of minimal defect blocks when $3 \mid n$]\label{lem:no-mod3-parity}
+Let $n = 3k$ ($k \ge 1$), let $L$ be any Latin square of order $n$ on $\Z_n$ written as $L(r,c) = (r + c + \Delta(r,c)) \bmod n$, and let $\mathcal{D} = \{(r,c) \in \Z_n^2 : \Delta(r,c) \not\equiv 0 \pmod 3\}$ denote its set of \emph{modulo-$3$ defect cells}.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item Every transversal $T$ of $L$ satisfies $\sum_{(r,c) \in T} \Delta(r,c) \equiv 0 \pmod 3$. (More generally, this sum vanishes modulo every odd divisor $d$ of $n$.) In particular, reducing displacements modulo~$3$ imposes no obstruction on the cyclic table $L_0$ itself, unlike the $2$-adic congruence $-\tbinom{n}{2} \equiv 2^{a-1} \pmod{2^a}$ for even $n = 2^a m$ with $m$ odd.
+  \item In contrast to modulo~$2$---where turning a $2 \times 2$ subgrid of opposite-parity entries yields a valid Latin square and provides a standard parity-kill mechanism (as in order-$12$ constructions built over $\Z_6$)---neither of the two minimal modulo-$3$ defect-elimination configurations can occur in \emph{any} Latin square $L$ of order $n = 3k$:
+  \begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item $\mathcal{D}$ cannot be nonempty, confined to the union of at most two lines of $L$---whether parallel (two rows, two columns, or two symbols of $\Z_n$) or intersecting (e.g., one row and one column, one row and one symbol, or one column and one symbol)---and constant modulo~$3$ (i.e., $\Delta(r,c) \equiv a_0 \in \{1, 2\} \pmod 3$ for all $(r,c) \in \mathcal{D}$);
+    \item $\mathcal{D}$ cannot be nonempty and contained in a $2 \times 2$ subgrid $\{r_1, r_2\} \times \{c_1, c_2\}$ (in particular, $\mathcal{D}$ cannot form a single $2 \times 2$ alternating block $\bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr) \bmod 3$).
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), since $T$ visits every row, column, and symbol of $\Z_n$ exactly once,
+\[
+  \sum_{(r,c) \in T} \Delta(r,c) \equiv \sum_{s=0}^{n-1} s - \sum_{r=0}^{n-1} r - \sum_{c=0}^{n-1} c = -\frac{n(n-1)}{2} = -3 \cdot \frac{k(3k-1)}{2} \pmod{3k}.
+\]
+Because $k$ and $3k - 1$ have opposite parity for every $k \ge 1$, the fraction $k(3k-1)/2$ is an integer, so $\sum_{(r,c) \in T} \Delta(r,c) \equiv 0 \pmod 3$. (For any odd divisor $d \mid n$, $\gcd(d,2) = 1$ likewise implies $d \mid n(n-1)/2$.)
+
+For~(2), observe first that every row $r$ and every column $c$ of $L$ permutes $\Z_n$, so
+\[
+  \sum_{c'=0}^{n-1} \Delta(r, c') \equiv -nr \equiv 0 \pmod 3
+  \qquad\text{and}\qquad
+  \sum_{r'=0}^{n-1} \Delta(r', c) \equiv -nc \equiv 0 \pmod 3.
+\]
+To prove~(a), suppose $\mathcal{D} \neq \emptyset$ has constant nonzero residue $a_0 \in \{1,2\} \pmod 3$. First observe that no row or column of $L$ can meet $\mathcal{D}$ in exactly $j \in \{1, 2\}$ cells, for then its displacement sum modulo~$3$ would be $j a_0 \not\equiv 0 \pmod 3$. If $\mathcal{D}$ is contained in at most two rows, two symbols of $\Z_n$, or one row together with one symbol, then every column $c$ meeting $\mathcal{D}$ contains $j \in \{1, 2\}$ cells of $\mathcal{D}$ (as each symbol occurs once per column), a contradiction. Symmetrically, testing a row $r$ meeting $\mathcal{D}$ excludes at most two columns or one column together with one symbol. Finally, if $\mathcal{D}$ is contained in one row $r_1$ and one column $c_1$, then every column $c \neq c_1$ meets $\mathcal{D}$ in at most one cell $(r_1, c)$, forcing $(r_1, c) \notin \mathcal{D}$; hence $\mathcal{D}$ lies entirely in the single column $c_1$, already excluded.
+
+To prove~(b), suppose $\mathcal{D} \neq \emptyset$ is contained in a $2 \times 2$ subgrid $\{r_1, r_2\} \times \{c_1, c_2\}$ ($r_1 \neq r_2$, $c_1 \neq c_2$, enlarging with an extra row or column if needed since $n \ge 3$), and write $d_{ij} = \Delta(r_i, c_j) \bmod 3 \in \Z_3$. The row- and column-sum congruences modulo~$3$ give $d_{i1} + d_{i2} \equiv 0$ and $d_{1j} + d_{2j} \equiv 0 \pmod 3$ for $i, j \in \{1, 2\}$. If any $d_{ij} = 0$, all four vanish, contradicting $\mathcal{D} \neq \emptyset$. Thus, swapping $c_1$ and $c_2$ if needed, we must have $\bigl(\begin{smallmatrix}d_{11}&d_{12}\\d_{21}&d_{22}\end{smallmatrix}\bigr) = \bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr)$. In row $r_1$, the symbol residues $L(r_1, c) \bmod 3$ and the unperturbed residues $(r_1 + c) \bmod 3$ both contain each element of $\Z_3$ exactly $k$ times, and they coincide for all $c \notin \{c_1, c_2\}$. Canceling those $n - 2$ columns and subtracting $r_1$ yields the multiset equality $\{\!\{c_1 + 1, c_2 + 2\}\!\} = \{\!\{c_1, c_2\}\!\}$ in $\Z_3$; since $c_1 + 1 \not\equiv c_1 \pmod 3$, this forces $c_2 - c_1 \equiv 1 \pmod 3$. Repeating the identical calculation on row $r_2$ yields $\{\!\{c_1 + 2, c_2 + 1\}\!\} = \{\!\{c_1, c_2\}\!\}$ in $\Z_3$, forcing $c_2 - c_1 \equiv 2 \pmod 3$, a contradiction.
+\end{proof}
+
+If additional modulo-$3$ defects lie \emph{outside} such a line union or $2 \times 2$ subgrid, their nonzero residues can cancel those inside modulo~$3$, so the global modulo-$3$ transversal congruence alone is in general insufficient to exclude transversals traversing the pattern.
+
+\subsection{Exhaustive Structural Exclusions at Orders \texorpdfstring{$10$, $11$, and $12$}{10, 11, and 12}}
+
+Beyond the cyclic group $\Z_{12}$, a natural non-abelian order-$12$ baseline is the \emph{dicyclic group}
+\[
+  \mathrm{Dic}_3 = \langle a, b \mid a^6 = 1,\; b^2 = a^3,\; bab^{-1} = a^{-1} \rangle,
+\]
+whose abelianization $\pi : \mathrm{Dic}_3 \to \Z_4$, given by $\pi(a^i b^j) = (2i + j) \bmod 4$, is surjective, so its Cayley table $L_{\mathrm{Dic}_3}$ likewise has no transversal (every transversal would require total $\Z_4$-discrepancy $2 \pmod 4$). For any Latin square $L$ indexed by $\mathrm{Dic}_3$, we define its quotient discrepancy $e(r,c) = (\pi(L(r,c)) - \pi(L_{\mathrm{Dic}_3}(r,c))) \bmod 4 \in \{0, 1, 2, 3\}$.
+
+For one-sided row-bounded perturbations of $L_0$ at $n = 12$ with integer displacement lift $\Delta(r,c)$ and row extrema $\ell_r = \min_c \Delta(r,c)$, $u_r = \max_c \Delta(r,c)$, let $S^* \equiv 6 \pmod{12}$ be the smallest congruent target sum satisfying $S^* \ge \sum_{r=0}^{11} \ell_r$ (up to the negation isotopy $L'(-r, -c) = -L(r, c) \bmod 12$ and shifting a single row's integer lift by a multiple of~$12$, this matches the single-band normalization of Sections~\ref{sec:4k}--\ref{sec:14}, where $S^* = n/2$ and $\sum \ell_r > -n/2$). We call $s_{\mathrm{lo}} = S^* - \sum_{r=0}^{11} \ell_r \in \{0, 1, \dots, 11\}$ the \emph{lower slack} (strict one-sided profiles require $s_{\mathrm{lo}} \ge 1$, i.e., $\sum_{r=0}^{11} \ell_r < S^*$, matching the lower-bound exclusion) (the total deviation above the row minima permitted at target band $S^*$) and $s_{\mathrm{up}} = \sum_{r=0}^{11} u_r - S^*$ the \emph{upper slack} (headroom above $S^*$: when $s_{\mathrm{up}} \le 11$, all transversals are trapped in the single band $S^*$, whereas $s_{\mathrm{up}} \ge 12$ opens a second arithmetic band at $S^* + 12$).
+
+Table~\ref{tab:exclusions} collects the principal exhaustive exclusions proved at orders $10$, $11$, and $12$. Each entry represents a complete computer-assisted search---performed using exact dynamic programming, backtracking, or exact constraint solving with explicit verification of the Latin and transversal conditions---leaving zero unresolved cases. In rows marked ``including pinned,'' every Latin square in the family either has $t(L) = 0$ or satisfies $D(L) \ge 1$ (so even pinned squares lacking disjoint transversals are excluded).
+
+\begin{table}[!htbp]
+\centering
+\caption{Principal exhaustive exclusions (zero unresolved cases) at orders $n = 10$, $11$, and $12$. A row marked ``$p(L) = 0$'' excludes all good Latin squares in that family; a row marked ``including pinned'' excludes all Latin squares with $t(L) \ge 1$ and $D(L) = 0$.}\label{tab:exclusions}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.75cm}X@{}}
+\toprule
+Order / Base & Family & Complete Mathematical Exclusion \\
+\midrule
+$n = 12$, $\Z_{12}$ & One-sided row-bounded ($p = 0$) &
+All $5{,}964$ strict one-sided displacement profiles across $3$ to $12$ active rows ($s_{\mathrm{lo}} \in \{1, \dots, 11\}$, $s_{\mathrm{up}} \in \{0, \dots, 11\}$, non-$2$-partitionable forcing cores: $621$ strict three-peak, $5{,}145$ relaxed three-peak, $198$ non-three-peak), plus all $13$ feasible two-band profile matrices with $s_{\mathrm{up}} \in \{12, 13, 14\}$ and both remaining $6$-row boundary cases. \\
+\addlinespace[2pt]
+$n = 12$, $\Z_{12}$ & Four-row affine orbits ($p = 0$) &
+All $21$ affine orbits of $4$-row subsets ($495$ subsets, unbounded modulo~$12$) for three-peak, four-row Hilton--Milner, and multipartite $K_{1,1,2}$-type forcing cores; $\{0,1,2,4\}$ is the unique affine orbit admitting a Latin square with an overlapping hitting pair. Also closed: targeted $5$-row and $6$-row subsets $\{0,1,2,6,7\}$ and $\{0,1,2,6,7,8\}$. \\
+\addlinespace[2pt]
+$n = 12$, $\Z_{12}$ & Multi-axis line crosses (incl.\ pinned) &
+All $25$ $(2,1,1)$ row--column--symbol crosses; all $16$ orbits of $(2,2,0)$ row--column crosses under autotopisms and row--column transposition ($4{,}356$ pairs; $13{,}068$ across conjugates); all $9$ affine orbits of $(3,1,0)$ crosses ($220$ three-row subsets; $15{,}840$ across conjugates); and the $(3,1,1)$ cross on rows $\{0,2,3\}$, column~$0$, symbol~$0$ ($p = 0$: all $474$ squares with $D = 0$ are pinned at $(1,0)$). \\
+\addlinespace[2pt]
+$n = 12$, $\mathrm{Dic}_3$ & Three-line \& $(2{+}2)$-cross (incl.\ pinned) &
+Unrestricted quotient discrepancy $e \in \Z_4$: all $6$ autotopism orbits of $3$-row subsets ($220$ three-row / $660$ three-line subsets; $42{,}984$ representative squares) and all $17$ autotopism orbits of $2$-row by $2$-column crosses ($4{,}356$ pairs / $13{,}068$ conjugate crosses; $6{,}704$ representative squares). \\
+\addlinespace[2pt]
+$n = 12$, $\mathrm{Dic}_3$ & Four-row subsets (incl.\ pinned) &
+All $12$ autotopism orbits ($495$ four-row / $1{,}485$ four-line subsets) for six of the eight subsets of $\Z_4$ containing~$0$: $\{0\}$, $\{0,1\}$, $\{0,3\}$, $\{0,2\}$ ($66{,}426{,}000$ representative squares), $\{0,1,2\}$, and $\{0,2,3\}$ ($66{,}453{,}142$ representative squares), plus all cases with $1$ to $3$ peak discrepancies. \\
+\addlinespace[2pt]
+$n = 12$, $\Z_{12}, \mathrm{Dic}_3$ & Sparse Latin trades (incl.\ pinned) &
+Unconditional exclusion of every perturbation at Hamming distance $d_H \le 9$ from $L_0$ or $L_{\mathrm{Dic}_3}$; on $\Z_{12}$ with cyclic displacements restricted to $\{-2,-1,0,1,2\}$, excluded for every $d_H \le 17$ and for $d_H = 19$ ($d_H = 18$ open). \\
+\addlinespace[2pt]
+$n = 12$, $\Z_{12}$ & Modulo-$3$ defect kills ($p = 0$ / $1$-pin) &
+All $71$ constant-residue modulo-$3$ defect-elimination models in at most two lines ($11$ baseline and $60$ three-peak) and all $112$ models whose defect set is supported inside a single balanced $2 \times 2$ $\bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr)$ block returned infeasible, matching---and now subsumed for all $n = 3k$ by---Lemma~\ref{lem:no-mod3-parity}(2). \\
+\addlinespace[2pt]
+$n = 11$, $\Z_{11}$ & One-sided row-bounded ($p = 0$) &
+All $139$ non-vacuous three-peak configurations (with $24{,}116$ further cases algebraically empty), all $33$ non-three-peak configurations, and all $16$ two-band boundary cases. \\
+\addlinespace[2pt]
+$n = 10$, general & Autotopisms \& small $t(L)$ (incl.\ pinned) &
+Every Latin square admitting an autotopism of order $k \ge 5$: no orbit-tensor solution exists for $k \ge 11$ (among $13{,}243$ partition triples), and all types with $k \in \{5, 6, 7, 8, 9, 10\}$ are closed exhaustively (e.g., $k = 10$: $403$ reps; $k = 9$: $225$; $k = 8$: $5{,}024$; $k = 7$: $39{,}096$; $k = 6$: $470{,}752$; $k = 5$ fully checked). By Best and Wanless~\cite{BW20}, $4 \mid t(L)$ for all $n \equiv 2 \pmod 4$, immediately excluding $t(L) \in \{1, 2, 3\}$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two sharp residual boundaries follow immediately from Table~\ref{tab:exclusions}. For $4$-row perturbations of $\mathrm{Dic}_3$ at order~$12$, the only remaining discrepancy alphabets are $e \in \{0, 1, 3\}$ (with at least four entries at $+1$) and full $e \in \Z_4$ on the nine orbits not lying wholly in a single $\langle a \rangle$-coset. At order~$10$, any nontrivial autotopism of a hypothetical good Latin square must have order $2$, $3$, or $4$ (moreover, the order-$4$ cycle type $(4,4,2)^3$ admits no Latin square of order~$10$).
+
+\subsection{Empirical Near-Miss Frontiers at Orders \texorpdfstring{$10$ and $12$}{10 and 12}}
+
+Alongside the exhaustive exclusions above, large-scale exact transversal evaluations were performed via simulated annealing, large-neighborhood switching, and intercalate-graph exploration: more than $7.66 \times 10^6$ uncapped evaluations at order~$10$, and more than $1.8 \times 10^6$ exact evaluations at order~$12$ (including $1{,}433{,}852$ in targeted low-count explorations around the cyclic square). No good Latin square was found.
+
+At order~$12$, confining perturbations of $L_0$ to the four contiguous rows $\{0, 1, 2, 3\}$ creates a sharp structural barrier: across $1{,}123{,}941$ exact evaluations supported on $\{0, 1, 2, 3\}$, not a single unpinned square attained $\mathrm{dom}(L) > 0$ or an overlapping hitting pair. Opening a non-contiguous row---moving to $\{0, 1, 2, 10\}$, which is affine-equivalent to $\{0, 1, 2, 4\}$ via $r \mapsto (2 - r) \bmod 12$---immediately activates both dominating transversals and overlapping hitting pairs, yielding the three flagship witnesses $W_1, W_2, W_3$ in Table~\ref{tab:frontiers}, though never below $t(L) = 1{,}816$. At order~$10$, the theorem of Best and Wanless~\cite{BW20} forces $4 \mid t(L)$ for every Latin square; empirically, no unpinned Latin square was observed with $4 \le t(L) \le 116$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Verified extremal empirical witnesses at orders $n = 12$ and $n = 10$, discovered by the present computational search. Every metric is exact, and $\rho(L) = D(L) / \smash{\tbinom{t(L)}{2}}$ whenever $t(L) \ge 2$ (for $n = 10$, every count satisfies $4 \mid t(L)$ by~\cite{BW20}).}\label{tab:frontiers}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.11}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Witness & Structure / Active Support & $t(L)$ & $p(L)$ & $\Delta_{\max}(L)$ & $\mathrm{dom}(L)$ & $D(L)$ & $\rho(L)$ \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Order $n = 12$}} \\
+$W_1$ (lowest $\rho$, $p = 0$) & $\Z_{12}$, $\{0,1,2,10\}$, overlapping pair & 2,080 & 0 & 1,400 & 720 & 139,865 & 0.064688 \\
+$W_2$ (overlapping pair, $p = 0$) & $\Z_{12}$, $\{0,1,2,10\}$, overlapping pair & 2,416 & 0 & 1,696 & 384 & 277,248 & 0.095035 \\
+$W_3$ (lowest $t$, overlapping pair) & $\Z_{12}$, $\{0,1,2,10\}$, overlapping pair & 1,816 & 0 & 1,180 & 484 & 172,007 & 0.104372 \\
+Contiguous $4$-row, lowest $\rho$ & $\Z_{12}$, $\{0,1,2,3\}$, $d_H = 22$ & 1,232 & 0 & 632 & 0 & 55,328 & 0.072964 \\
+Contiguous $4$-row, lowest $t$ & $\Z_{12}$, $\{0,1,2,3\}$, $d_H = 26$ & 1,120 & 0 & 560 & 0 & 47,008 & 0.075016 \\
+Global lowest $t$ (tighter $\rho$) & $\Z_{12}$, $\{0,\dots,6\}$, $d_H = 76$ ($96{+}96$ bands) & 192 & 0 & 96 & 0 & 6,288 & 0.342932 \\
+Global lowest $t$ (sparser trade) & $\Z_{12}$, $\{0,1,2,3,11\}$, $d_H = 36$ ($96{+}96$ bands) & 192 & 0 & 32 & 0 & 10,320 & 0.562827 \\
+Non-cyclic loop, lowest $t$ & Non-$\Z_{12}$ loop, mod-$4$ span~$3$, $d_H = 118$ & 944 & 0 & 304 & 0 & 130,003 & 0.292079 \\
+Dicyclic $\mathrm{Dic}_3$, lowest $\rho$ & $\mathrm{Dic}_3$, $\{0,2,4,6\}$, $d_H = 36$ & 3,968 & 0 & 1,028 & 0 & 1,851,501 & 0.235245 \\
+Contiguous $4$-row, $1$-pinned floor & $\Z_{12}$, $\{0,1,2,3\}$ ($3$ main classes) & 656 & 1 & 656 & 656 & 0 & 0.000000 \\
+Contiguous $4$-row, $2$-pinned floor & $\Z_{12}$, $\{0,1,2,3\}$ ($9$ main classes) & 384 & 2 & 384 & 384 & 0 & 0.000000 \\
+\addlinespace[4pt]
+\multicolumn{8}{@{}l}{\emph{Order $n = 10$}} \\
+Lowest $\rho$ ($p = 0$) & Unpinned order-$10$ witness & 196 & 0 & 110 & 0 & 2,333 & 0.122083 \\
+Smallest gap $t - \Delta_{\max} = 32$ ($p = 0$) & Unpinned order-$10$ witness & 232 & 0 & 200 & 0 & 3,315 & 0.123712 \\
+Lowest positive $t$ ($p = 0$) & Tighter of $2$ main classes & 120 & 0 & 80 & 0 & 1,242 & 0.173950 \\
+Overlapping hitting pair ($p = 0$) & $\tau(L) = 2$, $20$ transversals hit both & 388 & 0 & 284 & 20 & 14,054 & 0.187192 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three details in Table~\ref{tab:frontiers} merit clarification. First, the two order-$12$ unpinned squares attaining the lowest observed transversal count $t(L) = 192$ are \emph{distinct, non-paratopic main classes}: both split their $192$ transversals evenly ($96 + 96$) between integer displacement-sum bands $-6$ and $+6$ relative to $L_0$, yet the $7$-row square ($d_H = 76$, $\Delta_{\max} = 96$) has \emph{zero} intra-band disjoint pairs and $6{,}288$ cross-band disjoint pairs ($\rho = 6{,}288/\smash{\tbinom{192}{2}} = 0.342932$), whereas the sparser $5$-row square ($d_H = 36$, $\Delta_{\max} = 32$) has $3{,}408$ intra-band and $6{,}912$ cross-band disjoint pairs ($\rho = 10{,}320/\smash{\tbinom{192}{2}} = 0.562827$). Second, among $4$-row perturbations of $\mathrm{Dic}_3$, the smallest positive count observed is $t(L) = 3{,}656$ ($\Delta_{\max} = 958$, $\rho = 0.236935$, slightly sparser in transversals than the $\rho = 0.235245$ witness listed). Third, at order~$10$, a second distinct main class also achieves $t(L) = 120$ ($p = 0$), with $\Delta_{\max}(L) = 32$, $D(L) = 2{,}458$, and $\rho(L) = 0.344258$.
+
+\subsection{Two Structural Insights from the Order-\texorpdfstring{$12$}{12} Frontier}\label{sec:insights}
+
+\paragraph{One-cell collapse of the sharpest near-miss $W_1$.}
+The closest unpinned order-$12$ Latin square to being good is $W_1$, with $t(W_1) = 2{,}080$, $D(W_1) = 139{,}865$, and $\rho(W_1) = 0.064688$. Isotopic to a $4$-row perturbation of $L_0$ on $\{0, 1, 2, 10\}$, it reveals in an isotopic coordinate frame a remarkably rigid four-cell core formed by the entries $a = (1, 5)$ (symbol~$3$), $b = (2, 8)$ (symbol~$6$), $c = (0, 2)$ (symbol~$0$), and $d = (0, 11)$ (symbol~$9$). Every single transversal of $W_1$ meets $\{a, b, c, d\}$ in a $2$-element set corresponding to an edge of the complete multipartite graph $K_{1,1,2}$ with vertex parts $\{a\}$, $\{b\}$, and $\{c, d\}$:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\vspace{-4pt}
+  \item $720$ transversals contain $\{a, b\}$ (precisely the $720$ dominating transversals, because $\{a, b\}$ is an overlapping hitting pair covering all $2{,}080$ transversals);
+  \item $296$ contain $\{a, c\}$ and $384$ contain $\{b, c\}$ (giving degree $680$ at $c$);
+  \item $384$ contain $\{a, d\}$ and $296$ contain $\{b, d\}$ (giving degree $680$ at $d$);
+  \item no transversal realizes any other subset of $\{a, b, c, d\}$ ($720 + 296 + 384 + 384 + 296 = 2{,}080$).\vspace{-4pt}
+\end{itemize}
+Thus $a$ and $b$ each have degree $1{,}400$, and every one of the $139{,}865$ disjoint transversal pairs lies strictly between opposite matchings of this $K_{1,1,2}$ ($\{a, c\}$ paired against $\{b, d\}$, or $\{b, c\}$ paired against $\{a, d\}$). In particular, \emph{forbidding the single cell $d = (0, 11)$ kills every disjoint pair simultaneously}: the remaining $720 + 296 + 384 = 1{,}400$ transversals each contain two cells of the triangle $\{a, b, c\}$ ($K_{1,1,2} - d = K_3$), so by the pigeonhole principle they are pairwise intersecting ($D = 0$), while remaining unpinned (their degrees on $b, a, c$ are $1{,}104$, $1{,}016$, and $680$, all strictly smaller than $1{,}400$). Symmetrically, forbidding $c = (0, 2)$ leaves $1{,}400$ pairwise-intersecting, unpinned transversals on $\{a, b, d\}$. Order~$12$ thus misses a three-peak certificate by the splitting of a single peak cell into the co-row pair $\{c, d\}$.
+
+\vspace{-4pt}\paragraph{Two-stage $\Z_4 \to \Z_3$ pinning cascade and discrete unpinning jumps.}
+Outside the immediate neighborhood of $\Z_{12}$, exploration located $71$ distinct $1$-pinned non-associative loops of order~$12$ with no disjoint transversals (each at Hamming distance at least~$22$ from every conjugate and unit scaling of $\Z_{12}$, with $660$ to $928$ non-associative triples and transversal counts in $\{928, 936, 944, 952, 1{,}000, 1{,}008, 1{,}016, 1{,}024\}$, including $27$ loops attaining the minimum $t(L) = 928$). Every one of these $71$ loops is explained by the same two-stage $\Z_4 \to \Z_3$ linear-potential cascade: first, a $\Z_4$-valued quotient of total span~$3$ confines all transversals to surviving cells across three active symbols, each partitioned into $4$ minor and $8$ major cells; second, on those surviving cells, a balanced $\Z_3$-valued linear potential eliminates three of the four minor cells (yielding residue-class multiplicities $(1, 1, 10)$ in $65$ loops and $(1, 4, 7)$ in $6$ loops), collapsing every transversal onto the single remaining pinned entry. In keeping with Lemma~\ref{lem:no-mod3-parity}, modulo~$3$ acts here not as a standalone Euler--Mann obstruction or isolated defect block, but as a rigid secondary filter once modulo~$4$ has compressed the support.
+
+Because this secondary modulo-$3$ filter suppresses multiple minor cells simultaneously, breaking the pin does not gradually release a trickle of transversals; instead, it triggers sharp multiplicative jumps in $t(L)$. Starting from a minimal $1$-pinned loop with $t(L) = 928$ (pinned at $(1, 11)$), switching a single $2 \times 2$ intercalate ($d_H = 4$) opens a second minor cell $(9, 1)$ of degree $928$ alongside $(1, 11)$ of degree $928$, giving an exact twofold jump to $t(L) = 1{,}856 = 2 \times 928$ ($p = 0$, $\Delta_{\max} = 936$, $\mathrm{dom} = 0$, $D = 217{,}050$, $\rho = 0.126086$). Likewise, in switching search preserving the modulo-$4$ span-$3$ quotient across the $27$ minimal $1$-pinned seeds ($926$ evaluations), the smallest positive unpinned square exhibits an exact threefold jump from $928$ to $t(L) = 2{,}784 = 3 \times 928$ (at Hamming distance $d_H = 23$ from the seed, with $p = 0$, $\Delta_{\max} = 1{,}012$, $\mathrm{dom} = 0$, $D = 766{,}407$, and $\rho = 0.197837$). Even when escaping this basin further down to the unpinned non-$\Z_{12}$ loop witness $t(L) = 944$ in Table~\ref{tab:frontiers}, the disjoint-pair fraction rebounds to $\rho = 0.292079$ with no dominating transversals.
+
+\smallskip
+Because none of the computational exclusions above exhausts arbitrary Latin squares lacking small-amplitude quotient or trade structure, the two smallest unsettled even orders remain open.
+
+\vspace{-3pt}\begin{openprob}\label{prob:10-12}
+Does there exist a good Latin square---that is, a Latin square having at least one transversal, no two disjoint transversals, and no pinned entry---of order $n = 10$ or $n = 12$?
+\end{openprob}\vspace{-3pt}
+
+A positive answer would likely require a mechanism beyond one-sided row-bounded cyclic displacements (such as simultaneous tightness at both displacement bands, a coupled non-abelian quotient, or collapsing a $K_{1,1,2}$-type near-miss core without introducing auxiliary trades), whereas a negative answer would complete the full spectrum of good even-order Latin squares.
+
+\clearpage
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+
+\bibitem{BW20}
+D.~Best and I.\,M.~Wanless,
+Parity of transversals of Latin squares,
+\emph{Algebraic Combin.} \textbf{3}(2) (2020), 539--557.
+
+\bibitem{BM26}
+C.~Bowtell and R.~Montgomery,
+\emph{Almost every latin square has a decomposition into transversals},
+preprint, \nolinkurl{arXiv:2501.05438}.
+
+\bibitem{CW10}
+N.\,J.~Cavenagh and I.\,M.~Wanless,
+On the number of transversals in Cayley tables of cyclic groups,
+\emph{Discrete Appl.\ Math.} \textbf{158} (2010), 136--146.
+
+\bibitem{CW17}
+N.\,J.~Cavenagh and I.\,M.~Wanless,
+Latin squares with no transversals,
+\emph{Electron.\ J.\ Combin.} \textbf{24}(2) (2017), \#P2.45.
+
+\bibitem{EW12}
+J.~Egan and I.\,M.~Wanless,
+Latin squares with restricted transversals,
+\emph{J.\ Combin.\ Des.} \textbf{20}(2) (2012), 124--141.
+
+\bibitem{GW24}
+A.~Ghafari and I.\,M.~Wanless,
+\emph{Latin squares whose transversals share many entries},
+preprint, \href{https://arxiv.org/abs/2412.12466}{\nolinkurl{arXiv:2412.12466}}.
+
+\bibitem{GW26}
+A.~Ghafari and I.\,M.~Wanless,
+\emph{Latin squares whose transversals intersect in unusual ways},
+preprint, \href{https://arxiv.org/abs/2607.17547v1}{\nolinkurl{arXiv:2607.17547v1}}, July 2026.
+
+\bibitem{M44}
+H.\,B.~Mann,
+On orthogonal latin squares,
+\emph{Bull.\ Amer.\ Math.\ Soc.} \textbf{50} (1944), 249--257.
+
+\bibitem{Mon24}
+R.~Montgomery,
+Transversals in latin squares,
+in \emph{Surveys in Combinatorics 2024},
+London Math.\ Soc.\ Lecture Note Ser.~\textbf{493},
+Cambridge University Press, 2024, pp.~131--158.
+
+\bibitem{Rys51}
+H.\,J.~Ryser,
+A combinatorial theorem with an application to latin rectangles,
+\emph{Proc.\ Amer.\ Math.\ Soc.} \textbf{2} (1951), 550--552.
+
+\bibitem{Wan04}
+I.\,M.~Wanless,
+Diagonally cyclic latin squares,
+\emph{European J.\ Combin.} \textbf{25} (2004), 393--413.
+
+\bibitem{Wan11}
+I.\,M.~Wanless,
+Transversals in latin squares: a survey,
+in \emph{Surveys in Combinatorics 2011},
+London Math.\ Soc.\ Lecture Note Ser.~\textbf{392},
+Cambridge University Press, 2011, pp.~403--437.
+
+\end{thebibliography}
+
+\end{document}
+

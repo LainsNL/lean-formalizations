@@ -1,0 +1,1183 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[english]{babel}
+\babelprovide[import, main, onchar=ids fonts]{chinese-simplified}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif CJK SC}{%
+  \babelfont[chinese-simplified]{rm}[BoldFont={Noto Serif CJK SC Bold}, ItalicFont={Noto Serif CJK SC}]{Noto Serif CJK SC}%
+}{%
+  \babelfont[chinese-simplified]{rm}[BoldFont={FandolSong-Bold.otf}, ItalicFont={FandolKai-Regular.otf}]{FandolSong-Regular.otf}%
+}
+\IfFontExistsTF{Noto Sans CJK SC}{%
+  \babelfont[chinese-simplified]{sf}{Noto Sans CJK SC}%
+}{%
+  \babelfont[chinese-simplified]{sf}[BoldFont={FandolHei-Bold.otf}]{FandolHei-Regular.otf}%
+}
+\IfFontExistsTF{Noto Sans Mono CJK SC}{%
+  \babelfont[chinese-simplified]{tt}{Noto Sans Mono CJK SC}%
+}{%
+  \babelfont[chinese-simplified]{tt}{FandolFang-Regular.otf}%
+}
+\usepackage{indentfirst}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta,positioning}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{24,68,118}
+\definecolor{softbg}{RGB}{242,246,251}
+\definecolor{tradebg}{RGB}{252,239,224}
+\definecolor{bulkbg}{RGB}{231,243,235}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={横截线两两相交且无钉死格的偶数阶拉丁方},
+  pdfauthor={LainsNL},
+  pdfsubject={组合数学 (05B15)}
+}
+
+\linespread{1.175}\selectfont
+\setlength{\emergencystretch}{1.8em}
+\setlength{\parskip}{3.2pt plus 1.2pt minus 0.8pt}
+\setlength{\parindent}{2em}
+\captionsetup{font=small,labelfont={bf,color=accent},labelsep=quad,skip=5pt}
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{摘\quad 要}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\proofname}{证明}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 横截线两两相交且无钉死格的偶数阶拉丁方}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtheoremstyle{zhplain}%
+  {6pt}{6pt}{\normalfont}{}{\bfseries}{。}{0.4em}%
+  {\thmname{#1}\thmnumber{\,#2}\thmnote{（#3）}}
+\newtheoremstyle{zhdef}%
+  {6pt}{6pt}{\normalfont}{}{\bfseries}{。}{0.4em}%
+  {\thmname{#1}\thmnumber{\,#2}\thmnote{（#3）}}
+\newtheoremstyle{zhremark}%
+  {5pt}{5pt}{\normalfont}{}{\bfseries}{。}{0.4em}%
+  {\thmname{#1}\thmnumber{\,#2}\thmnote{（#3）}}
+
+\theoremstyle{zhplain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{conjecture}[theorem]{猜想}
+
+\theoremstyle{zhdef}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{construction}[theorem]{构造}
+\newtheorem{problem}[theorem]{问题}
+
+\theoremstyle{zhremark}
+\newtheorem{openprob}[theorem]{公开问题}
+\newtheorem{remark}[theorem]{注}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep4\p@\@plus4\p@\relax
+  \trivlist
+  \item[\hskip\labelsep\bfseries #1。]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\stephead}[1]{\noindent\textbf{#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\lowC}{\mathcal{L}_C}
+\newcommand{\lowS}{\mathcal{L}_S}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{\vspace{-1.0em}\textbf{\Large 横截线两两相交且无钉死格的偶数阶拉丁方}}
+\author{LainsNL}
+\date{2026年12月}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\vspace{-0.6em}
+
+\begin{abstract}
+\noindent
+拉丁方的\term{钉死格}（pinned entry）是指属于其每一条横截线的项。针对 Wormald 提出的一个问题，Ghafari 与 Wanless 近期猜想（\texttt{arXiv:2607.17547v1}，猜想~3）：对每个偶数 $n \ge 28$，均存在一个 $n$ 阶拉丁方，它至少有一条横截线、不存在两条不交横截线且不含钉死格，并通过计算验证了 $n = 28$ 以及所有 $32 \le n \le 10\,000$ 的情形。
+
+本文完全证明了该猜想，并将存在性下界进一步推进至\term{所有偶数 $n \ge 14$}。我们的证明完全显式且初等，将循环群上的位移和同余、三峰鸽巢判据与无分支仿射横截帽相结合，给出以下三类构造：
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item 覆盖所有 $n = 4k \ge 16$ 的单一统一族，配有 $16$ 行奇偶分裂仿射帽（仅通过 $14$ 个局部交易格修改 $7$ 个头部行），其三条见证横截线两两恰交于单格；
+  \item 覆盖所有 $n = 4k + 2 \ge 18$ 的单一统一族，配有 $18$ 行平移区间仿射帽（仅通过单个含 $20$ 个改动格的 $5 \times 6$ 整系数交易修改 $6$ 个头部行）；以及
+  \item 一个显式的 $14$ 阶循环方阵最小高度 $5$ 行扰动（共修改 $46$ 个格），其三条见证横截线同样两两恰交于单格。
+\end{itemize}
+结合已知的偶数 $n \le 8$ 的不存在性结果（Egan 与 Wanless，2012），在全部偶数阶中仅剩 $n = 10$ 与 $n = 12$ 两阶尚未解决。最后，我们补充若干初等代数障碍，汇总在 $10$、$11$、$12$ 阶上跨循环群、双循环群、多轴交叉以及稀疏交易体系的穷举结构排除结果，记录目前搜得的最紧经验近失前沿，并剖析解释 $12$ 阶为何以微弱差距抵御无钉死两两相交的两条结构现象。
+
+\medskip
+\noindent\textbf{MSC 2020 分类号：}05B15。\quad
+\textbf{关键词：}拉丁方，横截线，不交横截线，钉死格，拉丁交易。
+\end{abstract}
+
+\section{引言}
+
+一个 $n$ 阶\term{拉丁方}（Latin square）是指用 $n$ 个符号填充的 $n \times n$ 阵列，使得每个符号在每一行和每一列中均恰出现一次。一条\term{横截线}（transversal）是指选取 $n$ 个格，每行恰取一个、每列恰取一个，且所含符号互不相同（覆盖全部 $n$ 个符号）。自 Euler 与 Ryser~\cite{Rys51} 以来，横截线的存在性与丰富性一直是组合设计理论的核心问题；全面综述可参见 Wanless~\cite{Wan11} 与 Montgomery~\cite{Mon24}。
+
+尽管渐近几乎所有拉丁方都能完全分解为互不相交的横截线（Bowtell 与 Montgomery~\cite{BM26}，预印本），单个偶数阶拉丁方的性态却可能截然不同。由 Euler 的经典奇偶论证（经 Mann~\cite{M44} 推广），每当 $n$ 为偶数时，循环群 $\Z_n$ 的 Cayley 表不存在任何横截线；另见~\cite{CW10,CW17,Wan04}。即便横截线存在，它们也可能受到极强约束：Ghafari 与 Wanless~\cite{GW24}（预印本）对每个偶数 $n \ge 10$ 构造了至少含 $\lfloor n/6 \rfloor$ 个\term{钉死格}（即被每一条横截线共同包含的项）的 $n$ 阶拉丁方。任何含有钉死格的拉丁方都平凡地不存在两条不交横截线。
+
+Nick Wormald 提出如下问题：带有横截线的偶数阶拉丁方，能否在\emph{不含任何钉死格}的前提下仍然不存在两条不交横截线？形式地，称一个 $n$ 阶拉丁方 $L$ 是\term{好拉丁方}（good Latin square），若它满足：
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $L$ 至少有一条横截线；
+  \item $L$ 的任意两条横截线至少共享一个格（无两条不交横截线）；
+  \item $L$ 中不存在属于所有横截线的格（无钉死格）。
+\end{enumerate}
+（注意条件~(1) 不可或缺，否则没有横截线的方阵会空真地满足~(2) 与~(3)。此外，条件~(1)--(3) 立即迫使 $L$ 至少拥有三条互不相同的横截线。）在近期的一篇预印本中，Ghafari 与 Wanless~\cite{GW26} 提出了如下猜想。
+
+\begin{conjecture}[Ghafari 与 Wanless~{\cite[Conjecture~3]{GW26}}]\label{conj:gw}
+对每一个偶数 $n \ge 28$，存在一个 $n$ 阶好拉丁方。
+\end{conjecture}
+
+通过对循环方阵的扰动施加随机横截线搜索算法，Ghafari 与 Wanless~\cite{GW26} 确立了 $n = 28$ 以及所有满足 $32 \le n \le 10\,000$ 的偶数阶好拉丁方的存在性（留下 $n = 30$ 与所有偶数 $n > 10\,000$ 未决），并指出由 Egan 与 Wanless~\cite{EW12} 至 $9$ 阶的穷举分类，不存在 $n \le 8$ 的偶数阶好拉丁方。（对于奇数阶，由于奇数阶循环方阵本身可分解为互不相交的横截线，不存在直接的小阶类比；本文严格聚焦于偶数阶，而奇数阶无钉死相交横截线的行为则大相径庭。）
+
+本文的主要结果彻底解决了猜想~\ref{conj:gw}，并将存在性阈值下推 $14$ 至 $n = 14$，且在 $14$ 以上无任何例外阶数。
+
+\begin{theorem}\label{thm:main}
+对每一个偶数 $n \ge 14$，存在一个 $n$ 阶好拉丁方。
+\end{theorem}
+
+定理~\ref{thm:main} 直接由以下三个显式且自洽的构造推出。
+
+\begin{theorem}[同余类 $n \equiv 0 \pmod 4$]\label{thm:4k}
+对每一个整数 $k \ge 4$，第~\ref{sec:4k}~节定义的 $n = 4k$ 阶拉丁方 $M_{4k}$ 是好拉丁方。它仅修改 $7$ 个头部行（借助偶列对换与两个互不相交的整系数交易，共改动 $14$ 个格）以及 $k - 4$ 个一致的主体块交换，并由单个无分支 $16$ 行奇偶分裂仿射帽给出三条显式横截线 $T_0, T_1, T_2$，满足对所有 $0 \le i < j \le 2$ 均有 $|T_i \cap T_j| = 1$ 且 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{theorem}
+
+\begin{theorem}[同余类 $n \equiv 2 \pmod 4$]\label{thm:4k2}
+对每一个整数 $k \ge 4$，第~\ref{sec:4k2}~节定义的 $n = 4k + 2$ 阶拉丁方 $N_{4k+2}$ 是好拉丁方。它仅修改 $6$ 个头部行（借助一个偶列 $3$-轮换、一个对换以及单个含 $20$ 个改动格的 $5 \times 6$ 整系数交易）以及 $k - 4$ 个一致的主体块交换，并由单个无分支 $18$ 行平移区间仿射帽给出三条显式横截线 $T_0, T_1, T_2$，满足 $(|T_0 \cap T_1|, |T_0 \cap T_2|, |T_1 \cap T_2|) = (2, 2, 1)$ 且 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{theorem}
+
+\begin{theorem}[$n = 14$ 阶]\label{thm:14}
+第~\ref{sec:14}~节定义的 $14$ 阶拉丁方 $L_{14}$ 是好拉丁方。它与 $\Z_{14}$ 的循环加法表仅在 $46$ 个格上不同，且全部支承在行 $\{0, 1, 2, 3, 4\}$ 内；它具有三条显式横截线 $T_0, T_1, T_2$，满足对所有 $0 \le i < j \le 2$ 均有 $|T_i \cap T_j| = 1$ 且 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{theorem}
+
+合并定理~\ref{thm:4k} 与定理~\ref{thm:4k2}，仅凭两个无分支族、无需任何散在特例，即可覆盖\textbf{全部}偶数 $n \ge 16$；定理~\ref{thm:14} 则补齐了 $n = 14$。与猜想~\ref{conj:gw} 相比，本文除解决 $n = 30$ 与所有偶数 $n > 10\,000$ 外，还额外解决了七个更小的偶数阶（$n = 14, 16, 18, 20, 22, 24, 26$）。表~\ref{tab:overview} 汇总了这三类构造，图~\ref{fig:schematic} 展示了 $M_{4k}$ 与 $N_{4k+2}$ 共同的行分解结构。
+
+\begin{table}[!htbp]
+\centering
+\caption{证明定理~\ref{thm:main} 的三类显式构造汇总。其中 $m = k - 4 \ge 0$，头部行指固定帽内被修改的行，两两交大小表示 $(|T_0 \cap T_1|, |T_0 \cap T_2|, |T_1 \cap T_2|)$。}\label{tab:overview}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+方阵 & 覆盖阶数 & 头部行 / 帽行数 & 总界 $[\sum \ell_r, \sum u_r]$ & 两两交大小 \\
+\midrule
+$M_{4k}$ & $n = 4m+16 \ge 16$ & $7$ / $16$ & $[-(2m+7),\, 2m+9]$ & 对所有 $m \ge 0$ 为 $(1, 1, 1)$ \\
+$N_{4k+2}$ & $n = 4m+18 \ge 18$ & $6$ / $18$ & $[-(2m+7),\, 2m+10]$ & 对所有 $m \ge 0$ 为 $(2, 2, 1)$ \\
+$L_{14}$ & $n = 14$ & $5$ / $14$ & $[-6,\, 8]$ & $(1, 1, 1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=accent!80, line width=0.7pt, minimum height=0.98cm, align=center}
+]
+  % 左：族 M_{4k}
+  \node[font=\small\bfseries, color=accent] at (3.25, 1.08) {族 $M_{4k}$（$n = 4m + 16$，$m \ge 0$）};
+  \node[box, fill=softbg, minimum width=2.35cm] (mhead) at (1.175, 0) {头部行\\$0 \dots 6$};
+  \node[draw=orange!70!black, fill=tradebg, line width=0.6pt, font=\scriptsize, inner sep=2pt] at (1.175, -0.80) {交易在 $\{6\dots 11\}$};
+  \node[box, fill=white, minimum width=1.65cm, right=0pt of mhead] (mpad) {零行\\$7 \dots 15$};
+  \node[box, fill=bulkbg, minimum width=2.5cm, right=0pt of mpad] (mbulk) {$m$ 个主体块\\$16 \dots 4m{+}15$};
+  \draw[decorate, line width=0.6pt, accent, <->] (0, 0.65) -- (4.0, 0.65) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$16$ 行奇偶分裂帽};
+  \draw[line width=0.6pt, green!40!black, <->] (4.0, 0.65) -- (6.5, 0.65) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$4t$ 交换};
+
+  % 右：族 N_{4k+2}
+  \node[font=\small\bfseries, color=accent] at (11.15, 1.08) {族 $N_{4k+2}$（$n = 4m + 18$，$m \ge 0$）};
+  \node[box, fill=softbg, minimum width=2.15cm] (nhead) at (8.775, 0) {头部行\\$0 \dots 5$};
+  \node[draw=orange!70!black, fill=tradebg, line width=0.6pt, font=\scriptsize, inner sep=2pt] at (8.775, -0.80) {$5\times 6$ 交易在 $\{6\dots 11\}$};
+  \node[box, fill=white, minimum width=2.15cm, right=0pt of nhead] (npad) {零行\\$6 \dots 17$};
+  \node[box, fill=bulkbg, minimum width=2.5cm, right=0pt of npad] (nbulk) {$m$ 个主体块\\$18 \dots 4m{+}17$};
+  \draw[line width=0.6pt, accent, <->] (7.7, 0.65) -- (12.0, 0.65) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$18$ 行平移区间帽};
+  \draw[line width=0.6pt, green!40!black, <->] (12.0, 0.65) -- (14.5, 0.65) node[midway, fill=white, font=\scriptsize, inner sep=1pt] {$4t$ 交换};
+\end{tikzpicture}
+\caption{$M_{4k}$ 与 $N_{4k+2}$ 的统一行分解示意图。在两个族中，偶列背景仅在头部行与 $4$ 行主体块上受到扰动，而局部整系数交易固定于列 $\{6, \dots, 11\}$ 内，与参数 $m$ 完全解耦。}\label{fig:schematic}
+\end{figure}
+
+与此前对 $\Z_n$ 的扰动构造相比，本文在两个结构层面上实现了改进。首先，我们不再采用模数为 $d = 3$ 或 $d = 4$ 的周期因子交换（其与半周期 $n/2$ 的耦合通常会迫使构造按 $k \bmod 2$ 分支，并将头部高度推高至 $12$--$15$ 行），而是让 $M_{4k}$ 与 $N_{4k+2}$ 均使用\term{纯模 $2$} 周期背景，配合平移至列 $\{6, \dots, 11\}$ 的小型字面 $\Z$-有效交易。其次，为了统一认证无钉死性而无需针对每个 $n$ 重新求解匹配问题，每条横截线都将一张固定帽表拆分为一个\term{低部}（与 $m$ 无关）和一个\term{高部}（刚性平移 $+2m$），再平滑拼接到线性的主体遍历上。在 $N_{4k+2}$ 中，将一个高平移帽（$e_1 = 2m + 10$）与两个低平移帽（$e_0 = 2, e_2 = 0$）混合使用，获得了超出所需最小振幅 $+3$ 的盈余，从而一举触及 $n = 18$。
+
+最后，在第~\ref{sec:remarks} 节与第~\ref{sec:exclusions12} 节中，我们考察剩余的小阶情形 $n = 10, 11, 12$。我们证明了若干初等代数障碍：标准因子交换拼装要求 $n \ge 26$（命题~\ref{prop:divswap}）；模 $4$ 商行峰证书在 $n = 12$ 阶失效（命题~\ref{prop:mod4-12}）；对任意奇数 $m$ 不存在 $+(m,m,m)$-自同位的 $n = 4m$ 阶拉丁方（命题~\ref{prop:333-nonexist}）；以及对任意 $n = 3k$，将循环位移约化模 $3$ 既不对 $L_0$ 本身施加障碍，也不允许两种极小缺陷消去构型出现在任何拉丁方中（引理~\ref{lem:no-mod3-parity}）。在此基础上，我们辅以穷举轨道、多轴交叉、双循环群与稀疏交易排除结果，并给出目前最紧的经验近失见证及 $12$ 阶边界的结构剖析。
+
+\section{预备知识}\label{sec:prelim}
+
+全文中，对正整数 $n$，我们用 $\{0, 1, \dots, n - 1\}$ 指标化 $n$ 阶拉丁方 $L$ 的行、列与符号，在取模 $n$ 时将其等同于 $\Z_n$。记 $x \bmod n$ 为整数 $x \in \Z$ 模 $n$ 落在 $\{0, 1, \dots, n - 1\}$ 中的唯一余数，并记循环加法表为 $L_0(r, c) = (r + c) \bmod n$。一条横截线表示为双射 $T : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$，使得 $r \mapsto L(r, T(r))$ 亦为双射；我们将 $T$ 与其格集合 $\{(r, T(r)) : 0 \le r < n\}$ 等同看待。
+
+每个 $n$ 阶拉丁方 $L$ 均可写成
+\begin{equation}\label{eq:disp}
+  L(r, c) = (r + c + \Delta(r, c)) \bmod n
+\end{equation}
+的形式，其中 $\Delta : \{0, \dots, n-1\}^2 \to \Z$ 为选定的整值\term{位移函数}（displacement function）。经典的 Euler--Mann 奇偶障碍具有如下定量形式（参见~\cite{CW17,GW26}）。
+
+\begin{lemma}[位移和同余]\label{lem:mod}
+设 $n = 2m$ 为正偶数，$L$ 为由~\eqref{eq:disp} 表示、具有整值位移 $\Delta$ 的 $n$ 阶拉丁方。则 $L$ 的每一条横截线 $T$ 均满足
+\[
+  \sum_{r=0}^{n-1} \Delta(r, T(r)) \equiv m \pmod{2m}.
+\]
+\end{lemma}
+
+\begin{proof}
+由于 $r \mapsto T(r)$ 与 $r \mapsto L(r, T(r))$ 均为 $\{0, 1, \dots, n - 1\}$ 的置换，将同余式 $L(r, T(r)) \equiv r + T(r) + \Delta(r, T(r)) \pmod{n}$ 对全部 $r \in \{0, \dots, n - 1\}$ 求和即得
+\[
+  \sum_{r=0}^{n-1} \Delta(r, T(r)) \equiv -\sum_{r=0}^{n-1} r = -\frac{2m(2m - 1)}{2} = m - 2m^2 \equiv m \pmod{2m}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[三峰判据]\label{lem:3peak}
+设 $n = 2m$ 为正偶数，$L$ 为具有整值位移 $\Delta$ 的 $n$ 阶拉丁方。假设存在整数 $\ell_r \le u_r$（$0 \le r < n$），使得对所有 $r, c \in \{0, \dots, n - 1\}$ 有 $\ell_r \le \Delta(r, c) \le u_r$，且满足
+\[
+  \sum_{r=0}^{n-1} \ell_r > -m
+  \qquad\text{与}\qquad
+  \sum_{r=0}^{n-1} u_r < 3m.
+\]
+进一步假设存在三个互不相同的行 $r_0, r_1, r_2$、列 $c_0, c_1, c_2$ 以及正整数 $\delta_0, \delta_1, \delta_2$，使得对每个 $i \in \{0, 1, 2\}$，
+\[
+  \Delta(r_i, c) \le u_{r_i} - \delta_i \quad \text{对所有 } c \ne c_i \text{ 成立},
+\]
+且对所有 $0 \le i < j \le 2$ 均有 $\sum_{r=0}^{n-1} u_r - \delta_i - \delta_j < m$。则 $L$ 的每一条横截线至少包含三个\term{峰格} $(r_0, c_0), (r_1, c_1), (r_2, c_2)$ 中的两个。特别地，$L$ 不存在两条不交横截线。
+\end{lemma}
+
+\begin{proof}
+任取 $L$ 的一条横截线 $T$，记 $S = \sum_{r=0}^{n-1} \Delta(r, T(r))$。由假设，
+\[
+  -m < \sum_{r=0}^{n-1} \ell_r \le S \le \sum_{r=0}^{n-1} u_r < 3m.
+\]
+严格介于 $-m$ 与 $3m$ 之间且模 $2m$ 同余于 $m$ 的唯一整数正是 $m$ 本身，因此引理~\ref{lem:mod} 迫使 $S = m$。若 $T$ 同时漏掉两个不同的峰格 $(r_i, c_i)$ 与 $(r_j, c_j)$（$i < j$），则有 $\Delta(r_i, T(r_i)) \le u_{r_i} - \delta_i$ 且 $\Delta(r_j, T(r_j)) \le u_{r_j} - \delta_j$，其余各行均满足 $\Delta(r, T(r)) \le u_r$，从而
+\[
+  m = S \le \sum_{r=0}^{n-1} u_r - \delta_i - \delta_j < m,
+\]
+矛盾。故每条横截线与 $P = \{(r_0, c_0), (r_1, c_1), (r_2, c_2)\}$ 的交至少含两个元素。对任意两条横截线 $T_1, T_2$，由鸽巢原理得 $|T_1 \cap T_2| \ge |T_1 \cap P| + |T_2 \cap P| - |P| \ge 2 + 2 - 3 = 1$。
+\end{proof}
+
+\begin{lemma}[三条横截线消去钉死格]\label{lem:unpin}
+若拉丁方 $L$ 存在三条横截线 $T_0, T_1, T_2$ 满足 $T_0 \cap T_1 \cap T_2 = \emptyset$，则 $L$ 至少有一条横截线且不含钉死格。
+\end{lemma}
+
+\begin{proof}
+存在性由 $T_0$ 直接见证。对任意格 $(r, c)$，由 $T_0 \cap T_1 \cap T_2 = \emptyset$ 必存在某个 $q \in \{0, 1, 2\}$ 使得 $T_q(r) \ne c$，故 $(r, c)$ 不是钉死格。
+\end{proof}
+
+为了对整个等差数列中的所有 $n$ 同时验证拉丁性，我们将两种初等操作复合起来。
+
+\begin{lemma}[剩余类行置换与字面 $\Z$-交易]\label{lem:latin-ops}
+设 $d \ge 2$ 整除 $n$，$\pi$ 为 $\{0, \dots, n - 1\}$ 的置换且对所有 $r$ 满足 $\pi(r) \equiv r \pmod d$。
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 当 $c \equiv 0 \pmod d$ 时令 $B(r, c) = L_0(\pi(r), c)$，否则令 $B(r, c) = L_0(r, c)$，则所得 $B$ 为 $n$ 阶拉丁方；其整值位移在 $c \equiv 0 \pmod d$ 时为 $\Delta_{\mathrm{bg}}(r, c) = \pi(r) - r$，其余列为 $0$。
+  \item 更一般地，对任意拉丁方 $B(r, c) = (r + c + \Delta_B(r, c)) \bmod n$，设 $I, J \subseteq \{0, \dots, n - 1\}$ 为子集，若 $\widetilde{\Delta} : I \times J \to \Z$ 满足如下\term{字面 $\Z$-交易}恒等式（不取模 $n$）：
+  \begin{align*}
+    \{\!\{ r + c + \widetilde{\Delta}(r, c) : c \in J \}\!\}
+      &= \{\!\{ r + c + \Delta_B(r, c) : c \in J \}\!\}
+      && \text{对每个 } r \in I, \\
+    \{\!\{ r + c + \widetilde{\Delta}(r, c) : r \in I \}\!\}
+      &= \{\!\{ r + c + \Delta_B(r, c) : r \in I \}\!\}
+      && \text{对每个 } c \in J,
+  \end{align*}
+  其中 $\{\!\{ \cdot \}\!\}$ 表示多重集，则在 $I \times J$ 上用 $\widetilde{\Delta}$ 替换 $\Delta_B$ 所得阵列 $L$ 仍为 $n$ 阶拉丁方。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对~(1)，$B$ 的每一列 $c$ 要么与 $L_0$ 的第 $c$ 列完全相同（当 $d \nmid c$ 时），要么是通过 $\pi$ 重排其各项所得（当 $d \mid c$ 时），因此均为双射。在任一行 $r$ 中，当 $c$ 遍取 $\{c : d \mid c\}$ 时，由于 $d \mid n$，$(\pi(r) + c) \bmod n$ 恰好遍取 $\pi(r) \equiv r \pmod d$ 所在的剩余类；其余列 $d \nmid c$ 贡献 $(r + c) \bmod n$，恰好遍取模 $d$ 的所有其他剩余类。故 $B$ 的每一行亦为双射。
+
+对~(2)，将相等的多重集约化模 $n$ 即知，$L$ 与 $B$ 在每一行 $r$（限制在 $J$ 上，从而在整条 $\Z_n$ 上）以及每一列 $c$（限制在 $I$ 上，从而在整条 $\Z_n$ 上）具有完全相同的符号多重集。因 $B$ 是拉丁方，故 $L$ 也是拉丁方。
+\end{proof}
+
+注意第~(2) 部的核心优势：固定集合 $I, J$ 上的字面 $\Z$-交易恒等式只需在 $\Z$ 中检验\textbf{一次}，随后即对一切满足 $n > \max(I \cup J)$ 且 $d \mid n$ 的阶数（假设 $I \cup J \neq \emptyset$ 且 $\pi|_I$ 不依赖于 $n$）自动在模 $n$ 意义下成立，无需对符号 $r + c + \widetilde{\Delta}(r, c)$ 检查任何绕回条件。
+
+最后，下面这条简短观察阐明了第~\ref{sec:4k}--\ref{sec:14} 节中模 $2$ 背景的设计原理。
+
+\begin{proposition}[模 $2$ 背景振幅的偶性]\label{prop:mod2-parity}
+设 $n$ 为正偶数，取 $d = 2$，$\pi$ 为 $\{0, \dots, n - 1\}$ 的置换且对所有 $r$ 满足 $\pi(r) \equiv r \pmod 2$。对引理~\ref{lem:latin-ops}(1) 中的 $\Delta_{\mathrm{bg}}$，令 $\ell_r^{\mathrm{bg}} = \min\{0, \pi(r) - r\}$ 与 $u_r^{\mathrm{bg}} = \max\{0, \pi(r) - r\}$。则
+\[
+  \sum_{r=0}^{n-1} u_r^{\mathrm{bg}} = -\sum_{r=0}^{n-1} \ell_r^{\mathrm{bg}} = \frac{1}{2} \sum_{r=0}^{n-1} |\pi(r) - r| \in 2\Z_{\ge 0}.
+\]
+\end{proposition}
+
+\begin{proof}
+由于 $\pi$ 是双射，$\sum_r (\pi(r) - r) = 0$，故 $\sum_r u_r^{\mathrm{bg}} = -\sum_r \ell_r^{\mathrm{bg}} = \frac{1}{2}\sum_r |\pi(r) - r|$。写 $\pi(r) - r = 2t_r$，其中 $t_r \in \Z$ 且 $\sum_r t_r = 0$，则 $\sum_r u_r^{\mathrm{bg}} = \sum_{t_r > 0} 2t_r$ 必为偶数。
+\end{proof}
+
+\section{覆盖所有 \texorpdfstring{$n = 4k \ge 16$}{n = 4k >= 16} 的无分支族}\label{sec:4k}
+
+设 $k \ge 4$，记 $m = k - 4 \ge 0$，并置 $n = 4k = 4m + 16$（故 $n/2 = 2m + 8$）。
+
+\subsection{$M_{4k}$ 的定义与拉丁性}
+
+\begin{construction}\label{con:4k}
+分两步定义整值位移 $\Delta^{(1)}_m : \{0, \dots, n - 1\}^2 \to \{-2, -1, 0, 1, 2, 3\}$：
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \term{背景交换。}取互不相交的偶步长对换乘积
+  \[
+    \pi = (0\ 2)(1\ 3)(4\ 6) \prod_{t=0}^{m-1} (16 + 4t \;\; 18 + 4t).
+  \]
+  在偶列 $c$ 上令 $\Delta_{\mathrm{bg}}(r, c) = \pi(r) - r$（即当 $r \in \{0, 1, 4\}$ 或 $r = 16 + 4t$ 时为 $+2$，当 $r \in \{2, 3, 6\}$ 或 $r = 18 + 4t$ 时为 $-2$，其余为 $0$）；在奇列 $c$ 上令 $\Delta_{\mathrm{bg}}(r, c) = 0$。
+  \item \term{两个互不相交的字面 $\Z$-交易。}在矩形块 $I_A \times J_A = \{0, 1, 2\} \times \{6, 7, 8, 9\}$ 与 $I_B \times J_B = \{4, 5\} \times \{10, 11\}$ 上，用表~\ref{tab:trades-4k} 给出的值 $\Delta^{(1)}_m(r, c)$ 覆盖 $\Delta_{\mathrm{bg}}$。（$I_A \times J_A$ 中有两个格 $(0, 7)$ 与 $(2, 6)$ 保持其背景值 $0$ 与 $-2$，故第~2 步恰改动 $10 + 4 = 14$ 个项。）
+\end{enumerate}
+定义 $M_{4k}(r, c) = (r + c + \Delta^{(1)}_m(r, c)) \bmod n$。
+\end{construction}
+
+\begin{table}[!htbp]
+\centering
+\caption{构造~\ref{con:4k} 中的两个互不相交字面 $\Z$-交易：位于 $\{0, 1, 2\} \times \{6, 7, 8, 9\}$ 的 $T_A$（上表，$10$ 个改动格）与位于 $\{4, 5\} \times \{10, 11\}$ 的 $T_B$（下表，$4$ 个改动格）。左块：交易前整数 $r + c + \Delta_{\mathrm{bg}}$；中块：交易后位移 $\Delta^{(1)}_m$；右块：交易后整数 $r + c + \Delta^{(1)}_m$。}\label{tab:trades-4k}
+\small
+\begin{tabular}{@{}r cccc c cccc c cccc@{}}
+\toprule
+& \multicolumn{4}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{4}{c}{$\Delta^{(1)}_m(r, c)$} && \multicolumn{4}{c}{$r + c + \Delta^{(1)}_m$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r \backslash c$ & $6$ & $7$ & $8$ & $9$ && $6$ & $7$ & $8$ & $9$ && $6$ & $7$ & $8$ & $9$ \\
+\midrule
+$0$ & $8$ & $7$ & $10$ & $9$ && $+3$ & $0$ & $0$ & $+1$ && $9$ & $7$ & $8$ & $10$ \\
+$1$ & $9$ & $8$ & $11$ & $10$ && $+1$ & $+1$ & $+1$ & $+1$ && $8$ & $9$ & $10$ & $11$ \\
+$2$ & $6$ & $9$ & $8$ & $11$ && $-2$ & $-1$ & $+1$ & $-2$ && $6$ & $8$ & $11$ & $9$ \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}r cc c cc c cc@{}}
+\toprule
+& \multicolumn{2}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{2}{c}{$\Delta^{(1)}_m(r, c)$} && \multicolumn{2}{c}{$r + c + \Delta^{(1)}_m$} \\
+\cmidrule{2-3}\cmidrule{5-6}\cmidrule{8-9}
+$r \backslash c$ & $10$ & $11$ && $10$ & $11$ && $10$ & $11$ \\
+\midrule
+$4$ & $16$ & $15$ && $+1$ & $+1$ && $15$ & $16$ \\
+$5$ & $15$ & $16$ && $+1$ & $-1$ && $16$ & $15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k-nodisj}
+对每一个 $m \ge 0$，阵列 $M_{4k}$（$n = 4m + 16$）是拉丁方，且不存在两条不交横截线。
+\end{lemma}
+
+\begin{proof}
+由于 $n \ge 16$，两个交易块均位于 $\{0, \dots, 5\} \times \{6, \dots, 11\} \subset \{0, \dots, n - 1\}^2$ 内，彼此不相交且与主体行 $r \ge 16$ 不相交。$\pi$ 中的每个对换都连接同奇偶性的行；直接核对表~\ref{tab:trades-4k} 可见，替换 $T_A$ 前后在 $\Z$ 中的各行多重集与各列多重集完全一致（行多重集为 $\{7, 8, 9, 10\}$、\allowbreak$\{8, 9, 10, 11\}$、\allowbreak$\{6, 8, 9, 11\}$；\allowbreak 列多重集为 $\{6, 8, 9\}$、\allowbreak$\{7, 8, 9\}$、\allowbreak$\{8, 10, 11\}$、\allowbreak$\{9, 10, 11\}$），替换 $T_B$ 前后亦然（行多重集为 $\{15, 16\}$、$\{15, 16\}$；列多重集为 $\{15, 16\}$、$\{15, 16\}$）。两次应用引理~\ref{lem:latin-ops} 即证 $M_{4k}$ 为拉丁方。
+
+接下来考察对所有 $c \in \{0, \dots, n - 1\}$ 的行极值 $\ell_r \le \Delta^{(1)}_m(r, c) \le u_r$：
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\vspace{-3pt}
+  \item 对头部行 $r = 0, 1, 2, 3, 4, 5, 6$，有
+  \[
+    (\ell_0, \dots, \ell_6) = (0, 0, -2, -2, 0, -1, -2), \qquad
+    (u_0, \dots, u_6) = (3, 2, 1, 0, 2, 1, 0),
+  \]
+  其总和分别为 $-7$ 与 $+9$。
+  \item 行 $r \in \{7, \dots, 15\}$ 未被改动：$\ell_r = u_r = 0$。
+  \item 对每个主体块 $t \in \{0, \dots, m - 1\}$，行 $16 + 4t$ 满足 $(\ell_r, u_r) = (0, 2)$，行 $18 + 4t$ 满足 $(\ell_r, u_r) = (-2, 0)$，而行 $17 + 4t, 19 + 4t$ 满足 $(\ell_r, u_r) = (0, 0)$。
+\end{itemize}
+因此 $\sum_{r=0}^{n-1} \ell_r = -(2m + 7) > -(2m + 8) = -n/2$ 且 $\sum_{r=0}^{n-1} u_r = 2m + 9 < 6m + 24 = 3n/2$。此外，在行 $r_0 = 0, r_1 = 2, r_2 = 5$ 中，上界 $u_{r_i}$ 均在 $\{6, \dots, 11\}$ 内的\textbf{唯一}一列上取到（因为交易块外行 $0, 2, 5$ 的背景最大值分别为 $2, 0, 0$）：
+\[
+  p_0 = (0, 6) \;\; (\Delta = 3), \qquad
+  p_1 = (2, 8) \;\; (\Delta = 1), \qquad
+  p_2 = (5, 10) \;\; (\Delta = 1),
+\]
+落差均为 $\delta_i = 1$。因 $\sum_r u_r - \delta_i - \delta_j = (2m + 9) - 2 = 2m + 7 < 2m + 8 = n/2$，由引理~\ref{lem:3peak} 推出 $M_{4k}$ 不存在两条不交横截线。
+\end{proof}
+
+\subsection{借助奇偶分裂帽构造三条统一见证横截线}
+
+定义 $\{0, \dots, 15\}$ 的两个 $8$ 元\term{低部}列子集与符号子集：
+\begin{align*}
+  \lowC &= \{x \in \{0, \dots, 15\} : \text{若 } 2 \mid x \text{ 则 } x < 12,\; \text{若 } 2 \nmid x \text{ 则 } x < 5\} = \{0, 1, 2, 3, 4, 6, 8, 10\}, \\
+  \lowS &= \{y \in \{0, \dots, 15\} : \text{若 } 2 \mid y \text{ 则 } y < 6,\; \text{若 } 2 \nmid y \text{ 则 } y < 11\} = \{0, 1, 2, 3, 4, 5, 7, 9\},
+\end{align*}
+并定义两个提升映射 $\lambda_C, \lambda_S : \{0, \dots, 15\} \to \{0, \dots, n - 1\}$：
+\[
+  \lambda_C(x) = \begin{cases} x & \text{若 } x \in \lowC, \\ 2m + x & \text{若 } x \notin \lowC, \end{cases}
+  \qquad
+  \lambda_S(y) = \begin{cases} y & \text{若 } y \in \lowS, \\ 2m + y & \text{若 } y \notin \lowS. \end{cases}
+\]
+注意到 $\lambda_C$ 与 $\lambda_S$ 均保持奇偶性（因 $2m$ 为偶数）。利用平移量 $(e_0, e_1, e_2) = (2, 4, 0)$ 以及表~\ref{tab:cap-4k} 所列 $\{0, \dots, 15\}$ 的置换 $p_q, s_q$ 与位移项 $d_q$，对每个 $q \in \{0, 1, 2\}$ 及每一行 $r \in \{0, \dots, n - 1\}$ 定义：
+\begin{equation}\label{eq:uq-4k}
+  u_q(r) = \begin{cases}
+    \lambda_C(p_q(r)) & \text{若 } 0 \le r < 16, \\
+    2m + 10 - 2t & \text{若 } r = 16 + 4t \;\; (0 \le t < m), \\
+    4m + 14 - 2t & \text{若 } r = 16 + 4t + 1 \;\; (0 \le t < m), \\
+    2m + 3 - 2t  & \text{若 } r = 16 + 4t + 2 \;\; (0 \le t < m), \\
+    4m + 15 - 2t & \text{若 } r = 16 + 4t + 3 \;\; (0 \le t < m),
+  \end{cases}
+\end{equation}
+并置 $T_q(r) = (e_q + u_q(r)) \bmod n$。
+
+\begin{table}[!htbp]
+\centering
+\caption{$M_{4k}$（$n = 4m + 16$）的无分支 $3 \times 16$ 奇偶分裂仿射帽，平移量为 $e_0 = 2$、$e_1 = 4$、$e_2 = 0$。标记 \textsf{L}/\textsf{H} 记录是否属于 $\lowC$（等价于 $s_q(r) \in \lowS$）。星号标出每条横截线命中的两个峰格：$T_0$ 避开 $p_0 = (0,6)$，$T_1$ 避开 $p_1 = (2,8)$，$T_2$ 避开 $p_2 = (5,10)$。}\label{tab:cap-4k}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}r rrr c c rrr c c rrr c@{}}
+\toprule
+& \multicolumn{4}{c}{$q = 0 \;\; (e_0 = 2)$} && \multicolumn{4}{c}{$q = 1 \;\; (e_1 = 4)$} && \multicolumn{4}{c}{$q = 2 \;\; (e_2 = 0)$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r$ & $p_0$ & $s_0$ & $d_0$ & $\lowC$ && $p_1$ & $s_1$ & $d_1$ & $\lowC$ && $p_2$ & $s_2$ & $d_2$ & $\lowC$ \\
+\midrule
+$0$ & $10$ & $0$ & $2$ & \textsf{L} && $2^{*}$ & $1$ & $3$ & \textsf{L} && $6^{*}$ & $5$ & $3$ & \textsf{L} \\
+$1$ & $2$ & $1$ & $2$ & \textsf{L} && $10$ & $9$ & $2$ & \textsf{L} && $10$ & $9$ & $2$ & \textsf{L} \\
+$2$ & $6^{*}$ & $5$ & $1$ & \textsf{L} && $13$ & $11$ & $0$ & \textsf{H} && $8^{*}$ & $7$ & $1$ & \textsf{L} \\
+$3$ & $15$ & $6$ & $0$ & \textsf{H} && $15$ & $6$ & $0$ & \textsf{H} && $15$ & $6$ & $0$ & \textsf{H} \\
+$4$ & $14$ & $8$ & $2$ & \textsf{H} && $8$ & $2$ & $2$ & \textsf{L} && $14$ & $8$ & $2$ & \textsf{H} \\
+$5$ & $8^{*}$ & $2$ & $1$ & \textsf{L} && $6^{*}$ & $0$ & $1$ & \textsf{L} && $0$ & $1$ & $0$ & \textsf{L} \\
+$6$ & $11$ & $13$ & $0$ & \textsf{H} && $1$ & $3$ & $0$ & \textsf{L} && $1$ & $3$ & $0$ & \textsf{L} \\
+\midrule
+$7$ & $0$ & $3$ & $0$ & \textsf{L} && $4$ & $7$ & $0$ & \textsf{L} && $12$ & $15$ & $0$ & \textsf{H} \\
+$8$ & $3$ & $7$ & $0$ & \textsf{L} && $14$ & $10$ & $0$ & \textsf{H} && $7$ & $11$ & $0$ & \textsf{H} \\
+$9$ & $4$ & $9$ & $0$ & \textsf{L} && $0$ & $5$ & $0$ & \textsf{L} && $3$ & $0$ & $0$ & \textsf{L} \\
+$10$ & $5$ & $11$ & $0$ & \textsf{H} && $7$ & $13$ & $0$ & \textsf{H} && $4$ & $2$ & $0$ & \textsf{L} \\
+$11$ & $13$ & $12$ & $0$ & \textsf{H} && $9$ & $8$ & $0$ & \textsf{H} && $11$ & $10$ & $0$ & \textsf{H} \\
+$12$ & $7$ & $15$ & $0$ & \textsf{H} && $12$ & $12$ & $0$ & \textsf{H} && $5$ & $13$ & $0$ & \textsf{H} \\
+$13$ & $9$ & $10$ & $0$ & \textsf{H} && $3$ & $4$ & $0$ & \textsf{L} && $13$ & $14$ & $0$ & \textsf{H} \\
+$14$ & $12$ & $14$ & $0$ & \textsf{H} && $5$ & $15$ & $0$ & \textsf{H} && $2$ & $4$ & $0$ & \textsf{L} \\
+$15$ & $1$ & $4$ & $0$ & \textsf{L} && $11$ & $14$ & $0$ & \textsf{H} && $9$ & $12$ & $0$ & \textsf{H} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k-trans}
+对每一个 $m \ge 0$，函数 $T_0, T_1, T_2$ 均为 $M_{4k}$（$n = 4m + 16$）的横截线，且它们的两两交恰好为
+\[
+  T_0 \cap T_1 = \{p_2\}, \qquad T_0 \cap T_2 = \{p_1\}, \qquad T_1 \cap T_2 = \{p_0\},
+\]
+从而 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{lemma}
+
+\begin{proof}
+固定 $q \in \{0, 1, 2\}$，直接验证以下四条性质。
+
+\stephead{1. 列双射性。}在表~\ref{tab:cap-4k} 中，每个 $p_q$ 都是 $\{0, \dots, 15\}$ 的置换。当 $x$ 遍取 $\{0, \dots, 15\}$ 时，\allowbreak 像集 $\lambda_C(\{0, \dots, 15\})$ 由以下两部分组成：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 偶数 $\{0, 2, 4, 6, 8, 10\}$（来自偶元素 $x \in \lowC$）与 $\{2m + 12, 2m + 14\}$（来自 $x \in \{12, 14\}$）；
+  \item 奇数 $\{1, 3\}$（来自奇元素 $x \in \lowC$）与 $\{2m + 5, 2m + 7, \dots, 2m + 15\}$（来自 $x \in \{5, 7, \allowbreak 9, 11, 13, 15\}$）。
+\end{itemize}
+与此同时，当 $t$ 遍取~\eqref{eq:uq-4k} 中的 $\{0, 1, \dots, m - 1\}$ 时，四个主体分支产生：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 偶数 $\{12, 14, \dots, 2m + 10\}$（来自 $r = 16 + 4t$）与 $\{2m + 16, 2m + 18, \dots, 4m + 14\}$（来自 $r = 16 + 4t + 1$）；
+  \item 奇数 $\{5, 7, \dots, 2m + 3\}$（来自 $r = 16 + 4t + 2$）与 $\{2m + 17, 2m + 19, \dots, 4m + 15\}$（来自 $r = 16 + 4t + 3$）。
+\end{itemize}
+这八个集合将 $\{0, 1, \dots, 4m + 15\}$ 划分为互不相交的偶数区间与奇数区间（总元素数为 $6 + 2 + 2 + 6 + 4m = n$，在 $m = 0$ 时同样成立）。故 $u_q$ 是 $\{0, \dots, n - 1\}$ 上的双射，模 $n$ 加上常数平移 $e_q$ 后仍为双射。
+
+\stephead{2. 位移求值。}对每个主体行 $r = 16 + 4t + \mathrm{rem}$（$0 \le t < m$），平移量 $e_q \in \{0, 2, 4\}$ 与模数 $n = 4m + 16$ 均为偶数，故 $T_q(r) \equiv u_q(r) \pmod 2$。因此当 $\mathrm{rem} \in \{0, 1\}$ 时 $T_q(r)$ 为偶数，当 $\mathrm{rem} \in \{2, 3\}$ 时为奇数。由 $r \ge 16$ 及构造~\ref{con:4k} 知，当 $\mathrm{rem} = 0$ 时 $\Delta^{(1)}_m(r, T_q(r)) = 2$，当 $\mathrm{rem} \in \{1, 2, 3\}$ 时为 $0$。
+
+再考虑帽行 $r \in \{0, \dots, 15\}$，记 $x = p_q(r)$。
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 若 $x \in \lowC$，则 $0 \le x \le 10$ 且 $0 \le e_q \le 4$，故 $0 \le e_q + x \le 14 < 16 \le n$；于是 $T_q(r) = e_q + x$ 与 $m$ 无关且无模绕回。对照构造~\ref{con:4k} 与表~\ref{tab:trades-4k} 逐项检验即知，对表~\ref{tab:cap-4k} 中每个 \textsf{L}-行均有 $\Delta^{(1)}_m(r, e_q + x) = d_q(r)$。
+  \item 若 $x \notin \lowC$，则 $x \in \{5, 7, 9, 11, 12, 13, 14, 15\}$，于是 $b \coloneqq e_q + x$ 满足 $5 \le b \le 19$ 且 $T_q(r) = (2m + b) \bmod n \equiv b \pmod 2$。每当 $m \ge 4$ 时，有 $13 \le 2m + b \le 2m + 19 < 4m + 16 = n$，故 $T_q(r) = 2m + b$ 既不模 $n$ 绕回，也不落入交易列 $\{6, \dots, 11\}$；因此 $\Delta^{(1)}_m(r, T_q(r)) = \Delta_{\mathrm{bg}}(r, b)$，与表~\ref{tab:cap-4k} 中每个 \textsf{H}-行的 $d_q(r)$ 吻合。当 $m \in \{2, 3\}$ 时，仍有 $2m + b \le 2m + 19 < 4m + 16 = n$（无绕回），而仅有的满足 $2m + b \le 11$ 的 \textsf{H}-项具有 $b \in \{5, 7\}$（$m = 2$ 时为 $(q, r, x) \in \{(0, 10, 5), (2, 8, 7), (2, 12, 5)\}$；$m = 3$ 时为 $(q, r, x) = (2, 12, 5)$），它们全部落在零行 $r \ge 6$ 中，严格位于交易行 $\{0, \dots, 5\}$ 之外。最后，对于 $m \in \{0, 1\}$，表~\ref{tab:wrap-4k} 穷举核验了所有满足 $2m + b \ge n$ 或（$r < 6$ 且 $2m + b \le 11$）的 \textsf{H}-项，无一例外均匹配 $d_q(r)$。
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{穷举核验表~\ref{tab:cap-4k} 中 $m \in \{0, 1\}$ 时所有满足 $e_q + 2m + p_q(r) \ge n$ 或（$r < 6$ 且 $e_q + 2m + p_q(r) \le 11$）的 \textsf{H}-项；令 $c = (e_q + 2m + p_q(r)) \bmod n$，全部情形均满足 $\Delta^{(1)}_m(r, c) = d_q(r)$。}\label{tab:wrap-4k}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $n$ & $q$ & $r$ & $p_q(r)$ & $e_q + 2m + p_q(r)$ & $c$ & $\Delta^{(1)}_m(r, c) = d_q(r)$ \\
+\midrule
+$0$ & $16$ & $0$ & $3$ & $15$ & $17$ & $1$ & $0$ \\
+$0$ & $16$ & $0$ & $4$ & $14$ & $16$ & $0$ & $+2$ \\
+$0$ & $16$ & $1$ & $2$ & $13$ & $17$ & $1$ & $0$ \\
+$0$ & $16$ & $1$ & $3$ & $15$ & $19$ & $3$ & $0$ \\
+$0$ & $16$ & $1$ & $8$ & $14$ & $18$ & $2$ & $0$ \\
+$0$ & $16$ & $1$ & $12$ & $12$ & $16$ & $0$ & $0$ \\
+$1$ & $20$ & $1$ & $3$ & $15$ & $21$ & $1$ & $0$ \\
+$1$ & $20$ & $1$ & $8$ & $14$ & $20$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\stephead{3. 符号双射性。}定义 $\psi_q : \{0, \dots, n - 1\} \to \Z_n$ 为
+\[
+  \psi_q(v) = (e_q + 4 + v + 8 \cdot \ind_{2 \mid v}) \bmod n.
+\]
+注意 $\psi_q$ 是 $\{0, \dots, n - 1\}$ 上的双射：它将偶剩余类平移 $(e_q + 12) \bmod n$ 映到自身，将奇剩余类平移 $(e_q + 4) \bmod n$ 映到自身（因 $e_q$ 与 $n$ 均为偶数）。我们断言对所有 $r$ 均有 $M_{4k}(r, T_q(r)) = \psi_q(v_q(r))$，其中
+\[
+  v_q(r) = \begin{cases}
+    \lambda_S(s_q(r)) & \text{若 } 0 \le r < 16, \\
+    2m + 16 + 2t & \text{若 } r = 16 + 4t \;\; (0 \le t < m), \\
+    11 + 2t      & \text{若 } r = 16 + 4t + 1 \;\; (0 \le t < m), \\
+    2m + 17 + 2t & \text{若 } r = 16 + 4t + 2 \;\; (0 \le t < m), \\
+    6 + 2t       & \text{若 } r = 16 + 4t + 3 \;\; (0 \le t < m).
+  \end{cases}
+\]
+对 $0 \le r < 16$，逐行核对表~\ref{tab:cap-4k} 可证 $p_q(r) \in \lowC \iff s_q(r) \in \lowS$，且
+\[
+  r + p_q(r) + d_q(r) = s_q(r) + 4 + 8 \cdot \ind_{2 \mid s_q(r)}.
+\]
+两边同加 $e_q$，并在 $p_q(r) \notin \lowC$（等价于 $s_q(r) \notin \lowS$）时同加 $2m$，再利用 $\ind_{2 \mid \lambda_S(y)} = \ind_{2 \mid y}$，即得 $r + T_q(r) + \Delta^{(1)}_m(r, T_q(r)) \equiv \psi_q(\lambda_S(s_q(r))) \pmod n$。对主体行 $r = 16 + 4t + \mathrm{rem}$（$0 \le t < m$），代入~\eqref{eq:uq-4k} 与前述位移值给出：
+\begin{align*}
+  \mathrm{rem} = 0:\; & (16+4t) + (2m+10-2t) + 2 = 2m + 28 + 2t = 4 + (2m+16+2t) + 8, \\
+  \mathrm{rem} = 1:\; & (17+4t) + (4m+14-2t) + 0 = 4m + 31 + 2t \equiv 15 + 2t = 4 + (11+2t) \pmod n, \\
+  \mathrm{rem} = 2:\; & (18+4t) + (2m+3-2t) + 0 = 2m + 21 + 2t = 4 + (2m+17+2t), \\
+  \mathrm{rem} = 3:\; & (19+4t) + (4m+15-2t) + 0 = 4m + 34 + 2t \equiv 18 + 2t = 4 + (6+2t) + 8 \pmod n.
+\end{align*}
+加上 $e_q$ 即验证在所有情形下 $M_{4k}(r, T_q(r)) = \psi_q(v_q(r))$。由于表~\ref{tab:cap-4k} 中每个 $s_q$ 都是 $\{0, \dots, 15\}$ 的置换，$\lambda_S(\{0, \dots, 15\})$ 由偶数 $\{0, 2, 4\} \cup \{2m+6, 2m+8, \dots, 2m+14\}$ 与奇数 $\{1, 3, 5, 7, 9\} \cup \{2m+11, 2m+13, 2m+15\}$ 组成。连同四个主体区间——偶数 $\{6, 8, \dots, 2m+4\} \cup \{2m+16, \dots, 4m+14\}$ 与奇数 $\{11, 13, \dots, 2m+9\} \cup \{2m+17, \dots, 4m+15\}$——$v_q$ 的像恰好划分 $\{0, 1, \dots, 4m + 15\}$。因此 $v_q$ 与 $\psi_q \circ v_q$ 均为双射，证得 $T_q$ 是横截线。
+
+\stephead{4. 精确两两交。}对每个主体行 $r \ge 16$，$u_q(r)$ 与 $q$ 无关，故 $T_a(r) - T_b(r) \equiv e_a - e_b \pmod n$。因 $e_0, e_1, e_2 \in \{0, 2, 4\}$ 两两不同且 $n \ge 16$，对所有 $a \ne b$ 与所有 $r \ge 16$ 均有 $T_a(r) \ne T_b(r)$。
+
+对每个帽行 $r \in \{0, \dots, 15\}$ 与指标对 $0 \le a < b \le 2$，写 $T_q(r) \equiv \alpha_q m + \beta_q \pmod n$，其中当 $p_q(r) \in \lowC$ 时 $\alpha_q = 0$，否则 $\alpha_q = 2$，且 $\beta_q = e_q + p_q(r) \in \{0, \dots, 19\}$。
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 若 $\alpha_a = \alpha_b$，则 $|\beta_a - \beta_b| \le 15 < 16 \le n$，故 $T_a(r) = T_b(r)$ 当且仅当 $\beta_a = \beta_b$。检查表~\ref{tab:cap-4k}，该等式\textbf{仅}在 $(a, b, r) = (0, 1, 5)$（$\beta = 10$，给出 $p_2$）、$(0, 2, 2)$（$\beta = 8$，给出 $p_1$）以及 $(1, 2, 0)$（$\beta = 6$，给出 $p_0$）处成立。
+  \item 若 $\alpha_a \ne \alpha_b$，重排指标使 $\alpha_a = 2$ 且 $\alpha_b = 0$，记 $\Delta\beta = \beta_a - \beta_b$。检验表~\ref{tab:cap-4k} 中全部 $18$ 个异标对 $(a, b, r)$ 可知，每种情形均有 $2 \le \Delta\beta \le 13$。从而对\textbf{每一个}整数 $m \ge 0$，
+  \[
+    0 < 2 \le 2m + \Delta\beta \le 2m + 13 < 4m + 16 = n,
+  \]
+  故 $T_a(r) - T_b(r) \equiv 2m + \Delta\beta \not\equiv 0 \pmod n$。
+\end{itemize}
+于是对所有 $m \ge 0$ 均有 $T_0 \cap T_1 = \{p_2\}$、$T_0 \cap T_2 = \{p_1\}$ 及 $T_1 \cap T_2 = \{p_0\}$。因为 $p_0, p_1, p_2$ 位于不同行，故 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:4k} 的证明]
+合并引理~\ref{lem:4k-nodisj}、\ref{lem:4k-trans} 与~\ref{lem:unpin} 即得。
+\end{proof}
+
+\section{覆盖所有 \texorpdfstring{$n = 4k + 2 \ge 18$}{n = 4k + 2 >= 18} 的无分支族}\label{sec:4k2}
+
+设 $k \ge 4$，记 $m = k - 4 \ge 0$，并置 $n = 4k + 2 = 4m + 18$（故 $n/2 = 2m + 9$）。由命题~\ref{prop:mod2-parity}，任何有限支承的偶列头部背景均具有对称的偶数振幅 $U_{\mathrm{bg}} = -L_{\mathrm{bg}} \in 2\Z_{\ge 0}$。通过一个 $3$-轮换与一个对换选取 $U_{\mathrm{bg}} = 6$，既在 $-n/2 = -(2m + 9)$ 上方留出了充裕的 $2$ 单位余量，又允许引入一个上界和为 $10$（超出下界绝对值 $7$ 达 $+3$ 盈余）的紧凑 $5 \times 6$ 整系数交易。
+
+\subsection{$N_{4k+2}$ 的定义与拉丁性}
+
+\begin{construction}\label{con:4k2}
+分两步定义从 $\{0, \dots, n - 1\}^2$ 到 $\{-4, -3, -2, -1, 0, 1, 2, 3\}$ 的整值位移 $\Delta^{(2)}_m$：
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \term{背景轮换。}取 $\{0, \dots, n - 1\}$ 的置换
+  \[
+    \sigma = (0\ 2\ 4)(3\ 5) \prod_{t=0}^{m-1} (18 + 4t \;\; 20 + 4t).
+  \]
+  在偶列 $c$ 上令 $\Delta_{\mathrm{bg}}(r, c) = \sigma(r) - r$（显式地，当 $r \in \{0, 2, 3\}$ 或 $r = 18 + 4t$ 时为 $+2$，当 $r = 4$ 时为 $-4$，当 $r = 5$ 或 $r = 20 + 4t$ 时为 $-2$，其余为 $0$）；在奇列 $c$ 上令 $\Delta_{\mathrm{bg}}(r, c) = 0$。
+  \item \term{单个 $5 \times 6$ 字面 $\Z$-交易。}在矩形块 $\{0, 1, 2, 3, 4\} \times \{6, 7, 8, 9, 10, 11\}$ 上，用表~\ref{tab:trade-4k2} 中的矩阵 $\Delta^{(2)}_m(r, c)$ 覆盖 $\Delta_{\mathrm{bg}}$。（$30$ 个格中有 $10$ 个保持背景值，故恰改动 $20$ 个项；第~$5$ 行不受第~2 步影响。）
+\end{enumerate}
+定义 $N_{4k+2}(r, c) = (r + c + \Delta^{(2)}_m(r, c)) \bmod n$。
+\end{construction}
+
+\begin{table}[!htbp]
+\centering
+\caption{构造~\ref{con:4k2} 中位于 $\{0, 1, 2, 3, 4\} \times \{6, 7, 8, 9, 10, 11\}$ 上的单个 $5 \times 6$ 字面 $\Z$-交易（共 $20$ 个改动项）。加粗位移标出三个落差为 $1$ 的唯一峰格 $q_0 = (1, 7)$、$q_1 = (2, 6)$ 与 $q_2 = (4, 8)$。}\label{tab:trade-4k2}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}r cccccc c cccccc c cccccc@{}}
+\toprule
+& \multicolumn{6}{c}{$r + c + \Delta_{\mathrm{bg}}$} && \multicolumn{6}{c}{$\Delta^{(2)}_m(r, c)$} && \multicolumn{6}{c}{$r + c + \Delta^{(2)}_m$} \\
+\cmidrule{2-7}\cmidrule{9-14}\cmidrule{16-21}
+$r \backslash c$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ && $6$ & $7$ & $8$ & $9$ & $10$ & $11$ && $6$ & $7$ & $8$ & $9$ & $10$ & $11$ \\
+\midrule
+$0$ & $8$ & $7$ & $10$ & $9$ & $12$ & $11$ && $+2$ & $0$ & $+1$ & $+2$ & $0$ & $+1$ && $8$ & $7$ & $9$ & $11$ & $10$ & $12$ \\
+$1$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ && $0$ & $\mathbf{+2}$ & $-1$ & $-1$ & $+1$ & $-1$ && $7$ & $10$ & $8$ & $9$ & $12$ & $11$ \\
+$2$ & $10$ & $9$ & $12$ & $11$ & $14$ & $13$ && $\mathbf{+3}$ & $0$ & $0$ & $+1$ & $+2$ & $0$ && $11$ & $9$ & $10$ & $12$ & $14$ & $13$ \\
+$3$ & $11$ & $10$ & $13$ & $12$ & $15$ & $14$ && $+1$ & $+1$ & $+1$ & $+1$ & $+2$ & $0$ && $10$ & $11$ & $12$ & $13$ & $15$ & $14$ \\
+$4$ & $6$ & $11$ & $8$ & $13$ & $10$ & $15$ && $-4$ & $-3$ & $\mathbf{+1}$ & $-3$ & $-3$ & $0$ && $6$ & $8$ & $13$ & $10$ & $11$ & $15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k2-nodisj}
+对每一个 $m \ge 0$，阵列 $N_{4k+2}$（$n = 4m + 18$）是拉丁方，且不存在两条不交横截线。
+\end{lemma}
+
+\begin{proof}
+由于 $n \ge 18$，交易块 $\{0, \dots, 4\} \times \{6, \dots, 11\}$ 严格位于 $\{0, \dots, n - 1\}^2$ 内，既避开第~$5$ 行，也避开全部主体行 $r \ge 18$。$\sigma$ 的每个轮换都保持模 $2$ 奇偶性。比较表~\ref{tab:trade-4k2} 的左右两块可确认，每行 $r \in \{0, \dots, 4\}$ 与每列 $c \in \{6, \dots, 11\}$ 在 $\Z$ 中的多重集均保持不变：
+\begin{align*}
+  \text{行 } 0\text{--}4:\;\; & \{7,8,9,10,11,12\},\; \{7,8,9,10,11,12\},\; \{9,10,11,12,13,14\}, \\
+                                    & \{10,11,12,13,14,15\},\; \{6,8,10,11,13,15\}; \\
+  \text{列 } 6\text{--}11:\;\; & \{6,7,8,10,11\},\; \{7,8,9,10,11\},\; \{8,9,10,12,13\}, \\
+                                     & \{9,10,11,12,13\},\; \{10,11,12,14,15\},\; \{11,12,13,14,15\}.
+\end{align*}
+由引理~\ref{lem:latin-ops} 知 $N_{4k+2}$ 是拉丁方。
+
+各行极值 $\ell_r \le \Delta^{(2)}_m(r, c) \le u_r$ 如下：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 头部行 $r = 0, 1, 2, 3, 4, 5$：
+  \[
+    (\ell_0, \dots, \ell_5) = (0, -1, 0, 0, -4, -2), \qquad
+    (u_0, \dots, u_5) = (2, 2, 3, 2, 1, 0),
+  \]
+  其总和分别为 $-7$ 与 $+10$。
+  \item 填充零行 $r \in \{6, \dots, 17\}$：$\ell_r = u_r = 0$。
+  \item 主体行 $18 + 4t + \mathrm{rem}$（$0 \le t < m$）：$\mathrm{rem} = 0$ 时 $(\ell_r, u_r) = (0, 2)$，$\mathrm{rem} = 2$ 时为 $(-2, 0)$，$\mathrm{rem} \in \{1, 3\}$ 时为 $(0, 0)$。
+\end{itemize}
+于是 $\sum_{r=0}^{n-1} \ell_r = -(2m + 7) > -(2m + 9) = -n/2$ 且 $\sum_{r=0}^{n-1} u_r = 2m + 10 < 6m + 27 = 3n/2$。在交易列 $\{6, \dots, 11\}$ 之外，行 $1, 2, 4$ 的背景最大值分别为 $0, 2, 0$；结合表~\ref{tab:trade-4k2} 可见，$u_r$ 在行 $r_0 = 1$、$r_1 = 2$、$r_2 = 4$ 中分别唯一取于以下三个峰格：
+\[
+  q_0 = (1, 7) \;\; (\Delta = 2), \qquad
+  q_1 = (2, 6) \;\; (\Delta = 3), \qquad
+  q_2 = (4, 8) \;\; (\Delta = 1),
+\]
+落差均为 $\delta_i = 1$。因 $\sum_r u_r - \delta_i - \delta_j = (2m + 10) - 2 = 2m + 8 < 2m + 9 = n/2$，引理~\ref{lem:3peak} 给出 $N_{4k+2}$ 不存在两条不交横截线。
+\end{proof}
+
+\subsection{借助平移区间帽构造三条统一见证横截线}
+
+这里的提升映射更为简洁——仅在阈值 $9$ 处做单点分割：定义 $\mu : \{0, \dots, 17\} \to \{0, \dots, n - 1\}$ 为
+\[
+  \mu(x) = \begin{cases} x & \text{若 } 0 \le x < 9, \\ 2m + x & \text{若 } 9 \le x < 18. \end{cases}
+\]
+取三个依赖 $m$ 的偶数平移量
+\[
+  e_0 = 2, \qquad e_1 = 2m + 10, \qquad e_2 = 0.
+\]
+利用表~\ref{tab:cap-4k2} 中 $\{0, \dots, 17\}$ 的置换 $p_q, s_q$ 与位移项 $d_q$，对每个 $q \in \{0, 1, 2\}$ 及每一行 $r \in \{0, \dots, n - 1\}$ 定义：
+\begin{equation}\label{eq:uq-4k2}
+  u_q(r) = \begin{cases}
+    \mu(p_q(r)) & \text{若 } 0 \le r < 18, \\
+    2m + 8 - j  & \text{若 } r = 18 + 2j \;\; (0 \le j < 2m), \\
+    4m + 17 - j & \text{若 } r = 19 + 2j \;\; (0 \le j < 2m),
+  \end{cases}
+\end{equation}
+并置 $T_q(r) = (e_q + u_q(r)) \bmod n$。注意到在帽行 $r < 18$ 上，$T_q(r)$ 的一次项对模 $n = 4m + 18$ 可简明约化为：
+\begin{equation}\label{eq:lin-4k2}
+  T_q(r) = (\alpha_{q,r} m + \beta_{q,r}) \bmod n,
+\end{equation}
+其中对 $q \in \{0, 2\}$，当 $p_q(r) < 9$ 时 $(\alpha_{q,r}, \beta_{q,r}) = (0, e_q + p_q(r))$，当 $p_q(r) \ge 9$ 时为 $(2, e_q + p_q(r))$；而对高平移帽 $q = 1$（利用 $2m + 10 + 2m + x \equiv x - 8 \pmod{4m + 18}$），有
+\[
+  (\alpha_{1,r}, \beta_{1,r}) = \begin{cases}
+    (2, 10 + p_1(r)) & \text{若 } 0 \le p_1(r) < 9, \\
+    (0, p_1(r) - 8)  & \text{若 } 9 \le p_1(r) < 18.
+  \end{cases}
+\]
+
+\begin{table}[!htbp]
+\centering
+\caption{$N_{4k+2}$（$n = 4m + 18$）的无分支 $3 \times 18$ 平移区间仿射帽，采用混合平移量 $e_0 = 2$（低）、$e_1 = 2m + 10$（高）与 $e_2 = 0$（低）。标记 \textsf{L}/\textsf{H} 分别表示 $p_q(r) < 9$ 与 $p_q(r) \ge 9$（等价于 $s_q(r) < 9$ 与 $s_q(r) \ge 9$）。星号标出每条横截线命中的两个峰格：$T_0$ 避开 $q_0 = (1,7)$，$T_1$ 避开 $q_1 = (2,6)$，$T_2$ 避开 $q_2 = (4,8)$。}\label{tab:cap-4k2}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}r rrr c c rrr c c rrr c@{}}
+\toprule
+& \multicolumn{4}{c}{$q = 0 \;\; (e_0 = 2)$} && \multicolumn{4}{c}{$q = 1 \;\; (e_1 = 2m + 10)$} && \multicolumn{4}{c}{$q = 2 \;\; (e_2 = 0)$} \\
+\cmidrule{2-5}\cmidrule{7-10}\cmidrule{12-15}
+$r$ & $p_0$ & $s_0$ & $d_0$ & $<9$ && $p_1$ & $s_1$ & $d_1$ & $<9$ && $p_2$ & $s_2$ & $d_2$ & $<9$ \\
+\midrule
+$0$ & $16$ & $9$ & $2$ & \textsf{H} && $17$ & $10$ & $2$ & \textsf{H} && $16$ & $9$ & $2$ & \textsf{H} \\
+$1$ & $8$ & $1$ & $1$ & \textsf{L} && $15^{*}$ & $9$ & $2$ & \textsf{H} && $7^{*}$ & $1$ & $2$ & \textsf{L} \\
+$2$ & $4^{*}$ & $0$ & $3$ & \textsf{L} && $8$ & $3$ & $2$ & \textsf{L} && $6^{*}$ & $2$ & $3$ & \textsf{L} \\
+$3$ & $14$ & $10$ & $2$ & \textsf{H} && $6$ & $2$ & $2$ & \textsf{L} && $4$ & $0$ & $2$ & \textsf{L} \\
+$4$ & $6^{*}$ & $2$ & $1$ & \textsf{L} && $16^{*}$ & $12$ & $1$ & \textsf{H} && $15$ & $10$ & $0$ & \textsf{H} \\
+$5$ & $15$ & $11$ & $0$ & \textsf{H} && $5$ & $1$ & $0$ & \textsf{L} && $17$ & $13$ & $0$ & \textsf{H} \\
+\midrule
+$6$ & $7$ & $4$ & $0$ & \textsf{L} && $3$ & $0$ & $0$ & \textsf{L} && $8$ & $5$ & $0$ & \textsf{L} \\
+$7$ & $5$ & $3$ & $0$ & \textsf{L} && $7$ & $5$ & $0$ & \textsf{L} && $5$ & $3$ & $0$ & \textsf{L} \\
+$8$ & $17$ & $16$ & $0$ & \textsf{H} && $12$ & $11$ & $0$ & \textsf{H} && $13$ & $12$ & $0$ & \textsf{H} \\
+$9$ & $13$ & $13$ & $0$ & \textsf{H} && $4$ & $4$ & $0$ & \textsf{L} && $11$ & $11$ & $0$ & \textsf{H} \\
+$10$ & $11$ & $12$ & $0$ & \textsf{H} && $13$ & $14$ & $0$ & \textsf{H} && $3$ & $4$ & $0$ & \textsf{L} \\
+$11$ & $3$ & $5$ & $0$ & \textsf{L} && $14$ & $16$ & $0$ & \textsf{H} && $14$ & $16$ & $0$ & \textsf{H} \\
+$12$ & $12$ & $15$ & $0$ & \textsf{H} && $10$ & $13$ & $0$ & \textsf{H} && $12$ & $15$ & $0$ & \textsf{H} \\
+$13$ & $10$ & $14$ & $0$ & \textsf{H} && $11$ & $15$ & $0$ & \textsf{H} && $10$ & $14$ & $0$ & \textsf{H} \\
+$14$ & $1$ & $6$ & $0$ & \textsf{L} && $1$ & $6$ & $0$ & \textsf{L} && $1$ & $6$ & $0$ & \textsf{L} \\
+$15$ & $2$ & $8$ & $0$ & \textsf{L} && $2$ & $8$ & $0$ & \textsf{L} && $2$ & $8$ & $0$ & \textsf{L} \\
+$16$ & $0$ & $7$ & $0$ & \textsf{L} && $0$ & $7$ & $0$ & \textsf{L} && $0$ & $7$ & $0$ & \textsf{L} \\
+$17$ & $9$ & $17$ & $0$ & \textsf{H} && $9$ & $17$ & $0$ & \textsf{H} && $9$ & $17$ & $0$ & \textsf{H} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:4k2-trans}
+对每一个 $m \ge 0$，函数 $T_0, T_1, T_2$ 均为 $N_{4k+2}$（$n = 4m + 18$）的横截线，且它们的两两交恰好为
+\[
+  T_0 \cap T_1 = \{(3, 2m + 16),\, (4, 8)\}, \quad
+  T_0 \cap T_2 = \{(2, 6),\, (5, 2m + 17)\}, \quad
+  T_1 \cap T_2 = \{(1, 7)\},
+\]
+从而 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{lemma}
+
+\begin{proof}
+固定 $q \in \{0, 1, 2\}$。
+
+\stephead{1. 列双射性。}表~\ref{tab:cap-4k2} 中的每个 $p_q$ 均置换 $\{0, \dots, 17\}$，故 $\mu(p_q(\{0, \dots, 17\})) = \{0, \dots, 8\} \cup \{2m + 9, \dots, 2m + 17\}$。当 $j$ 遍取~\eqref{eq:uq-4k2} 中的 $\{0, \dots, 2m - 1\}$ 时，偶主体行填满 $\{9, \dots, 2m + 8\}$，奇主体行填满 $\{2m + 18, \dots, 4m + 17\}$。这四个连续区间划分 $\{0, \dots, 4m + 17\}$（在 $m = 0$ 时亦然）。模 $n$ 加上 $e_q$ 后即得双射 $T_q$。
+
+\stephead{2. 位移求值。}因为 $e_q$ 与 $n = 4m + 18$ 均为偶数，故 $T_q(r) \equiv u_q(r) \pmod 2$。对偶主体行 $r = 18 + 2j$（$0 \le j < 2m$），$u_q(r) = 2m + 8 - j$ 为偶数当且仅当 $j = 2t$ 为偶数（$r = 18 + 4t$，给出 $\Delta^{(2)}_m = +2$），为奇数当且仅当 $j = 2t + 1$ 为奇数（$r = 20 + 4t$，给出 $\Delta^{(2)}_m = 0$）。对奇主体行 $r = 19 + 2j$，该行未受改动，故 $\Delta^{(2)}_m = 0$。
+
+对帽行 $r \in \{0, \dots, 17\}$，使用表达式~\eqref{eq:lin-4k2}：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 若 $\alpha_{q,r} = 0$，则 $0 \le \beta_{q,r} \le 10 < 18 \le n$（具体地，$\beta_{0,r} \in [2, 10]$，$\beta_{1,r} \in [1, 9]$，$\beta_{2,r} \in [0, 8]$），因此 $T_q(r) = \beta_{q,r}$ 与 $m$ 无关。核对构造~\ref{con:4k2} 与表~\ref{tab:trade-4k2} 可确认所有此类项均满足 $\Delta^{(2)}_m(r, \beta_{q,r}) = d_q(r)$。
+  \item 若 $\alpha_{q,r} = 2$，则 $9 \le \beta_{q,r} \le 19$（对 $q = 0, 1, 2$ 分别为 $[11, 19]$、$[10, 18]$、$[9, 17]$）；核查表~\ref{tab:cap-4k2} 的行 $r \in \{0, 1, 2, 3, 4\}$ 可见，其中每一项满足 $r < 5$ 者实际上皆有 $\beta_{q,r} \ge 12$。对所有 $m \ge 1$，均有 $2m + \beta_{q,r} \le 2m + 19 < 4m + 18 = n$（无绕回），故 $T_q(r) = 2m + \beta_{q,r}$ 避开交易块 $\{0, \dots, 4\} \times \{6, \dots, 11\}$ 且满足 $T_q(r) \equiv \beta_{q,r} \pmod 2$，从而 $\Delta^{(2)}_m(r, T_q(r)) = \Delta_{\mathrm{bg}}(r, \beta_{q,r})$，与表~\ref{tab:cap-4k2} 中的 $d_q(r)$ 全部一致。当 $m = 0$（$n = 18$）时，仅有的满足 $\beta_{q,r} \ge 18$ 的项是表~\ref{tab:wrap-4k2} 中的三个格，它们绕回至列 $0$ 或列 $1$（仍保持奇偶性且避开 $\{6, \dots, 11\}$），全部与 $d_q(r)$ 吻合。
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{表~\ref{tab:cap-4k2} 中仅有的三个满足 $\alpha_{q,r} = 2$ 且 $\beta_{q,r} \ge 18$ 的项（仅在 $m = 0$ 时发生模 $18$ 绕回）。每个格均满足 $\Delta^{(2)}_0(r, \beta_{q,r} \bmod 18) = d_q(r)$。}\label{tab:wrap-4k2}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$q$ & $r$ & $p_q(r)$ & $\beta_{q,r}$ & $c = \beta_{q,r} \bmod 18$ & $\Delta^{(2)}_0(r, c) = d_q(r)$ \\
+\midrule
+$0$ & $0$ & $16$ & $18$ & $0$ & $+2$ \\
+$0$ & $8$ & $17$ & $19$ & $1$ & $0$ \\
+$1$ & $2$ & $8$ & $18$ & $0$ & $+2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\stephead{3. 符号双射性。}我们证明对所有 $r$ 均有 $N_{4k+2}(r, T_q(r)) = (e_q + 9 + w_q(r)) \bmod n$，其中
+\[
+  w_q(r) = \begin{cases}
+    \mu(s_q(r)) & \text{若 } 0 \le r < 18, \\
+    2m + 19 + 2t & \text{若 } r = 18 + 4t \;\; (0 \le t < m), \\
+    2m + 18 + 2t & \text{若 } r = 20 + 4t \;\; (0 \le t < m), \\
+    9 + j        & \text{若 } r = 19 + 2j \;\; (0 \le j < 2m).
+  \end{cases}
+\]
+对每个帽行 $0 \le r < 18$，逐行检查表~\ref{tab:cap-4k2} 可验证 $(p_q(r) < 9) \iff (s_q(r) < 9)$ 以及单一线性恒等式
+\[
+  r + p_q(r) + d_q(r) = 9 + s_q(r).
+\]
+两边同加 $e_q$（并在 $p_q(r) \ge 9$ 时同加 $2m$）即得 $r + T_q(r) + \Delta^{(2)}_m(r, T_q(r)) \equiv e_q + 9 + \mu(s_q(r)) \pmod n$。对主体行有：
+\begin{align*}
+  r = 18 + 4t:\quad & (18+4t) + (2m+8-2t) + 2 = 2m + 28 + 2t = 9 + (2m + 19 + 2t), \\
+  r = 20 + 4t:\quad & (20+4t) + (2m+7-2t) + 0 = 2m + 27 + 2t = 9 + (2m + 18 + 2t), \\
+  r = 19 + 2j:\quad & (19+2j) + (4m+17-j) + 0 = 4m + 36 + j \equiv 9 + (9 + j) \pmod n.
+\end{align*}
+因每个 $s_q$ 置换 $\{0, \dots, 17\}$，帽值覆盖 $\{0, \dots, 8\} \cup \{2m + 9, \dots, 2m + 17\}$，奇主体行覆盖 $\{9, \dots, 2m + 8\}$，两个偶主体分支交错覆盖 $\{2m + 18, \dots, 4m + 17\}$ 中的奇元素与偶元素。它们共同划分 $\{0, \dots, n - 1\}$，故 $w_q$ 以及 $r \mapsto N_{4k+2}(r, T_q(r))$ 均为双射。
+
+\stephead{4. 精确两两交。}在主体行 $r \ge 18$ 上，$u_q(r)$ 与 $q$ 无关，且三个平移量对每个 $m \ge 0$ 满足 $0 = e_2 < e_0 = 2 < e_1 = 2m + 10 < 4m + 18 = n$，故 $T_0(r), T_1(r), T_2(r)$ 两两不同。
+
+在帽行 $r \in \{0, \dots, 17\}$ 上，利用~\eqref{eq:lin-4k2}，其中 $\alpha_{q,r} \in \{0, 2\}$，且当 $\alpha = 0$ 时 $\beta_{q,r} \in [0, 10]$，当 $\alpha = 2$ 时 $\beta_{q,r} \in [9, 19]$。
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item 当 $\alpha_{a,r} = \alpha_{b,r}$ 时，有 $|\beta_{a,r} - \beta_{b,r}| \le 10 < 18 \le n$，故 $T_a(r) = T_b(r) \iff \beta_{a,r} = \beta_{b,r}$。由表~\ref{tab:cap-4k2}，仅有的相等情形为：
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item $(a, b) = (0, 1)$：第~$3$ 行（$\alpha = 2, \beta = 16$，给出列 $2m + 16$）与第~$4$ 行（$\alpha = 0, \beta = 8$，峰格 $q_2$）；
+    \item $(a, b) = (0, 2)$：第~$2$ 行（$\alpha = 0, \beta = 6$，峰格 $q_1$）与第~$5$ 行（$\alpha = 2, \beta = 17$，给出列 $2m + 17$）；
+    \item $(a, b) = (1, 2)$：第~$1$ 行（$\alpha = 0, \beta = 7$，峰格 $q_0$）。
+  \end{itemize}
+  \item 当 $\alpha_{a,r} \ne \alpha_{b,r}$ 时，定向指标使 $\alpha_{a,r} = 2$ 且 $\alpha_{b,r} = 0$，记 $\Delta\beta = \beta_{a,r} - \beta_{b,r}$。逐一核查表~\ref{tab:cap-4k2} 中全部 $30$ 个异标对 $(a, b, r)$ 可得 $4 \le \Delta\beta \le 15$。因此对\textbf{每一个}整数 $m \ge 0$，
+  \[
+    0 < 4 \le 2m + \Delta\beta \le 2m + 15 < 4m + 18 = n,
+  \]
+  不会出现重合。
+\end{itemize}
+故对所有 $m \ge 0$，两两交恰好如断言所述。因行集 $\{3, 4\}$、$\{2, 5\}$ 与 $\{1\}$ 两两不交，有 $T_0 \cap T_1 \cap T_2 = \emptyset$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:4k2} 的证明]
+合并引理~\ref{lem:4k2-nodisj}、\ref{lem:4k2-trans} 与~\ref{lem:unpin} 即得。
+\end{proof}
+
+\section{\texorpdfstring{$14$}{14} 阶构造}\label{sec:14}
+
+在 $n = 14$（$m = 7$）阶，落差为 $(1, 1, 1)$ 的严格三峰位移要求 $\sum_r \ell_r \ge -6$ 且 $\sum_r u_r = 8$。命题~\ref{prop:mod2-parity} 将任意纯模 $2$ 背景的振幅限制在偶数 $U_{\mathrm{bg}} \in \{0, 2, 4\}$。为了获得奇数振幅 $U_{\mathrm{bg}} = 5$（从而在 $[-6, 8]$ 内为三个落差 $1$ 的峰留出完整的 $+3$ 盈余），我们在 $\Z_{14}$ 仅仅 $5$ 个行中嵌入了一个混合周期 $6$ 核心——在行 $\{0, 2\}$ 上使用周期 $3$ 交换，并在行 $\{3, 4\}$ 上使用周期 $2$ 交换。
+
+\begin{construction}\label{con:14}
+定义 $\Delta_{14} : \{0, \dots, 13\}^2 \to \{-2, -1, 0, 1, 2, 3, 4\}$：在行 $r \in \{0, 1, 2, 3, 4\}$ 上取表~\ref{tab:delta-14} 中的数值，在其余行 $r \in \{5, \dots, 13\}$ 上置 $\Delta_{14}(r, c) = 0$。定义 $L_{14}(r, c) = (r + c + \Delta_{14}(r, c)) \bmod 14$。
+\end{construction}
+
+注意到 $L_{14}$ 在 $L_0$ 的 $196$ 个格中仅修改了 $46$ 个格，全部支承于行 $0, \dots, 4$。此外，对于不发生纵向列绕回的连续活跃带 $\{0, \dots, H - 1\}$，$5$ 已是最小可能高度：若仅修改行 $0, \dots, H - 1$ 且每个符号 $r + c + \Delta(r, c)$ 都保持在 $\{c, c + 1, \dots, c + H - 1\}$ 内，则对每个 $0 \le r < H$ 有 $u_r \le H - 1 - r$，从而 $H = 4$ 迫使 $\sum_{r=0}^3 u_r \le 3 + 2 + 1 + 0 = 6 < 7$。
+
+\begin{table}[!htbp]
+\centering
+\caption{位移矩阵 $\Delta_{14}$ 的 $5$ 个活跃行（共 $46$ 个非零格；行 $5, \dots, 13$ 恒为零）。列 $3, \dots, 8$ 构成一个混合周期 $6$ 核心（行 $0, 2$ 周期为 $3$，行 $3, 4$ 周期为 $2$）。加粗项标出三个落差为 $1$ 的唯一峰格 $(0, 0)$、$(1, 1)$ 与 $(2, 9)$。}\label{tab:delta-14}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}r rrrrrrrrrrrrrr rr@{}}
+\toprule
+$r \backslash c$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ & $13$ & $\ell_r$ & $u_r$ \\
+\midrule
+$0$ & $\mathbf{+4}$ & $+1$ & $+3$ & $0$ & $+3$ & $+3$ & $0$ & $+3$ & $+3$ & $0$ & $+2$ & $+3$ & $+3$ & $0$ & $0$ & $4$ \\
+$1$ & $0$ & $\mathbf{+1}$ & $-1$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $-1$ & $1$ \\
+$2$ & $-2$ & $-2$ & $-1$ & $+1$ & $-2$ & $-2$ & $+1$ & $-2$ & $-2$ & $\mathbf{+2}$ & $-2$ & $-2$ & $-2$ & $+1$ & $-2$ & $2$ \\
+$3$ & $0$ & $0$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $+1$ & $-1$ & $-1$ & $1$ \\
+$4$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $0$ & $-2$ & $-1$ & $-1$ & $0$ & $-2$ & $0$ & $-2$ & $0$ \\
+\midrule
+\textsf{合计} & & & & & & & & & & & & & & & $-6$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{$L_{14}$ 的三条显式横截线 $T_0, T_1, T_2$，逐行列出 $r \in \{0, \dots, 13\}$ 对应的列 $c = T_q(r)$、位移 $\Delta = \Delta_{14}(r, c)$ 与符号 $s = L_{14}(r, c)$。星号标出峰格 $(0, 0)$、$(1, 1)$ 与 $(2, 9)$。}\label{tab:trans-14}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}r rrr c rrr c rrr@{}}
+\toprule
+& \multicolumn{3}{c}{$T_0$} && \multicolumn{3}{c}{$T_1$} && \multicolumn{3}{c}{$T_2$} \\
+\cmidrule{2-4}\cmidrule{6-8}\cmidrule{10-12}
+$r$ & $c$ & $\Delta$ & $s$ && $c$ & $\Delta$ & $s$ && $c$ & $\Delta$ & $s$ \\
+\midrule
+$0$ & $5$ & $+3$ & $8$ && $0^{*}$ & $+4$ & $4$ && $0^{*}$ & $+4$ & $4$ \\
+$1$ & $1^{*}$ & $+1$ & $3$ && $7$ & $0$ & $8$ && $1^{*}$ & $+1$ & $3$ \\
+$2$ & $9^{*}$ & $+2$ & $13$ && $9^{*}$ & $+2$ & $13$ && $6$ & $+1$ & $9$ \\
+$3$ & $6$ & $+1$ & $10$ && $8$ & $+1$ & $12$ && $4$ & $+1$ & $8$ \\
+$4$ & $7$ & $0$ & $11$ && $13$ & $0$ & $3$ && $11$ & $0$ & $1$ \\
+$5$ & $4$ & $0$ & $9$ && $6$ & $0$ & $11$ && $7$ & $0$ & $12$ \\
+$6$ & $10$ & $0$ & $2$ && $4$ & $0$ & $10$ && $8$ & $0$ & $0$ \\
+$7$ & $13$ & $0$ & $6$ && $2$ & $0$ & $9$ && $12$ & $0$ & $5$ \\
+$8$ & $11$ & $0$ & $5$ && $12$ & $0$ & $6$ && $5$ & $0$ & $13$ \\
+$9$ & $12$ & $0$ & $7$ && $10$ & $0$ & $5$ && $2$ & $0$ & $11$ \\
+$10$ & $8$ & $0$ & $4$ && $11$ & $0$ & $7$ && $10$ & $0$ & $6$ \\
+$11$ & $3$ & $0$ & $0$ && $5$ & $0$ & $2$ && $13$ & $0$ & $10$ \\
+$12$ & $0$ & $0$ & $12$ && $3$ & $0$ & $1$ && $9$ & $0$ & $7$ \\
+$13$ & $2$ & $0$ & $1$ && $1$ & $0$ & $0$ && $3$ & $0$ & $2$ \\
+\midrule
+\textsf{合计} & & $+7$ & && & $+7$ & && & $+7$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[定理~\ref{thm:14} 的证明]
+直接由表~\ref{tab:delta-14} 验证 $L_{14}$ 是拉丁方。对每一列 $c \in \{0, \dots, 13\}$，五个整数偏移 $r + \Delta_{14}(r, c)$（$0 \le r \le 4$）构成 $\{0, 1, 2, 3, 4\}$ 的一个置换：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $c = 0$：$(4, 1, 0, 3, 2)$；\quad $c = 1$：$(1, 2, 0, 3, 4)$；\quad $c = 2$：$(3, 0, 1, 4, 2)$；
+  \item $c \in \{3, 13\}$：$(0, 1, 3, 2, 4)$；\quad $c = 6$：$(0, 1, 3, 4, 2)$；\quad $c \in \{4, 8, 12\}$：$(3, 1, 0, 4, 2)$；\quad $c \in \{5, 7, 11\}$：$(3, 1, 0, 2, 4)$；
+  \item $c = 9$：$(0, 1, 4, 2, 3)$；\quad $c = 10$：$(2, 1, 0, 4, 3)$。
+\end{itemize}
+因行 $5, \dots, 13$ 满足 $r + \Delta_{14}(r, c) = r$，$L_{14}$ 的每一列 $c$ 均包含全部 $14$ 个符号 $\{0, \dots, 13\}$。至于各行，行 $5, \dots, 13$ 为 $\Z_{14}$ 的循环平移，而将表~\ref{tab:delta-14} 加上 $r + c$ 再取模 $14$ 得到五个行置换：
+\begin{align*}
+  r = 0:\;& (4, 2, 5, 3, 7, 8, 6, 10, 11, 9, 12, 0, 1, 13), \\
+  r = 1:\;& (1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0), \\
+  r = 2:\;& (0, 1, 3, 6, 4, 5, 9, 7, 8, 13, 10, 11, 12, 2), \\
+  r = 3:\;& (3, 4, 6, 5, 8, 7, 10, 9, 12, 11, 0, 13, 2, 1), \\
+  r = 4:\;& (2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 1, 0, 3),
+\end{align*}
+每行均恰包含 $\{0, \dots, 13\}$ 中的每个余数一次。因此 $L_{14}$ 为拉丁方。
+
+由表~\ref{tab:delta-14} 的最后两列，$\sum_{r=0}^{13} \ell_r = -6 > -7$ 且 $\sum_{r=0}^{13} u_r = 8 < 21$。行 $0, 1, 2$ 的最大值分别唯一取于 $(0, 0)$（$\Delta = 4$，符号 $4$）、$(1, 1)$（$\Delta = 1$，符号 $3$）与 $(2, 9)$（$\Delta = 2$，符号 $13$），落差均为 $\delta_i = 1$。因 $8 - 1 - 1 = 6 < 7$，引理~\ref{lem:3peak} 保证 $L_{14}$ 不存在两条不交横截线。
+
+最后，表~\ref{tab:trans-14} 给出了三个映射 $T_0, T_1, T_2$，它们的列序列 $c$ 与符号序列 $s = (r + c + \Delta_{14}(r, c)) \bmod 14$ 均分别是 $\{0, \dots, 13\}$ 的置换，故三者皆为横截线。逐行比较列号即得精确的单格两两交：
+\[
+  T_0 \cap T_1 = \{(2, 9)\}, \qquad T_0 \cap T_2 = \{(1, 1)\}, \qquad T_1 \cap T_2 = \{(0, 0)\},
+\]
+从而 $T_0 \cap T_1 \cap T_2 = \emptyset$。由引理~\ref{lem:unpin} 知 $L_{14}$ 是好拉丁方。
+\end{proof}
+
+\begin{remark}[混合周期 $6$ 拼接]
+将表~\ref{tab:delta-14} 中列 $3, \dots, 8$ 的周期 $6$ 块（行 $0, 2$ 按周期 $3$ 重复，行 $3, 4$ 按周期 $2$ 重复）复制 $2t$ 次（$t \ge 0$），可得阶数为 $n = 14 + 12t$ 的拉丁方，其头部位移界仍保持为 $[-6, 8]$。再附加 $3t$ 个互不相交的偶列步长 $2$ 交换 $(6 + 4j\;\; 8 + 4j)$（$0 \le j < 3t$），即可将总界平移为 $[-(6t + 6),\, 6t + 8]$，对照 $n/2 = 6t + 7$，从而对所有 $n \equiv 2 \pmod{12}$ 维持引理~\ref{lem:3peak} 的三峰障碍。由于定理~\ref{thm:4k2} 已对全部 $n \equiv 2 \pmod 4$ 且 $n \ge 18$ 统一建立了无钉死横截线三元组，我们不再对这一辅助序列构造横截线三元组。
+\end{remark}
+
+\section{定理~\ref{thm:main} 的证明及关于 \texorpdfstring{$10$ 与 $12$}{10 and 12} 阶的评注}\label{sec:remarks}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+设 $n \ge 14$ 为偶数。若 $n = 14$，应用定理~\ref{thm:14}。若 $n \ge 16$ 且 $n \equiv 0 \pmod 4$，写 $n = 4k$（$k \ge 4$）并应用定理~\ref{thm:4k}。若 $n \ge 18$ 且 $n \equiv 2 \pmod 4$，写 $n = 4k + 2$（$k \ge 4$）并应用定理~\ref{thm:4k2}。
+\end{proof}
+
+由于 Egan 与 Wanless~\cite{EW12} 已证明不存在偶数 $n \le 8$ 的好拉丁方，目前仅剩 $n = 10$ 与 $n = 12$ 两阶悬而未决。这两阶之所以抵御上述位移方法，背后有着尖锐的结构原因，兹简要记录如下。
+
+\begin{proposition}[独立三行峰块的阶数阈值]\label{prop:divswap}
+设 $L$ 是偶数阶 $n = 2m$ 循环方阵 $L_0$ 的行不交扰动，它由 $k \ge 3$ 个三行“峰块” $B_{d_1}, \dots, B_{d_k}$（整数 $d_1 \ge \dots \ge d_k \ge 2$）——其中每个 $B_d$ 贡献行极值和 $(-(d + 1),\, 2d - 1)$ 以及某一行上落差为 $d - 1$ 的唯一最大值（例如，构造~\ref{con:4k} 的行 $\{4, 5, 6\}$ 实现 $d = 2$，而~\cite{GW26} 中的块实现 $d = 4$）——外加 $s \ge 0$ 个对称两行步长交换（各自贡献 $(-e_j, e_j)$，$e_j \ge 1$，其余 $n - 3k - 2s \ge 0$ 行保持无扰动）组合而成。若 $\sum_{r=0}^{n-1} \ell_r \ge -(m - 1)$（排除目标和 $-m$），且对每个 $i \in \{1, \dots, k\}$ 均有 $\sum_{r=0}^{n-1} u_r - (d_i - 1) \ge m$（从而在目标和 $+m$ 下没有任何峰格被单独强迫选中），则 $n \ge 26$。若进一步要求每个 $d_i$ 整除 $n$，则 $n \ge 28$。
+\end{proposition}
+
+\begin{proof}
+令 $D = \sum_{i=1}^k d_i$ 与 $S = \sum_{j=1}^s e_j$。下界假设 $-(D + k) - S \ge -(m - 1)$ 给出
+\[
+  m \ge D + S + k + 1.
+\]
+（因 $d_i \ge 2$ 且 $k \ge 3$，仅此一式便已迫使 $m \ge 3k + 1 \ge 10$，即 $n \ge 20$。）对最大参数 $d_1$ 应用上界无钉死条件可得
+\[
+  (2D - k + S) - (d_1 - 1) \ge m \ge D + S + k + 1,
+\]
+消去 $S$ 并化简得 $D - d_1 \ge 2k$。由于 $d_1 = \max_i d_i$，有 $(k - 1) d_1 \ge D - d_1 \ge 2k > 2(k - 1)$；因 $d_1$ 为整数，故 $d_1 \ge 3$。于是 $D = (D - d_1) + d_1 \ge 2k + 3$，代回前式得
+\[
+  m \ge (2k + 3) + S + k + 1 = 3k + 4 + S \ge 13,
+\]
+从而 $n = 2m \ge 26$。等号 $m = 13$ 迫使 $k = 3$、$S = 0$、$D - d_1 = 6$ 且 $d_1 = 3$，即 $(d_1, d_2, d_3) = (3, 3, 3)$。因 $3 \nmid 26$，施加整除条件 $d_i \mid n$ 将最小阶数抬升至 $n = 28$（此时 $(d_1, d_2, d_3) = (4, 4, 2)$ 与 $S = 0$ 同时满足两个不等式，对照 $m = 14$ 其极值和为 $[-13, 17]$）。
+\end{proof}
+
+命题~\ref{prop:divswap} 解释了为何将两个峰合并进构造~\ref{con:4k} 共享的四行模 $2$ 头部（以及构造~\ref{con:4k2} 单个 $5 \times 6$ 交易）能把阈值从 $n = 28$ 分别压低至 $n = 16$ 与 $n = 18$。在 $n = 12$ 阶，人们或许会转而尝试从 $4$ 阶循环商提升位移（如 $\Z_{12} \twoheadrightarrow \Z_4$ 或双循环群商 $\mathrm{Dic}_3 \twoheadrightarrow \Z_4$），因为任何容许满同态 $\phi : G \to \Z_4$ 的 $12$ 阶群 $G$ 都满足 $\sum_{g \in G} \phi(g) \equiv 2 \pmod 4$。然而，纯行峰论证在那里同样无法证明不存在不交横截线。
+
+\begin{proposition}[$n = 12$ 阶模 $4$ 商行峰障碍]\label{prop:mod4-12}
+设 $G$ 为具有满同态 $\phi : G \to \Z_4$ 的 $12$ 阶群，$L$ 为由 $G$ 指标化的拉丁方，$\Delta_4 : G^2 \to \Z$ 为满足 $\Delta_4(r, c) \equiv \phi(L(r, c)) - \phi(r) - \phi(c) \pmod 4$ 的任意整数提升。记 $\ell_r = \min_{c \in G} \Delta_4(r, c)$ 与 $u_r = \max_{c \in G} \Delta_4(r, c)$，假设 $\sum_{r \in G} \ell_r \ge -2$ 且 $\sum_{r \in G} u_r = 2 + C < 6$（其中 $C \in \Z_{\ge 0}$）。设 $R^* \subseteq G$ 为拥有唯一最大值的行集合，其落差为 $d_r \ge 1$（$r \in R^*$）。若每个 $r \in R^*$ 均满足 $d_r \le C$（从而在目标和 $+2$ 下没有任何峰行被单独强迫选中），则 $R^*$ 存在二划分 $R^* = S_1 \sqcup S_2$，使得 $\sum_{r \in S_1} d_r \le C$ 且 $\sum_{r \in S_2} d_r \le C$。
+\end{proposition}
+
+\begin{proof}
+由于 $L$ 的每一行置换 $G$，有 $\sum_{c \in G} \Delta_4(r, c) \equiv \sum_{g \in G} \phi(g) - 12\phi(r) - \sum_{g \in G} \phi(g) = 0 \pmod 4$。对每个 $r \in R^*$，假设 $1 \le d_r \le C \le 3$ 保证 $4 \nmid d_r$。若第~$r$ 行的全部 $11$ 个非峰项都等于 $u_r - d_r$，则行和为 $12 u_r - 11 d_r \equiv d_r \not\equiv 0 \pmod 4$，矛盾。故 $\ell_r \le u_r - d_r - 1$，即对每个 $r \in R^*$ 有 $u_r - \ell_r \ge d_r + 1$，而对 $r \notin R^*$ 有 $u_r - \ell_r \ge 0$。对 $G$ 求和得
+\[
+  C + 4 \ge \sum_{r \in G} (u_r - \ell_r) \ge \sum_{r \in R^*} (d_r + 1) = |R^*| + \sum_{r \in R^*} d_r.
+\]
+记 $p = |R^*|$。若 $p = 0$ 或 $p \ge 4$，则 $\sum_{r \in R^*} d_r \le C$，取 $S_1 = R^*$ 与 $S_2 = \emptyset$ 即可。若 $p = 1$，因 $d_r \le C$ 同样可取 $S_1 = R^*$ 与 $S_2 = \emptyset$。若 $p = 2$，将两行分置 $S_1$ 与 $S_2$。最后，若 $p = 3$，将 $R^* = \{r_1, r_2, r_3\}$ 排序使 $d_{r_1} \ge d_{r_2} \ge d_{r_3} \ge 1$；则 $d_{r_1} \le C$ 且 $d_{r_2} + d_{r_3} = \sum_{r \in R^*} d_r - d_{r_1} \le (C + 1) - 1 = C$，故 $S_1 = \{r_1\}$ 与 $S_2 = \{r_2, r_3\}$ 给出所需划分。
+\end{proof}
+
+因此，在命题~\ref{prop:mod4-12} 的假设下，$\Delta_4$-目标和 $2 \pmod 4$ 处的上界余量 $C$ 无法排除这样一对横截线 $(T_1, T_2)$：它们与峰格集合的交集互不相交（$T_1$ 避开 $S_1$，$T_2$ 避开 $S_2$）。
+
+对 $n = 10, 11, 12$ 进一步展开的定向穷举搜索与经验前沿汇总于第~\ref{sec:exclusions12} 节。
+
+\section{\texorpdfstring{$10$、$11$ 与 $12$}{10, 11, and 12} 阶的进一步障碍与经验前沿}\label{sec:exclusions12}
+
+为了厘清在两个未决偶数阶 $n = 10$ 与 $n = 12$（以及相邻奇数阶 $n = 11$）上还有哪些结构机制仍然可行，我们建立三条额外的初等代数障碍，汇总零未决情形的计算机辅助穷举排除结果，记录目前搜得的最紧经验近失见证，并揭示主导 $12$ 阶边界的两条几何与模算术现象。
+
+\paragraph{记号。}
+对 $\{0, 1, \dots, n-1\}$ 上的 $n$ 阶拉丁方 $L$，我们记：
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item $t(L)$ 为 $L$ 的横截线总数；
+  \item $D(L)$ 为 $L$ 中互不相交的无序横截线对数，$\rho(L) = D(L)/\smash{\tbinom{t(L)}{2}}$ 为其\term{不交对比例}（当 $t(L) \ge 2$ 时定义）；
+  \item $\mathrm{dom}(L)$ 为 $L$ 的\term{支配横截线}数，即与 $L$ 的其余每一条横截线至少共享一个格的横截线数；
+  \item $\Delta_{\max}(L)$ 为 $L$ 的\term{最大格度}，即穿过单个格 $(r,c)$ 的横截线数的最大值；
+  \item $p(L)$ 为 $L$ 的钉死格数（当 $t(L) \ge 1$ 时即度为 $t(L)$ 的格数）；
+  \item $\tau(L)$ 为与 $L$ 的每一条横截线都相交的格集合（\term{击中集}）的最小大小；当 $\tau(L) = 2$ 且两个格 $x, y$ 构成击中对、同时它们的横截线集合重叠（即存在某条横截线同时包含 $x$ 与 $y$）时，称 $\{x, y\}$ 为\term{重叠击中对}（每条同时包含 $\{x, y\}$ 的横截线必然是支配横截线）；
+  \item $d_H(L, L') = |\{(r,c) : L(r,c) \neq L'(r,c)\}|$ 为两个 $n$ 阶拉丁方 $L, L'$ 之间的\term{汉明距离}。
+\end{itemize}
+因此，$L$ 是好拉丁方当且仅当 $t(L) \ge 1$、$D(L) = 0$ 且 $p(L) = 0$（等价地，$\Delta_{\max}(L) < t(L)$ 且 $\mathrm{dom}(L) = t(L)$）。
+
+\subsection{进一步的代数障碍}
+
+\begin{proposition}[$4m$ 阶（$m$ 为奇数）$+(m,m,m)$-自同位拉丁方的不存在性]\label{prop:333-nonexist}
+设 $n = 4m$，其中 $m \ge 1$ 为奇数。在 $\Z_n$ 上不存在容许平移自同位变换 $(r, c, s) \mapsto (r + m, c + m, s + m) \bmod n$ 的 $n$ 阶拉丁方 $L$，即不存在满足对所有 $r, c \in \Z_n$ 有 $L(r + m, c + m) \equiv L(r, c) + m \pmod n$ 的拉丁方。
+\end{proposition}
+
+\begin{proof}
+反设存在这样的拉丁方 $L$，并定义 $\delta(r, c) = (L(r, c) - c) \bmod n$。由假设，$\delta(r + m, c + m) \equiv \delta(r, c) \pmod n$，故 $\delta$ 在 $4$ 阶平移 $(r, c) \mapsto (r + m, c + m)$ 的每条轨道上均为常数。将 $n^2 = 16m^2$ 个格划分为 $4m^2$ 条长度为~$4$ 的轨道，并构造两组完全轨道代表系：水平带 $R = \{0, \dots, m-1\} \times \Z_n$ 与竖直带 $C = \Z_n \times \{0, \dots, m-1\}$。
+
+因为 $L$ 的每一行 $r$ 均为 $\Z_n$ 的置换，
+\[
+  \sum_{c=0}^{n-1} \delta(r, c) \equiv \sum_{s=0}^{n-1} s - \sum_{c=0}^{n-1} c \equiv 0 \pmod n,
+\]
+对 $r \in \{0, \dots, m-1\}$ 求和即得 $\sum_{(r,c) \in R} \delta(r, c) \equiv 0 \pmod n$。另一方面，在每一列 $c \in \{0, \dots, m-1\}$ 中，各项 $\{L(r, c) : r \in \Z_n\}$ 置换 $\Z_n$，因此
+\[
+  \sum_{(r,c) \in C} \delta(r, c) \equiv m \sum_{s=0}^{n-1} s - n \sum_{c=0}^{m-1} c \equiv m \cdot \frac{4m(4m-1)}{2} \equiv 2m^2(4m-1) \equiv 2m \pmod{4m},
+\]
+这里用到了 $m$ 为奇数。由于 $R$ 与 $C$ 在每条轨道中各恰取一个格且 $\delta$ 在轨道上恒定，必有 $\sum_R \delta \equiv \sum_C \delta \pmod n$，从而 $0 \equiv 2m \pmod{4m}$，矛盾。（特别地，当 $n = 12, m = 3$ 时，由 $0 \not\equiv 6 \pmod{12}$ 排除了 $+(3,3,3)$-自同位拉丁方。）
+\end{proof}
+
+\begin{lemma}[定轴错排配对与陪集翻转刚性]\label{lem:derange-turn}
+设 $L$ 为 $n$ 阶拉丁方。
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item 若 $L$ 容许一个自同位变换 $(\alpha, \beta, \gamma)$，它恒等固定其中一个坐标并在另外两个坐标上无不动点（例如 $\Z_{12}$ 上的循环平移 $+(6,6,0)$、$+(4,4,0)$ 或 $+(3,3,0)$），则每条横截线 $T$ 均与其在 $(\alpha, \beta, \gamma)$ 下的像不相交；故 $L$ 不可能是好拉丁方（确切地，若 $t(L) \ge 1$ 则 $D(L) \ge 1$）。
+  \item $\Z_{12}$ 的每一个纯 $\Z_2$-翻转方阵（由 $L_0$ 翻转 $2 \times 2$ 块 $\{r, r+6\} \times \{c, c+6\}$ 的任意子集所得的全部 $2^{36}$ 个方阵）都在 Klein 四元群 $\langle (6,0,6), (0,6,6) \rangle$ 下不变，该群将其横截线划分为两两不交的四元组。$\Z_{12}$ 沿 $4\Z_{12}$ 陪集的每一个纯 $3 \times 3$ 陪集翻转均保持 $L(r,c) \equiv r + c \pmod 4$，因此必有 $t(L) = 0$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对~(1)，不妨设 $\gamma = \mathrm{id}$，而 $\alpha$ 与 $\beta$ 为错排。对任意横截线 $T$，像 $T' = \{(\alpha(r), \beta(c)) : (r,c) \in T\}$ 仍为横截线，所用符号为 $L(\alpha(r), \beta(c)) = L(r,c)$；若存在 $(r, c) \in T$ 使得 $(r', c') = (\alpha(r), \beta(c)) \in T \cap T'$，则 $L(r', c') = L(\alpha(r), \beta(c)) = L(r, c)$；因为横截线 $T$ 中每个符号至多出现一次，必有 $(r', c') = (r, c)$，从而 $\alpha(r) = r$，与 $\alpha$ 是错排矛盾。故 $T \cap T' = \emptyset$。$\alpha = \mathrm{id}$ 与 $\beta = \mathrm{id}$ 的情形由共轭对称性立即得出。
+
+对~(2)，翻转一个 $2 \times 2$ 块 $\{r, r+6\} \times \{c, c+6\}$ 只是交换其两个余数为 $r+c \pmod{12}$ 的项与两个余数为 $r+c+6 \pmod{12}$ 的项，保持自同位变换 $(r,c,s) \mapsto (r+6,c,s+6)$ 与 $(r,c+6,s+6)$。若横截线 $T$ 同时包含 $(r,c)$ 与 $(r+6, c')$，则必有 $c' \not\equiv c \pmod 6$：否则要么 $c' = c$（违反列互异），要么 $c' \equiv c + 6 \pmod{12}$，从而 $L(r+6, c') = L(r, c)$（违反符号互异）；又因 $T$ 每行仅取一格，显然与其 $(0,6,6)$-平移亦不相交。因此 $T$ 在 $\langle (6,0,6), (0,6,6) \rangle$ 下的四个平移两两不交。最后，在 $4\Z_{12}$ 的陪集内重排元素保持行、列与符号的模 $4$ 余数，故处处有 $L(r,c) - r - c \equiv 0 \pmod 4$；但 $12$ 阶任意横截线都满足 $\sum (L(r,c) - r - c) \equiv -66 \equiv 2 \pmod 4$，故 $t(L) = 0$。
+\end{proof}
+
+\begin{lemma}[$3 \mid n$ 时的模 $3$ 和同余与极小缺陷块的不可能性]\label{lem:no-mod3-parity}
+设 $n = 3k$（$k \ge 1$），$L$ 为 $\Z_n$ 上写作 $L(r,c) = (r + c + \Delta(r,c)) \bmod n$ 的任意 $n$ 阶拉丁方，并记 $\mathcal{D} = \{(r,c) \in \Z_n^2 : \Delta(r,c) \not\equiv 0 \pmod 3\}$ 为其\term{模 $3$ 缺陷格}集合。
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item $L$ 的每一条横截线 $T$ 均满足 $\sum_{(r,c) \in T} \Delta(r,c) \equiv 0 \pmod 3$。（更一般地，该和对 $n$ 的每一个奇因子 $d$ 均模 $d$ 为零。）特别地，将位移约化模 $3$ 对循环表 $L_0$ 本身不构成任何障碍，这与偶数 $n = 2^a m$（$m$ 为奇数）时的 $2$-adic 同余 $-\tbinom{n}{2} \equiv 2^{a-1} \pmod{2^a}$ 截然不同。
+  \item 与模 $2$ 的情形不同——在模 $2$ 下，翻转异奇偶项构成的 $2 \times 2$ 子块可得到合法拉丁方，并提供标准的奇偶击杀机制（如基于 $\Z_6$ 构造的 $12$ 阶方阵中那样）——下面两种极小模 $3$ 缺陷消去构型在\textbf{任何} $n = 3k$ 阶拉丁方 $L$ 中均不可能出现：
+  \begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item $\mathcal{D}$ 非空、完全落入 $L$ 的至多两条线之并中——无论平行（两行、两列或 $\Z_n$ 的两个符号）抑或相交（如一行与一列、一行与一符号，或一列与一符号）——且在模 $3$ 意义下取常值（即对所有 $(r,c) \in \mathcal{D}$ 有 $\Delta(r,c) \equiv a_0 \in \{1, 2\} \pmod 3$）；
+    \item $\mathcal{D}$ 非空且包含于某个 $2 \times 2$ 子块 $\{r_1, r_2\} \times \{c_1, c_2\}$ 中（特别地，$\mathcal{D}$ 不可能构成单个 $2 \times 2$ 交替块 $\bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr) \bmod 3$）。
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对~(1)，因 $T$ 恰访问 $\Z_n$ 的每一行、每一列与每一个符号各一次，有
+\[
+  \sum_{(r,c) \in T} \Delta(r,c) \equiv \sum_{s=0}^{n-1} s - \sum_{r=0}^{n-1} r - \sum_{c=0}^{n-1} c = -\frac{n(n-1)}{2} = -3 \cdot \frac{k(3k-1)}{2} \pmod{3k}.
+\]
+对任意 $k \ge 1$，$k$ 与 $3k - 1$ 奇偶性相反，故 $k(3k-1)/2$ 为整数，从而 $\sum_{(r,c) \in T} \Delta(r,c) \equiv 0 \pmod 3$。（对 $n$ 的任意奇因子 $d \mid n$，由 $\gcd(d,2) = 1$ 同样推出 $d \mid n(n-1)/2$。）
+
+对~(2)，首先注意到 $L$ 的每一行 $r$ 与每一列 $c$ 均置换 $\Z_n$，因此
+\[
+  \sum_{c'=0}^{n-1} \Delta(r, c') \equiv -nr \equiv 0 \pmod 3
+  \qquad\text{与}\qquad
+  \sum_{r'=0}^{n-1} \Delta(r', c) \equiv -nc \equiv 0 \pmod 3.
+\]
+先证~(a)。反设 $\mathcal{D} \neq \emptyset$ 且在 $\mathcal{D}$ 上恒取非零余数 $a_0 \in \{1,2\} \pmod 3$。首先注意到，$L$ 的任意一行或一列都不可能恰与 $\mathcal{D}$ 交于 $j \in \{1, 2\}$ 个格，否则其位移和模 $3$ 将为 $j a_0 \not\equiv 0 \pmod 3$。若 $\mathcal{D}$ 含于至多两行、$\Z_n$ 的至多两个符号，或一行与一符号之并中，则任取与 $\mathcal{D}$ 相交的列 $c$，该列恰含 $j \in \{1, 2\}$ 个 $\mathcal{D}$ 中的格（因每个符号在每列恰出现一次），矛盾。对称地，考察与 $\mathcal{D}$ 相交的行 $r$ 即可排除至多两列或一列与一符号之并的情形。最后，若 $\mathcal{D}$ 含于一行 $r_1$ 与一列 $c_1$ 之并中，则对每条 $c \neq c_1$，列 $c$ 至多在 $(r_1, c)$ 一处与 $\mathcal{D}$ 相交，迫使 $(r_1, c) \notin \mathcal{D}$；于是 $\mathcal{D}$ 完全落入单列 $c_1$ 内，已为前述情形排除。
+
+再证~(b)。反设 $\mathcal{D} \neq \emptyset$ 包含于某个 $2 \times 2$ 子块 $\{r_1, r_2\} \times \{c_1, c_2\}$ 中（$r_1 \neq r_2$，$c_1 \neq c_2$；因 $n \ge 3$，必要时可补入一行或一列以扩大为 $2 \times 2$ 子块），并记 $d_{ij} = \Delta(r_i, c_j) \bmod 3 \in \Z_3$。行和与列和的模 $3$ 同余给出对所有 $i, j \in \{1, 2\}$ 有 $d_{i1} + d_{i2} \equiv 0$ 与 $d_{1j} + d_{2j} \equiv 0 \pmod 3$。若某个 $d_{ij} = 0$，则四个数全为零，与 $\mathcal{D} \neq \emptyset$ 矛盾。因此，必要时交换 $c_1$ 与 $c_2$，必有 $\bigl(\begin{smallmatrix}d_{11}&d_{12}\\d_{21}&d_{22}\end{smallmatrix}\bigr) = \bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr)$。在第~$r_1$ 行中，符号余数 $L(r_1, c) \bmod 3$ 与未扰动余数 $(r_1 + c) \bmod 3$ 均恰含 $\Z_3$ 中每个元素 $k$ 次，且对所有 $c \notin \{c_1, c_2\}$ 两者重合。消去这 $n - 2$ 列并减去 $r_1$，在 $\Z_3$ 中得到多重集等式 $\{\!\{ c_1 + 1, c_2 + 2 \}\!\} = \{\!\{ c_1, c_2 \}\!\}$；因为 $c_1 + 1 \not\equiv c_1 \pmod 3$，这迫使 $c_2 - c_1 \equiv 1 \pmod 3$。在第~$r_2$ 行重复完全相同的计算，得到 $\{\!\{ c_1 + 2, c_2 + 1 \}\!\} = \{\!\{ c_1, c_2 \}\!\}$，迫使 $c_2 - c_1 \equiv 2 \pmod 3$，矛盾。
+\end{proof}
+
+若在此类线并或 $2 \times 2$ 子块\textbf{之外}还存在额外的模 $3$ 缺陷格，它们的非零余数可在模 $3$ 下与内部相抵消，因此全局模 $3$ 横截线同余一般不足以单独排除穿过该模式的横截线。
+
+\subsection{\texorpdfstring{$10$、$11$ 与 $12$}{10, 11, and 12} 阶的穷举结构排除}
+
+在循环群 $\Z_{12}$ 之外，一个自然的 $12$ 阶非阿贝尔基准是\term{双循环群}
+\[
+  \mathrm{Dic}_3 = \langle a, b \mid a^6 = 1,\; b^2 = a^3,\; bab^{-1} = a^{-1} \rangle,
+\]
+其阿贝尔化映射 $\pi : \mathrm{Dic}_3 \to \Z_4$，由 $\pi(a^i b^j) = (2i + j) \bmod 4$ 给出，是满同态，故其 Cayley 表 $L_{\mathrm{Dic}_3}$ 同样没有横截线（任意横截线均要求总 $\Z_4$-偏差为 $2 \pmod 4$）。对由 $\mathrm{Dic}_3$ 指标化的任意拉丁方 $L$，定义其\term{商偏差} $e(r,c) = (\pi(L(r,c)) - \pi(L_{\mathrm{Dic}_3}(r,c))) \bmod 4 \in \{0, 1, 2, 3\}$。
+
+对于 $n = 12$ 阶 $L_0$ 的单侧行有界扰动（整值位移提升为 $\Delta(r,c)$，行极值为 $\ell_r = \min_c \Delta(r,c)$ 与 $u_r = \max_c \Delta(r,c)$），设 $S^* \equiv 6 \pmod{12}$ 为满足 $S^* \ge \sum_{r=0}^{11} \ell_r$ 的最小同余目标和（在取负同位变换 $L'(-r, -c) = -L(r, c) \bmod 12$ 以及对某行整数提升平移 $12$ 的倍数的意义下，这与第~\ref{sec:4k}--\ref{sec:14} 节的单带归一化相一致，那里 $S^* = n/2$ 且 $\sum \ell_r > -n/2$）。我们称 $s_{\mathrm{lo}} = S^* - \sum_{r=0}^{11} \ell_r \in \{0, 1, \dots, 11\}$ 为\term{下余量}（严格单侧轮廓要求 $s_{\mathrm{lo}} \ge 1$，即 $\sum_{r=0}^{11} \ell_r < S^*$，对应下界排除条件）（在目标带 $S^*$ 处允许超出各行最小值之和的总偏差），称 $s_{\mathrm{up}} = \sum_{r=0}^{11} u_r - S^*$ 为\term{上余量}（$S^*$ 之上的富余空间：当 $s_{\mathrm{up}} \le 11$ 时所有横截线都被锁死在单一算术带 $S^*$ 中，而当 $s_{\mathrm{up}} \ge 12$ 时会开启位于 $S^* + 12$ 的第二条算术带）。
+
+表~\ref{tab:exclusions} 汇集了在 $10$、$11$ 与 $12$ 阶上证得的主要穷举排除结果。表中每一行都代表一次完备的计算机辅助搜索——采用精确动态规划、回溯或精确约束求解，并对拉丁性与横截线条件进行显式验证——零未决情形。在标注“含钉死”的行中，该族内的每一个拉丁方要么满足 $t(L) = 0$，要么满足 $D(L) \ge 1$（即连带钉死格且无不交横截线的方阵也一并排除）。
+
+\begin{table}[!htbp]
+\centering
+\caption{$n = 10, 11, 12$ 阶的主要穷举排除结果（零未决情形）。标注“$p(L) = 0$”的行排除了该族内的全部好拉丁方；标注“含钉死”的行排除了全部满足 $t(L) \ge 1$ 且 $D(L) = 0$ 的拉丁方。}\label{tab:exclusions}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{2.65cm}X@{}}
+\toprule
+阶数 / 基准 & 族类型 & 完整数学排除范围 \\
+\midrule
+$n = 12$，$\Z_{12}$ & 单侧行有界（$p = 0$） &
+涵盖 $3$ 至 $12$ 个活跃行的全部 $5{,}964$ 个严格单侧位移轮廓（$s_{\mathrm{lo}} \in \{1, \dots, 11\}$，$s_{\mathrm{up}} \in \{0, \dots, 11\}$，不可二划分的强迫核：$621$ 个严格三峰、$5{,}145$ 个松弛三峰、$198$ 个非三峰），外加 $s_{\mathrm{up}} \in \{12, 13, 14\}$ 的全部 $13$ 个可行双带轮廓矩阵以及余下全部 $2$ 个 $6$ 行边界情形。 \\
+\addlinespace[2pt]
+$n = 12$，$\Z_{12}$ & 四行仿射轨道（$p = 0$） &
+$4$ 行子集的全部 $21$ 条仿射轨道（共 $495$ 个子集，模 $12$ 无界），涵盖三峰、四行 Hilton--Milner 及多部 $K_{1,1,2}$ 型强迫核；$\{0,1,2,4\}$ 是唯一容许存在含重叠击中对拉丁方的仿射轨道。同时闭合定向 $5$ 行与 $6$ 行子集 $\{0,1,2,6,7\}$ 及 $\{0,1,2,6,7,8\}$。 \\
+\addlinespace[2pt]
+$n = 12$，$\Z_{12}$ & 多轴线交叉（含钉死） &
+全部 $25$ 个 $(2,1,1)$ 行--列--符号交叉；$(2,2,0)$ 行--列交叉在自同位变换与行列转置下的全部 $16$ 条轨道（$4{,}356$ 对；跨共轭共 $13{,}068$ 个）；$(3,1,0)$ 交叉的全部 $9$ 条仿射轨道（$220$ 个三行子集；跨共轭共 $15{,}840$ 个）；以及行 $\{0,2,3\}$、列~$0$、符号~$0$ 上的 $(3,1,1)$ 交叉（$p = 0$：全部 $474$ 个满足 $D = 0$ 的方阵均被钉死于 $(1,0)$）。 \\
+\addlinespace[2pt]
+$n = 12$，$\mathrm{Dic}_3$ & 三线与 $(2{+}2)$-交叉（含钉死） &
+无限制商偏差 $e \in \Z_4$：$3$ 行子集的全部 $6$ 条自同位轨道（$220$ 个三行 / $660$ 个三线子集；$42{,}984$ 个代表方阵），以及 $2$ 行乘 $2$ 列交叉的全部 $17$ 条自同位轨道（$4{,}356$ 对 / $13{,}068$ 个共轭交叉；$6{,}704$ 个代表方阵）。 \\
+\addlinespace[2pt]
+$n = 12$，$\mathrm{Dic}_3$ & 四行子集（含钉死） &
+对 $\Z_4$ 中含 $0$ 的八个子集里的六个，闭合全部 $12$ 条自同位轨道（$495$ 个四行 / $1{,}485$ 个四线子集）：$\{0\}$、$\{0,1\}$、$\{0,3\}$、$\{0,2\}$（$66{,}426{,}000$ 个代表方阵）、$\{0,1,2\}$ 与 $\{0,2,3\}$（$66{,}453{,}142$ 个代表方阵），外加含 $1$ 至 $3$ 个峰偏差的全部情形。 \\
+\addlinespace[2pt]
+$n = 12$，\newline $\Z_{12}, \mathrm{Dic}_3$ & 稀疏拉丁交易（含钉死） &
+无条件排除距 $L_0$ 或 $L_{\mathrm{Dic}_3}$ 汉明距离 $d_H \le 9$ 的所有扰动；在 $\Z_{12}$ 上当循环位移限制于 $\{-2,-1,0,1,2\}$ 时，排除所有 $d_H \le 17$ 以及 $d_H = 19$（$d_H = 18$ 未决）。 \\
+\addlinespace[2pt]
+$n = 12$，$\Z_{12}$ & 模 $3$ 缺陷击杀（$p = 0$ / $1$-钉死） &
+至多两线内的全部 $71$ 个常余数模 $3$ 缺陷消去模型（$11$ 个基准模型与 $60$ 个三峰模型）以及缺陷集支承于单个平衡 $2 \times 2$ 交替块 $\bigl(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\bigr)$ 内的全部 $112$ 个模型均不可行，与引理~\ref{lem:no-mod3-parity}(2) 相吻合（且现已被该引理对一切 $n = 3k$ 完全涵盖）。 \\
+\addlinespace[2pt]
+$n = 11$，$\Z_{11}$ & 单侧行有界（$p = 0$） &
+全部 $139$ 个非空真三峰构型（另有 $24{,}116$ 个情形代数上为空）、全部 $33$ 个非三峰构型，以及全部 $16$ 个双带边界情形。 \\
+\addlinespace[2pt]
+$n = 10$，一般 & 自同位与小 $t(L)$（含钉死） &
+所有容许阶数 $k \ge 5$ 自同位变换的拉丁方：$k \ge 11$ 无轨道张量解（遍查 $13{,}243$ 个分拆三元组）；$k \in \{5, 6, 7, 8, 9, 10\}$ 的全部型已穷举闭合（如 $k = 10$：$403$ 个代表；$k = 9$：$225$ 个；$k = 8$：$5{,}024$ 个；$k = 7$：$39{,}096$ 个；$k = 6$：$470{,}752$ 个；$k = 5$ 全部检验完毕）。由 Best 与 Wanless~\cite{BW20}，所有 $n \equiv 2 \pmod 4$ 均满足 $4 \mid t(L)$，立即排除 $t(L) \in \{1, 2, 3\}$。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+由表~\ref{tab:exclusions} 立即得出两条清晰的剩余边界。对 $12$ 阶 $\mathrm{Dic}_3$ 的 $4$ 行扰动而言，仅剩的偏差字母表为 $e \in \{0, 1, 3\}$（且至少含四个取值为 $+1$ 的项）以及九条不完全落入单个 $\langle a \rangle$-陪集内的轨道上的完整 $e \in \Z_4$。在 $10$ 阶，任何假设存在的好拉丁方的非平凡自同位变换的阶数必为 $2$、$3$ 或 $4$（此外，$4$ 阶轮换型 $(4,4,2)^3$ 在 $10$ 阶不存在任何拉丁方）。
+
+\subsection{\texorpdfstring{$10$ 与 $12$}{10 and 12} 阶的经验近失前沿}
+
+除上述穷举排除外，我们还通过模拟退火、大邻域切换以及 $2 \times 2$ 交错块图探索开展了大规模精确横截线评估：$10$ 阶超过 $7.66 \times 10^6$ 次无截断精确评估，$12$ 阶超过 $1.8 \times 10^6$ 次精确评估（其中包括围绕循环方阵的 $1{,}433{,}852$ 次定向低计数探索）。均未发现好拉丁方。
+
+在 $12$ 阶，将 $L_0$ 的扰动限制在四个连续行 $\{0, 1, 2, 3\}$ 内会形成一道尖锐的结构壁垒：在支承于 $\{0, 1, 2, 3\}$ 的 $1{,}123{,}941$ 次精确评估中，没有任何一个无钉死方阵达到 $\mathrm{dom}(L) > 0$ 或拥有重叠击中对。一旦放开一个非连续行——转至 $\{0, 1, 2, 10\}$（通过仿射映射 $r \mapsto (2 - r) \bmod 12$ 等价于 $\{0, 1, 2, 4\}$）——支配横截线与重叠击中对立即同时出现，给出表~\ref{tab:frontiers} 中的三个代表性见证 $W_1, W_2, W_3$，但横截线总数始终未能低于 $t(L) = 1{,}816$。在 $10$ 阶，Best 与 Wanless~\cite{BW20} 的定理迫使每个拉丁方均满足 $4 \mid t(L)$；经验上未观测到任何满足 $4 \le t(L) \le 116$ 的无钉死拉丁方。
+
+\begin{table}[!htbp]
+\centering
+\caption{本次计算搜索发现并经精确验证的 $n = 12$ 与 $n = 10$ 阶极值经验见证。所有指标均为精确值，当 $t(L) \ge 2$ 时 $\rho(L) = D(L) / \smash{\tbinom{t(L)}{2}}$（对 $n = 10$，由~\cite{BW20} 知每个计数均满足 $4 \mid t(L)$）。}\label{tab:frontiers}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+见证方阵 & 结构 / 活跃支承 & $t(L)$ & $p(L)$ & $\Delta_{\max}(L)$ & $\mathrm{dom}(L)$ & $D(L)$ & $\rho(L)$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{$n = 12$ 阶}} \\
+$W_1$（最低 $\rho$，$p = 0$） & $\Z_{12}$，$\{0,1,2,10\}$，重叠击中对 & 2,080 & 0 & 1,400 & 720 & 139,865 & 0.064688 \\
+$W_2$（重叠击中对，$p = 0$） & $\Z_{12}$，$\{0,1,2,10\}$，重叠击中对 & 2,416 & 0 & 1,696 & 384 & 277,248 & 0.095035 \\
+$W_3$（最低 $t$，重叠击中对） & $\Z_{12}$，$\{0,1,2,10\}$，重叠击中对 & 1,816 & 0 & 1,180 & 484 & 172,007 & 0.104372 \\
+连续 $4$ 行，最低 $\rho$ & $\Z_{12}$，$\{0,1,2,3\}$，$d_H = 22$ & 1,232 & 0 & 632 & 0 & 55,328 & 0.072964 \\
+连续 $4$ 行，最低 $t$ & $\Z_{12}$，$\{0,1,2,3\}$，$d_H = 26$ & 1,120 & 0 & 560 & 0 & 47,008 & 0.075016 \\
+全局最低 $t$（更紧 $\rho$） & $\Z_{12}$，$\{0,\dots,6\}$，$d_H = 76$（$96{+}96$ 双带） & 192 & 0 & 96 & 0 & 6,288 & 0.342932 \\
+全局最低 $t$（更稀疏交易） & $\Z_{12}$，$\{0,1,2,3,11\}$，$d_H = 36$（$96{+}96$ 双带） & 192 & 0 & 32 & 0 & 10,320 & 0.562827 \\
+非循环圈，最低 $t$ & 非 $\Z_{12}$ 圈（loop），模 $4$ 跨度~$3$，$d_H = 118$ & 944 & 0 & 304 & 0 & 130,003 & 0.292079 \\
+双循环群 $\mathrm{Dic}_3$，最低 $\rho$ & $\mathrm{Dic}_3$，$\{0,2,4,6\}$，$d_H = 36$ & 3,968 & 0 & 1,028 & 0 & 1,851,501 & 0.235245 \\
+连续 $4$ 行，$1$-钉死下界 & $\Z_{12}$，$\{0,1,2,3\}$（$3$ 个主类） & 656 & 1 & 656 & 656 & 0 & 0.000000 \\
+连续 $4$ 行，$2$-钉死下界 & $\Z_{12}$，$\{0,1,2,3\}$（$9$ 个主类） & 384 & 2 & 384 & 384 & 0 & 0.000000 \\
+\addlinespace[4pt]
+\multicolumn{8}{@{}l}{\textbf{$n = 10$ 阶}} \\
+最低 $\rho$（$p = 0$） & 无钉死 $10$ 阶见证 & 196 & 0 & 110 & 0 & 2,333 & 0.122083 \\
+最小差值 $t - \Delta_{\max} = 32$（$p = 0$） & 无钉死 $10$ 阶见证 & 232 & 0 & 200 & 0 & 3,315 & 0.123712 \\
+最低正 $t$（$p = 0$） & $2$ 个主类中更紧者 & 120 & 0 & 80 & 0 & 1,242 & 0.173950 \\
+重叠击中对（$p = 0$） & $\tau(L) = 2$，$20$ 条横截线同时命中 & 388 & 0 & 284 & 20 & 14,054 & 0.187192 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+表~\ref{tab:frontiers} 中有三处细节值得说明。其一，两个达到目前观测最低横截线数 $t(L) = 192$ 的 $12$ 阶无钉死方阵属于\textbf{互不副同位的不同主类}：两者相对于 $L_0$ 均将 $192$ 条横截线平分（$96 + 96$）在整值位移和带 $-6$ 与 $+6$ 之间，但 $7$ 行方阵（$d_H = 76$，$\Delta_{\max} = 96$）在带内有\textbf{零}对不交横截线、跨带有 $6{,}288$ 对不交横截线（$\rho = 6{,}288/\smash{\tbinom{192}{2}} = 0.342932$），而更稀疏的 $5$ 行方阵（$d_H = 36$，$\Delta_{\max} = 32$）则有 $3{,}408$ 对带内不交与 $6{,}912$ 对跨带不交（$\rho = 10{,}320/\smash{\tbinom{192}{2}} = 0.562827$）。其二，在 $\mathrm{Dic}_3$ 的 $4$ 行扰动中，观测到的最小正计数为 $t(L) = 3{,}656$（$\Delta_{\max} = 958$，$\rho = 0.236935$，横截线略少于表中所列的 $\rho = 0.235245$ 见证）。其三，在 $10$ 阶，还有另一个不同主类同样达到 $t(L) = 120$（$p = 0$），其指标为 $\Delta_{\max}(L) = 32$、$D(L) = 2{,}458$ 与 $\rho(L) = 0.344258$。
+
+\subsection{来自 \texorpdfstring{$12$}{12} 阶前沿的两条结构洞见}\label{sec:insights}
+
+\paragraph{最紧近失方阵 $W_1$ 的单格坍缩。}
+目前最接近好拉丁方的 $12$ 阶无钉死拉丁方是 $W_1$，满足 $t(W_1) = 2{,}080$、$D(W_1) = 139{,}865$ 与 $\rho(W_1) = 0.064688$。它同位于 $L_0$ 在行 $\{0, 1, 2, 10\}$ 上的 $4$ 行扰动；在某个同位坐标系下，其内部显现出一个极其刚性的四格核，由项 $a = (1, 5)$（符号~$3$）、$b = (2, 8)$（符号~$6$）、$c = (0, 2)$（符号~$0$）与 $d = (0, 11)$（符号~$9$）构成。$W_1$ 的每一条横截线与 $\{a, b, c, d\}$ 的交都恰是一个 $2$ 元集，对应于顶点部为 $\{a\}$、$\{b\}$ 与 $\{c, d\}$ 的完全多部图 $K_{1,1,2}$ 的一条边：
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item $720$ 条横截线包含 $\{a, b\}$（恰好是全部 $720$ 条支配横截线，因为 $\{a, b\}$ 是覆盖全部 $2{,}080$ 条横截线的重叠击中对）；
+  \item $296$ 条包含 $\{a, c\}$，$384$ 条包含 $\{b, c\}$（故格 $c$ 的度为 $680$）；
+  \item $384$ 条包含 $\{a, d\}$，$296$ 条包含 $\{b, d\}$（故格 $d$ 的度为 $680$）；
+  \item 没有任何横截线实现 $\{a, b, c, d\}$ 的其他子集（$720 + 296 + 384 + 384 + 296 = 2{,}080$）。
+\end{itemize}
+因此 $a$ 与 $b$ 的度均为 $1{,}400$，且全部 $139{,}865$ 对不交横截线都严格出现在该 $K_{1,1,2}$ 的互补匹配之间（$\{a, c\}$ 配对 $\{b, d\}$，或 $\{b, c\}$ 配对 $\{a, d\}$）。特别地，\textbf{仅禁掉单个格 $d = (0, 11)$ 即可同时消除全部不交对}：余下的 $720 + 296 + 384 = 1{,}400$ 条横截线各自包含三角形 $\{a, b, c\}$ 中的两个格（$K_{1,1,2} - d = K_3$），故由鸽巢原理它们两两相交（$D = 0$），且仍保持无钉死（它们在 $b, a, c$ 上的度分别为 $1{,}104$、$1{,}016$ 与 $680$，均严格小于 $1{,}400$）。对称地，禁掉 $c = (0, 2)$ 亦留下 $1{,}400$ 条支承于 $\{a, b, d\}$ 上、两两相交且无钉死的横截线。由此可见，$12$ 阶与一个三峰证书之间，恰恰只差单个峰格分裂成了同行双格对 $\{c, d\}$。
+
+\paragraph{两阶段 $\Z_4 \to \Z_3$ 钉死级联与离散解钉跳变。}
+在 $\Z_{12}$ 的直接邻域之外，探索发现了 $71$ 个互不相同的 $12$ 阶 $1$-钉死非结合圈（non-associative loop），均无不交横截线（它们距 $\Z_{12}$ 的每一个共轭与单位缩放的汉明距离均至少为~$22$，含 $660$ 至 $928$ 个非结合三元组，横截线总数取自 $\{928, 936, 944, 952, 1{,}000, 1{,}008, 1{,}016, 1{,}024\}$，其中 $27$ 个圈达到最小值 $t(L) = 928$）。这 $71$ 个圈无一例外都可由同一个\term{两阶段 $\Z_4 \to \Z_3$ 线性势级联}解释：第一阶段，一个总跨度为~$3$ 的 $\Z_4$-值商将全部横截线压缩到三个活跃符号的存活格上，每个符号均被分为 $4$ 个次要格与 $8$ 个主要格；第二阶段，在这些存活格上，一个平衡的 $\Z_3$-值线性势消去了四个次要格中的三个（在 $65$ 个圈中给出剩余类重数 $(1, 1, 10)$，在 $6$ 个圈中给出 $(1, 4, 7)$），使所有横截线坍缩到仅存的那一个钉死格上。与引理~\ref{lem:no-mod3-parity} 完全一致，模 $3$ 在此处并非作为独立的 Euler--Mann 障碍或孤立缺陷块起作用，而是在模 $4$ 压缩支承之后充当刚性的第二级过滤器。
+
+正因为这一二级模 $3$ 过滤器同时压制了多个次要格，打破钉死格时并不会缓慢渗出少量新横截线，而是引发 $t(L)$ 的尖锐倍数跳变。从一个极小 $1$-钉死圈 $t(L) = 928$（钉死于 $(1, 11)$）出发，仅切换单个 $2 \times 2$ 交错块（$d_H = 4$），就会在度为 $928$ 的 $(1, 11)$ 旁同步打开度同为 $928$ 的第二个次要格 $(9, 1)$，产生精确的 $2$ 倍跳变至 $t(L) = 1{,}856 = 2 \times 928$（$p = 0$，$\Delta_{\max} = 936$，$\mathrm{dom} = 0$，$D = 217{,}050$，$\rho = 0.126086$）。类似地，在保持模 $4$ 跨度 $3$ 商结构的切换搜索中（覆盖全部 $27$ 个极小 $1$-钉死种子，共 $926$ 次评估），最小的正计数无钉死方阵呈现出从 $928$ 到 $t(L) = 2{,}784 = 3 \times 928$ 的精确 $3$ 倍跳变（距种子汉明距离 $d_H = 23$，且 $p = 0$，$\Delta_{\max} = 1{,}012$，$\mathrm{dom} = 0$，$D = 766{,}407$，$\rho = 0.197837$）。即便进一步逃离该吸引盆、降至表~\ref{tab:frontiers} 中 $t(L) = 944$ 的无钉死非 $\Z_{12}$ 圈见证，其不交对比例仍反弹至 $\rho = 0.292079$，且不含任何支配横截线。
+
+\smallskip
+鉴于上述计算排除均未穷尽缺乏小振幅商或交易结构的任意拉丁方，两个最小的未决偶数阶依然开放。
+
+\begin{openprob}\label{prob:10-12}
+在 $n = 10$ 或 $n = 12$ 阶，是否存在好拉丁方——即至少有一条横截线、不存在两条不交横截线且不含钉死格的拉丁方？
+\end{openprob}
+
+肯定的回答很可能需要超越单侧行有界循环位移的新机制（例如在两条位移带上同时取紧、采用耦合的非阿贝尔商结构，或在不引入辅助交易的前提下令 $K_{1,1,2}$ 型近失核坍缩）；而否定的回答则将彻底补完偶数阶好拉丁方的完整存在谱。
+
+\clearpage
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+
+\bibitem{BW20}
+D.~Best and I.\,M.~Wanless,
+Parity of transversals of Latin squares,
+\emph{Algebraic Combin.} \textbf{3}(2) (2020), 539--557.
+
+\bibitem{BM26}
+C.~Bowtell and R.~Montgomery,
+\emph{Almost every latin square has a decomposition into transversals},
+preprint, \nolinkurl{arXiv:2501.05438}.
+
+\bibitem{CW10}
+N.\,J.~Cavenagh and I.\,M.~Wanless,
+On the number of transversals in Cayley tables of cyclic groups,
+\emph{Discrete Appl.\ Math.} \textbf{158} (2010), 136--146.
+
+\bibitem{CW17}
+N.\,J.~Cavenagh and I.\,M.~Wanless,
+Latin squares with no transversals,
+\emph{Electron.\ J.\ Combin.} \textbf{24}(2) (2017), \#P2.45.
+
+\bibitem{EW12}
+J.~Egan and I.\,M.~Wanless,
+Latin squares with restricted transversals,
+\emph{J.\ Combin.\ Des.} \textbf{20}(2) (2012), 124--141.
+
+\bibitem{GW24}
+A.~Ghafari and I.\,M.~Wanless,
+\emph{Latin squares whose transversals share many entries},
+preprint, \href{https://arxiv.org/abs/2412.12466}{\nolinkurl{arXiv:2412.12466}}.
+
+\bibitem{GW26}
+A.~Ghafari and I.\,M.~Wanless,
+\emph{Latin squares whose transversals intersect in unusual ways},
+preprint, \href{https://arxiv.org/abs/2607.17547v1}{\nolinkurl{arXiv:2607.17547v1}}, July 2026.
+
+\bibitem{M44}
+H.\,B.~Mann,
+On orthogonal latin squares,
+\emph{Bull.\ Amer.\ Math.\ Soc.} \textbf{50} (1944), 249--257.
+
+\bibitem{Mon24}
+R.~Montgomery,
+Transversals in latin squares,
+in \emph{Surveys in Combinatorics 2024},
+London Math.\ Soc.\ Lecture Note Ser.~\textbf{493},
+Cambridge University Press, 2024, pp.~131--158.
+
+\bibitem{Rys51}
+H.\,J.~Ryser,
+A combinatorial theorem with an application to latin rectangles,
+\emph{Proc.\ Amer.\ Math.\ Soc.} \textbf{2} (1951), 550--552.
+
+\bibitem{Wan04}
+I.\,M.~Wanless,
+Diagonally cyclic latin squares,
+\emph{European J.\ Combin.} \textbf{25} (2004), 393--413.
+
+\bibitem{Wan11}
+I.\,M.~Wanless,
+Transversals in latin squares: a survey,
+in \emph{Surveys in Combinatorics 2011},
+London Math.\ Soc.\ Lecture Note Ser.~\textbf{392},
+Cambridge University Press, 2011, pp.~403--437.
+
+\end{thebibliography}
+
+\end{document}
