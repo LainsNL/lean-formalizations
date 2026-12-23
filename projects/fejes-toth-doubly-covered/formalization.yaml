@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane"
+  description: >-
+    Unconditional Lean 4.36.0 / Mathlib v4.36.0 formalization resolving Gábor Fejes Tóth's
+    doubly covered region problem (Oberwolfach Reports 8 (2011), Report 44/2011, Problem 11)
+    for locally finite coverings of the plane by closed unit disks (counted with multiplicity)
+    and general rectifiable paths inside the doubly covered region X. The headline theorem
+    FejesToth.main establishes an absolute constant K >= 0 such that any two points A, B in X
+    are joined by a continuous rectifiable curve in X of total variation at most
+    sqrt(2) * dist A B + K. Seven companion theorems from FejesToth.Remarks establish the
+    sharpness and attainability of the asymptotic slope sqrt(2) on the square lattice
+    sqrt(2) * Z^2 (Proposition 1.2) and construct an uncountable non-locally-finite covering
+    whose doubly covered region is disconnected (Proposition 1.3). All eight advertised
+    theorems are original results first presented by this project, with zero sorry and only
+    standard axioms [propext, Classical.choice, Quot.sound].
+  authors:
+    - "LainsNL"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "LainsNL"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52C15", "52C17", "49Q20", "68V20"]
+
+sources:
+  - title: "Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane"
+    authors:
+      - "LainsNL"
+    type: "original-proof"
+    location: "projects/fejes-toth-doubly-covered/paper/doubly_covered_paths.pdf"
+    relationship: "other"
+    note: >-
+      First presentation and machine-checked proof of all eight advertised theorems in
+      Challenge.lean: FejesToth.main (Theorem 1.1), the square-lattice sharpness theorems
+      (Proposition 1.2), and the uncountable non-locally-finite counterexample theorems
+      (Proposition 1.3).
+  - title: "Problem 11"
+    authors:
+      - "Gábor Fejes Tóth"
+    contributors:
+      - name: "Gábor Fejes Tóth"
+        role: "problem-proposer"
+    id: "https://doi.org/10.4171/OWR/2011/44"
+    type: "article"
+    location: "Discrete Geometry, Oberwolfach Reports 8 (2011), no. 3, 2541-2542 (Report 44/2011)"
+    relationship: "background"
+    note: >-
+      Source of the 2011 problem asking how short a path in the doubly covered region of a
+      unit disk covering of the plane can be between two given points.
+  - title: "Paths on the doubly covered region of a covering of the plane by unit discs"
+    authors:
+      - "Edgardo Roldán-Pensado"
+    id: "https://arxiv.org/abs/1304.2020"
+    type: "article"
+    location: "Studia Scientiarum Mathematicarum Hungarica 50 (2013), no. 4, 465-469"
+    relationship: "background"
+    note: >-
+      Prior upper bound of the form (pi/3 + sqrt(3)) * |A - B| + O(1) for locally finite
+      unit disk coverings. All eight advertised theorems in Challenge.lean establish new
+      proofs (lowering the slope to the sharp constant sqrt(2)) first presented by this project.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All eight advertised theorems in Challenge.lean—FejesToth.main (Theorem 1.1),
+    sqLattice_covers, sqLattice_locallyFinite, sqLattice_achieves_sqrt2, and
+    sqLattice_path_lower_bound (Proposition 1.2), and non_locally_finite_counterexample,
+    nonLF_uncountable, and nonLF_not_locallyFinite (Proposition 1.3)—are completely
+    formalized in Lean 4.36.0 with Mathlib v4.36.0, zero sorry, zero admit, zero custom
+    axioms, zero opaque, and zero native_decide. The formalization permits paths anywhere
+    in the doubly covered region (not restricted to the Voronoi skeleton) and assumes local
+    finiteness of the closed unit disk cover.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gemini"]
+      framework: "agent"
+      tool_setup: "Human-directed multi-round proof synthesis, Lean 4 formalization, and independent verification."
+      cost:
+        wall_time: "multi-round iterative proof development and formalization"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Voronoi/Delaunay dual-potential method with finite-geometry rectangle flux estimates, variable-width signed flow (alpha = 2/5), degree-6 (C^5) smooth cutoff profile, and combined divergence pairing."
+  spend_usd: "subscription-based"
+  notes: "All advertised proofs depend only on [propext, Classical.choice, Quot.sound] with zero custom axioms and zero native_decide."
+
+fidelity:
+  divergences: >-
+    The Lean formalization proves the exact same headline statements as the accompanying
+    manuscripts (Theorem 1.1, Proposition 1.2, and Proposition 1.3), with four intentional
+    structural differences in internal proof organization: (1) MainStatement allows K >= 0
+    (and constructs a positive explicit K), whereas the paper writes K > 0; (2) the paper
+    uses a strict-cutoff threshold d >= 100 and local clipped energy lambda(8I) paired with
+    macro D_j = sigma(B_j(30)), whereas Lean uses 100 < d (with the coarse bound covering
+    d <= 100) and whole-edge macro energies macroD'/macroLambda' closed via 81-class and
+    66^2 = 4356 overlap bounds; (3) the paper separates Sections 5-7 (cubic field H,
+    variable-width flow, and distributional integration by parts for T), whereas Lean merges
+    the divergence pairing into a single combined field (with a 45-degree rotated cubic field);
+    (4) SmoothProfileDeg6.lean uses the degree-6 cutoff (1 - xi^2)_+^6 and proves ContDiff R 5
+    regularity (strictly stronger than the C^3 regularity needed for integration by parts).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "LainsNL"
+  notes: >-
+    Verified locally with lake build (7364/7364 jobs, zero sorry in FejesToth and Solution),
+    #print axioms on all eight advertised theorems ([propext, Classical.choice, Quot.sound]),
+    leanexport Challenge/Solution AST comparison (8/8 theorems alpha-equivalent; mkPlane,
+    sqLattice, and sqNode differ only in the deduplicated Nat.AtLeastTwo (1 + 1) proof
+    constant name FejesToth.MainStatement._proof_1 vs FejesToth.Remarks.mkPlane._proof_1),
+    nanoda_bin (strict permitted axioms, exit 0), con-ron --verified (48,583 decls, exit 0),
+    con-leche --verified (48,583 decls, exit 0), leanchecker (exit 0), leanchecker-paranoid
+    (exit 0), Lean Kernel.Environment.replay (2,274 FejesToth/Solution constants, PASS), and
+    scripts/check-lean-sources.py (exit 0). Ruby schema validation, licensee Apache-2.0 check,
+    lean4lean, and bwrap-sandboxed lake comparator run in Linux CI.
+
+alignment:
+  namespace: "FejesToth"
+  statements:
+    - source: "Theorem 1.1: unconditional sqrt(2) * |A - B| + K path-length bound in X"
+      lean: "FejesToth.main"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional proof of FejesToth.MainStatement.{u} with explicit absolute constant K."
+    - source: "Proposition 1.2 (covering): sqrt(2) * Z^2 closed unit disks cover R^2"
+      lean: "FejesToth.Remarks.sqLattice_covers"
+      module: "Solution"
+      status: "proved"
+      note: "Every point in the plane lies in a closed unit disk centered at sqrt(2) * Z^2."
+    - source: "Proposition 1.2 (local finiteness): sqrt(2) * Z^2 unit disk family is locally finite"
+      lean: "FejesToth.Remarks.sqLattice_locallyFinite"
+      module: "Solution"
+      status: "proved"
+      note: "Certifies local finiteness of the extremal square-lattice covering."
+    - source: "Proposition 1.2 (attainability): slope sqrt(2) is attained on sqrt(2) * Z^2"
+      lean: "FejesToth.Remarks.sqLattice_achieves_sqrt2"
+      module: "Solution"
+      status: "proved"
+      note: "For every N : Nat, dist = 2N and a staircase path in X achieves variation <= sqrt(2) * dist."
+    - source: "Proposition 1.2 (lower bound): slope sqrt(2) cannot be lowered on sqrt(2) * Z^2"
+      lean: "FejesToth.Remarks.sqLattice_path_lower_bound"
+      module: "Solution"
+      status: "proved"
+      note: "Every continuous path in X from sqNode (0, 0) to sqNode (N, N) has variation >= sqrt(2) * dist."
+    - source: "Proposition 1.3 (disconnectedness): non-locally-finite cover with disconnected X"
+      lean: "FejesToth.Remarks.non_locally_finite_counterexample"
+      module: "Solution"
+      status: "proved"
+      note: "Covers R^2, has twice x <-> x 0 != 0, and admits no path in X across x 0 = 0."
+    - source: "Proposition 1.3 (uncountability): index set of counterexample is uncountable"
+      lean: "FejesToth.Remarks.nonLF_uncountable"
+      module: "Solution"
+      status: "proved"
+      note: "Proved directly via nested closed intervals."
+    - source: "Proposition 1.3 (non-local finiteness): counterexample fails LocallyFinite"
+      lean: "FejesToth.Remarks.nonLF_not_locallyFinite"
+      module: "Solution"
+      status: "proved"
+      note: "Explicit convergent sequence of distinct disk centers near (1, 0)."
+
+acknowledgements: "Lean 4, Mathlib, the Palomar Registry, Gábor Fejes Tóth (2011), and Edgardo Roldán-Pensado (2013)."

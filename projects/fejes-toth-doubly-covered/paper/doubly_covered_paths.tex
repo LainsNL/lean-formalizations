@@ -1,0 +1,736 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=23mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane},pdfauthor={LainsNL}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\len}{len}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator{\cof}{cof}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\midpt}{mid}
+
+\title[Paths in the Doubly Covered Region]{Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane}
+\author{\NoCaseChange{LainsNL}}
+\date{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Paths in the Doubly Covered Region}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\subjclass[2020]{52C15, 52C17, 49Q20}
+\keywords{Unit disk covering, doubly covered region, shortest path, Voronoi diagram, Delaunay tessellation, piecewise-affine potential}
+
+\begin{document}
+
+\begin{abstract}
+Let $\mathcal{F}$ be a locally finite covering of the Euclidean plane by closed unit disks, and let $X = D_2(\mathcal{F})$ be its doubly covered region, consisting of all points belonging to at least two disks in $\mathcal{F}$ (counted with multiplicity). We prove that there exists an absolute constant $K > 0$ such that any two points $A, B \in X$ can be joined by a rectifiable curve $\gamma \subset X$ of length at most $\sqrt{2}\,|A - B| + K$, and that the multiplicative constant $\sqrt{2}$ is sharp. To achieve this slope, we pair the intrinsic distance inside $X$ with a variable-width divergence-free flow on the Voronoi skeleton while retaining the nonnegative energy surplus; where the surplus is large it absorbs the weak interpolation error, and where it is small a finite-geometry rectangle flux argument forces the dual Delaunay polygons to be thin and shrinks the error. We also show that omitting local finiteness allows uncountable coverings with disconnected doubly covered region.
+\end{abstract}
+
+\maketitle
+\thispagestyle{plain}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $\mathcal{F}$ be a locally finite family of closed unit disks covering $\mathbb{R}^2$. Here a family of sets is locally finite if every bounded subset of $\mathbb{R}^2$ intersects only finitely many members of $\mathcal{F}$, and disks are counted with multiplicity (so coincident disks are permitted). Let
+\[
+X = D_2(\mathcal{F}) := \{ z \in \mathbb{R}^2 : z \text{ belongs to at least two disks of } \mathcal{F} \}
+\]
+denote the doubly covered region of $\mathcal{F}$.
+
+In 2011, G.~Fejes T\'oth \cite{FejesToth2011} asked how short a path inside the doubly covered region of a unit disk covering can be between two given points. E.~Rold\'an-Pensado \cite{RoldanPensado2013} studied this problem and in Theorem~1 proved an upper bound of the form $(\pi/3 + \sqrt{3})\,|A - B| + O(1)$. Here we consider locally finite coverings of $\mathbb{R}^2$ by closed unit disks and general rectifiable paths contained in $X$.
+
+\begin{theorem}\label{thm:main}
+There exists an absolute constant $K > 0$ such that for every locally finite covering $\mathcal{F}$ of $\mathbb{R}^2$ by closed unit disks and every pair of points $A, B \in X = D_2(\mathcal{F})$, there is a rectifiable curve $\gamma \subset X$ joining $A$ to $B$ with
+\[
+\len(\gamma) \le \sqrt{2}\,|A - B| + K.
+\]
+\end{theorem}
+
+The multiplicative constant $\sqrt{2}$ in Theorem~\ref{thm:main} cannot be reduced, and the local finiteness hypothesis cannot simply be dropped without further assumptions.
+
+\begin{proposition}\label{prop:sharp}
+For the locally finite unit disk covering centered at $\sqrt{2}\,\mathbb{Z}^2$ and every positive integer $N$, there exist points $A, B \in X$ with $|A - B| = 2N$ such that every rectifiable curve $\gamma \subset X$ joining $A$ to $B$ satisfies $\len(\gamma) \ge \sqrt{2}\,|A - B|$, with equality attained.
+\end{proposition}
+
+\begin{proposition}\label{prop:nonlf}
+There exists an uncountable covering $\mathcal{F}$ of $\mathbb{R}^2$ by closed unit disks whose doubly covered region $X$ is disconnected and contains points in different path components.
+\end{proposition}
+
+\subsection*{Strategy of the proof}
+Throughout the paper, $C, c_0, c_1, \dots$ denote positive absolute constants, and the value of $C$ may change from line to line. After establishing a linear coarse connectivity bound in Section~\ref{sec:coarse}, we test the problem using the intrinsic distance $u(z)$ from $A = (0,0)$ to $z$ inside $X$, aiming to bound $u(B)$ for $B = (d,0)$. On every convex subset contained in $X$ and on every individual Voronoi edge, $u$ is $1$-Lipschitz with respect to Euclidean distance and hence absolutely continuous along every Voronoi edge.
+
+In Section~\ref{sec:dual}, we introduce the dual piecewise-affine convex potentials $V$ and $Q$ associated with the Voronoi and Delaunay decompositions (allowing co-circular polygons without triangulating them), and express their cofactor Hessians $M = \cof D^2 V$ and $N = \cof D^2 Q$ as edge-supported matrix-valued measures without vertex atoms.
+
+To see why the main term is $\sqrt{2}\,d$ and why the proof retains a nonnegative surplus, consider first a constant-width flow on the Voronoi skeleton directed along the $x$-axis. On each oriented Voronoi edge $e^*$ with unit tangent $\tau = (\tau_x, \tau_y)$ ($\tau_x \ge 0$) and tangential derivative $z_e = \partial_\tau u \in [-1,1]$, comparing the cost density $(\tau_x^2 + 1/2)/\sqrt{2}$ (which arises from pairing the isotropic-plus-rank-one tensor density $\frac{1}{\sqrt{2}}(I/2 + v\otimes v)$ introduced in Section~\ref{sec:flow} with the dual measure $N$) with the flow pairing $\tau_x z_e$ yields the equal-width identity
+\begin{equation}\label{eq:equal-width}
+\frac{\tau_x^2 + 1/2}{\sqrt{2}} - \tau_x z_e
+= \frac{(\tau_x - 1/\sqrt{2})^2}{\sqrt{2}} + \tau_x(1 - z_e).
+\end{equation}
+Both terms on the right-hand side are nonnegative and vanish simultaneously precisely along the two ideal directions $\tau_x = 1/\sqrt{2}$ (i.e., $\pm 45^\circ$, as in the lattice covering of Proposition~\ref{prop:sharp}) when $u$ grows at full speed along the edge ($z_e = 1$). When averaged against the dual measure $N$ across a strip of length $d$, the leading term $(\tau_x^2 + 1/2)/\sqrt{2}$ produces $\sqrt{2}\,d$ plus an interpolation error involving the quadratic defect $E(z) = Q(z) - |z|^2/2$ relative to the reference value $1/3$ (the full-radius value arising in Section~\ref{sec:weak}). Thus the flow estimate takes the schematic form
+\[
+u(B) \le \sqrt{2}\,d + \text{weak error} - \text{surplus} + O(1).
+\]
+Where the local surplus is large, it directly absorbs the weak error; where it is small, the geometry is forced to be nearly rigid, which shrinks the weak error via the dual Delaunay polygons. This explains why a path-length problem requires polygon area estimates.
+
+In Section~\ref{sec:local}, we quantify the local surplus via $\theta_e^2 + 1 - z_e$ (where $\theta_e = |\tau_x - 1/\sqrt{2}|$) and prove by a finite-geometry rectangle flux argument in orthonormal $(s,t)$ coordinates that small surplus forces small weighted area of Delaunay polygons. Section~\ref{sec:weak} translates this area control into a weak estimate for $\int (E - 1/3)\phi$ using a piecewise-smooth cubic vector field $H$. Section~\ref{sec:flow} introduces a variable-width profile to construct both a divergence-free signed flow on the Voronoi skeleton and a compactly supported symmetric tensor field $T$ while retaining the nonnegative surplus. Section~\ref{sec:absorb} integrates by parts, absorbs the weak error via Young's inequality, and sums uniformly to prove Theorem~\ref{thm:main}. Propositions~\ref{prop:sharp} and~\ref{prop:nonlf} are proved in Section~\ref{sec:remarks}.
+
+
+\section{Short-Range Connectivity and Intrinsic Distance}\label{sec:coarse}
+
+We first verify that the boundary of every disk in $\mathcal{F}$ is contained in $X$. Indeed, for any boundary point $z$ of a disk $D \in \mathcal{F}$, choose a sequence $z_k \notin D$ converging to $z$. Since $\mathcal{F}$ covers $\mathbb{R}^2$, each $z_k$ belongs to some disk $D_k \in \mathcal{F} \setminus \{D\}$. By local finiteness, infinitely many $z_k$ lie in a single disk $D' \in \mathcal{F} \setminus \{D\}$, and since $D'$ is closed, $z \in D'$. Thus $z \in D \cap D' \subset X$.
+
+\begin{lemma}\label{lem:coarse}
+There exists an absolute constant $C > 0$ such that any two points $P, Q \in X$ can be joined by a rectifiable curve in $X$ of length at most $C(1 + |P - Q|)$.
+\end{lemma}
+
+\begin{proof}
+If $P = Q$, the constant curve has length $0$. Otherwise let $L = |P - Q| > 0$, and parameterize the line $PQ$ by arc length so that $P$ corresponds to $0$ and $Q$ to $L$ (we identify real parameters with the corresponding points on the line $PQ$). By local finiteness, finitely many disks of $\mathcal{F}$ intersect the segment $[0, L]$. Choose an inclusion-minimal finite subfamily $\{D_1, \dots, D_m\} \subset \mathcal{F}$ covering $[0, L]$.
+
+For each $i$, let $[a_i, b_i] \subset \mathbb{R}$ be the chord interval obtained by intersecting $D_i$ with the line $PQ$, and order the disks so that $a_1 \le a_2 \le \dots \le a_m$. Because $[0, L]$ is nondegenerate and each $D_i$ is closed, minimality excludes degenerate intervals $a_i = b_i$. Moreover, by minimality both endpoints are strictly increasing ($a_1 < \dots < a_m$ and $b_1 < \dots < b_m$), consecutive intervals intersect ($a_{i+1} \le b_i$), and non-consecutive intervals are disjoint (otherwise an intermediate interval would be redundant). Since every interval intersects $[0, L]$ and has length at most $2$, we have $[a_i, b_i] \subset [-2, L + 2]$ for all $i$. Every point of $[-2, L+2]$ lies in at most two intervals $[a_i, b_i]$, hence
+\[
+\sum_{i=1}^m (b_i - a_i) \le 2(L + 4).
+\]
+
+We build a path in $X$ from $a_1$ to $b_m$ as follows: for each $i = 1, \dots, m$, travel along a shorter circular arc of $\partial D_i \subset X$ from $a_i$ to $b_i$; its length is at most $\frac{\pi}{2}(b_i - a_i)$. If $m \ge 2$ and $i < m$, then return along the line $PQ$ from $b_i$ to $a_{i+1}$. Since $a_{i+1} \le b_i$ and $a_i < a_{i+1}$, $b_i < b_{i+1}$, the segment $[a_{i+1}, b_i]$ lies inside $D_i \cap D_{i+1} \subset X$, and its length is $b_i - a_{i+1} \le b_i - a_i$ (for $m = 1$, no backtracking step occurs). The total length from $a_1$ to $b_m$ is therefore at most
+\[
+\left(\frac{\pi}{2} + 1\right)\sum_{i=1}^m (b_i - a_i) \le (\pi + 2)(L + 4).
+\]
+
+Finally, connect $P$ to $a_1$: since $P \in X$, $P$ belongs to $D_1$ and to some other disk $D' \in \mathcal{F} \setminus \{D_1\}$. If $D' = D_1$ as a set (coincident disks), then $D_1 \subset X$ and the straight segment $[P, a_1]$ lies in $X$ with length at most $2$. If $D'$ and $D_1$ have distinct centers, then since they have equal radius $1$ and intersect, they share a boundary point $P_0 \in \partial D_1 \cap \partial D'$. The segment $[P, P_0]$ lies in $D_1 \cap D' \subset X$ (length at most $2$), and a shorter arc of $\partial D_1 \subset X$ connects $P_0$ to $a_1$ (length at most $\pi$). Thus $P$ connects to $a_1$ inside $X$ with length at most $2 + \pi$. The endpoint $Q$ connects to $b_m$ identically. Combining these estimates yields the lemma.
+\end{proof}
+
+Fix $A, B \in X$, and define the intrinsic distance function on $X$ by
+\[
+u(z) = \inf\{\len(\gamma) : \gamma \subset X,\ \gamma \text{ joins } A \text{ to } z\}, \qquad z \in X.
+\]
+By Lemma~\ref{lem:coarse}, $u$ is finite on $X$ with $u(A) = 0$. On any convex subset of $X$, $u$ is $1$-Lipschitz with respect to Euclidean distance (by the triangle inequality for path lengths, joining two points by the straight segment between them). In particular, $u$ is absolutely continuous along every Voronoi edge (shown to lie in $X$ in Section~\ref{sec:dual}).
+
+To prove Theorem~\ref{thm:main}, it suffices to show that $u(B) \le \sqrt{2}\,d + C$, where $d = |A - B|$, since increasing the additive constant by $1$ allows us to select a curve approximating the infimum. By translation and rotation invariance, we assume $A = (0,0)$ and $B = (d,0)$. By Lemma~\ref{lem:coarse}, we may also assume $d \ge 100$.
+
+\section{Dual Piecewise-Affine Potentials and Local Mass}\label{sec:dual}
+
+Let $S \subset \mathbb{R}^2$ be the set of distinct centers of disks in $\mathcal{F}$ (merging coincident centers only when defining $S$; the doubly covered region $X$ is always defined with respect to the original family $\mathcal{F}$ counted with multiplicity). Since $\mathcal{F}$ is locally finite and covers $\mathbb{R}^2$, the set $S$ is locally finite and $\dist(z, S) \le 1$ for all $z \in \mathbb{R}^2$.
+
+Define the convex piecewise-affine potential
+\[
+V(z) = \max_{p \in S}\Bigl\{p \cdot z - \frac{|p|^2}{2}\Bigr\} = \frac{|z|^2}{2} - \frac{\dist(z, S)^2}{2}.
+\]
+Because $\dist(z, S) \le 1$, near any compact set only finitely many affine pieces achieve the maximum. For each $p \in S$, the Voronoi cell $V_p = \{z \in \mathbb{R}^2 : |z - p| = \dist(z, S)\}$ contains $p$ in its interior and lies in the closed unit disk $\overline{B}(p, 1)$, so $V_p$ is a compact convex polygon. Every point $z$ on a Voronoi edge or vertex belongs to at least two Voronoi cells, hence lies in at least two closed unit disks centered in $S$, so the entire Voronoi skeleton is contained in $X$.
+
+For a Voronoi vertex $c$, let $R_c = \dist(c, S) \le 1$ be its circumradius, and let $P_c = \partial V(c)$ be the subdifferential of $V$ at $c$ in the sense of convex analysis, i.e., the convex hull of all nearest sites to $c$. These co-circular polygons have pairwise disjoint interiors and tile $\mathbb{R}^2$. Indeed, consider the Legendre--Fenchel dual
+\[
+Q(z) = \sup_{y \in \mathbb{R}^2}\{z \cdot y - V(y)\}.
+\]
+Since $V(y) - |y|^2/2$ is bounded, the supremum is attained, precisely when $z \in \partial V(y)$. If $y$ lies in the interior of a Voronoi cell or in the relative interior of a Voronoi edge, then $\partial V(y)$ is a single site or a segment joining two sites. If $y = c$ is a Voronoi vertex, then on the entire polygon $P_c$ we have
+\[
+Q(z) = c \cdot z + \frac{R_c^2 - |c|^2}{2}, \qquad E(z) := Q(z) - \frac{|z|^2}{2} = \frac{R_c^2 - |z - c|^2}{2}.
+\]
+In particular, at every site $p \in S$ we have $Q(p) = |p|^2/2$ (since $p \in P_c$ implies $|p - c| = R_c$), so $Q$ is the piecewise-affine interpolation of the quadratic function $|z|^2/2$ on the Delaunay decomposition, and $E(z) = Q(z) - |z|^2/2$ is its interpolation error. Affine pieces with distinct gradients have disjoint interiors. Since $V$ is locally the maximum of finitely many affine pieces, the Voronoi vertices are locally finite; combined with $P_c \subset \overline{B}(c, 1)$, the family $\{P_c\}$ is locally finite. Its union is closed and has zero-measure complement (as it covers all points outside the countable union of sites and Delaunay edges), hence equals $\mathbb{R}^2$. On the interior of $P_c$ we have $0 \le E \le 1/2$ and $\nabla E(z) = c - z$, so $|\nabla E(z)| \le R_c \le 1$. Since any line segment intersects only finitely many compact convex polygons $P_c$ in closed subintervals, $E$ is globally $1$-Lipschitz.
+
+We denote a Delaunay edge by $e = [p, q]$ and its dual positive-length Voronoi edge by $e^* = V_p \cap V_q$. The co-circular polygons corresponding to the endpoints of $e^*$ share the edge $e$: in the relative interior of $e^*$ only $p, q$ are nearest sites, while at an endpoint additional nearest sites appear. Conversely, shifting a Voronoi vertex $c$ slightly in the outward normal direction to an edge of $P_c$ preserves precisely the two endpoints of that edge as nearest sites. We do not triangulate co-circular polygons.
+
+Throughout the paper, integer lattice centers $j \in \mathbb{Z}^2$, macroscopic unit squares, and the flow strip are expressed in the standard $(x, y)$ coordinates, whereas local frame components and small squares in Sections~\ref{sec:local} and~\ref{sec:weak} are expressed in the orthonormal $(s, t)$ coordinates defined in Section~\ref{sec:local}.
+
+Let $a_e = |e|$ and $\ell_e = |e^*|$. Choose the unit tangent $\tau$ along $e^*$ so that $\tau_x \ge 0$. \emph{For a vertical edge ($\tau_x = 0$), choose either of the two orientations $\tau = (0, \pm 1)$ and keep it fixed throughout.} Label the endpoints $p, q$ of $e$ so that the unit vector $n$ pointing from $p$ to $q$ is the counterclockwise $90^\circ$ rotation of $\tau$:
+\[
+n = \frac{q - p}{a_e} = (-\tau_y, \tau_x).
+\]
+When the edge $e$ is clear from context, we write $a = a_e$ and $\ell = \ell_e$. Notice that $a, \ell \le 2$, and for every $z \in e$ and $y \in e^*$ we have $|z - y| \le 1$ (by convexity and the bound $|p - y|, |q - y| \le 1$). In general, only the supporting lines of $e$ and $e^*$ are perpendicular; the closed segments $e$ and $e^*$ themselves need not intersect (for instance, in obtuse triangulations).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.18,>=Stealth]
+  % Scaled schematic: a = ell = 1, |p - c_pm| = sqrt(2)/2 < 1
+  % Draw in a local scope scaled by 3 for readability; no conflicting numeric coordinates in caption.
+  \begin{scope}[scale=3.0]
+    \coordinate (cm) at (0,-0.4667);
+    \coordinate (cp) at (0.6,0.3333);
+    \coordinate (mid) at (0.3,-0.0667);
+    \coordinate (p) at (0.7,-0.3667);
+    \coordinate (q) at (-0.1,0.2333);
+
+    % Pair of triangles with common base e^* and opposite vertices p (in V_p) and q (in V_q)
+    \fill[orange!11] (cm) -- (cp) -- (q) -- cycle;
+    \fill[blue!11] (cm) -- (cp) -- (p) -- cycle;
+    \draw[orange!60!black,thin,dashed] (cm) -- (q) -- (cp);
+    \draw[blue!60!black,thin,dashed] (cm) -- (p) -- (cp);
+
+    % Delaunay edge e = [p, q] and dual Voronoi edge e^* = [c_-, c_+]
+    \draw[thick,blue!70!black] (p) -- (q) node[pos=0.78,above right,xshift=1pt] {$e$};
+    \draw[thick,red!70!black] (cm) -- (cp) node[pos=0.18,right,xshift=2pt] {$e^*$};
+
+    % Right-angle mark at midpoint: tau = (0.6, 0.8), n = (-0.8, 0.6)
+    \draw[gray!80!black,thin] ($(mid)+(0.044,0.0587)$) -- ($(mid)+(-0.0147,0.1027)$) -- ($(mid)+(-0.0587,0.044)$);
+
+    % Unit vectors tau and n at midpoint
+    \draw[->,very thick,red!75!black] (mid) -- ($(mid)+(0.20,0.2667)$) node[right,xshift=2pt,yshift=-2pt] {$\tau$};
+    \draw[->,very thick,blue!75!black] (mid) -- ($(mid)+(-0.2667,0.20)$) node[below left,xshift=-1pt,yshift=-1pt] {$n$};
+
+    % Vertices and sites
+    \fill[blue!70!black] (p) circle (0.75pt) node[below right,xshift=2pt] {$p$};
+    \fill[blue!70!black] (q) circle (0.75pt) node[above left,xshift=-2pt] {$q$};
+    \fill[red!70!black] (cm) circle (0.75pt) node[below left,xshift=-2pt] {$c_-$};
+    \fill[red!70!black] (cp) circle (0.75pt) node[above right,xshift=2pt] {$c_+$};
+
+    % Region labels centered cleanly inside the two triangles (contained in V_q and V_p)
+    \node[orange!70!black,font=\footnotesize] at (0.10,-0.02) {$\subset V_q$};
+    \node[blue!65!black,font=\footnotesize] at (0.44,-0.32) {$\subset V_p$};
+  \end{scope}
+
+  % Orthonormal (s,t) frame on the right (determinant -1)
+  \begin{scope}[shift={(4.9,-0.20)},scale=0.95]
+    \draw[->,gray!70] (-1.05,0) -- (1.30,0) node[right,black] {$x$};
+    \draw[->,gray!70] (0,-1.05) -- (0,1.30) node[above,black] {$y$};
+    \draw[->,thick,teal!80!black] (0,0) -- (0.78,0.78) node[above right] {$\mathbf{e}_s$};
+    \draw[->,thick,teal!80!black] (0,0) -- (0.78,-0.78) node[below right] {$\mathbf{e}_t$};
+    \draw[gray,thin] (0.45,0) arc (0:45:0.45);
+    \node[font=\footnotesize] at (0.70,0.23) {$45^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: schematic of a Delaunay edge $e = [p,q]$ of length $a_e$ and its dual Voronoi edge $e^* = V_p \cap V_q = [c_-, c_+]$ of length $\ell_e$ (with $a_e, \ell_e \le 2$ and $|p - c_\pm|, |q - c_\pm| \le 1$). In general only the supporting lines of $e$ and $e^*$ are perpendicular; the segments themselves need not intersect. Here $\tau$ points from $c_-$ to $c_+$ with $\tau_x > 0$ and $n = (-\tau_y,\tau_x)$ is perpendicular to $\tau$, pointing from $p$ to $q$ so that $V_q$ lies on the left and $V_p$ on the right along $+\tau$. The two shaded triangles with common base $e^*$ and opposite vertices $p$ and $q$ lie in $V_p$ and $V_q$, respectively, and have combined area $a_e \ell_e / 2$ as used in \eqref{eq:local-mass}. Right: the orthonormal coordinate basis $(\mathbf{e}_s, \mathbf{e}_t)$ (of transformation determinant $-1$) used in Sections~\ref{sec:local} and~\ref{sec:weak}.}
+\label{fig:dual-frame}
+\end{figure}
+
+Let $ds_e$ and $ds_{e^*}$ denote one-dimensional arc-length measures on $e$ and $e^*$. In dimension two, the cofactor operator $\cof\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \begin{pmatrix} d & -c \\ -b & a \end{pmatrix}$ is linear. Crossing $e$ in the $+\tau$ direction from $P_{c_-}$ into $P_{c_+}$, the gradient of $Q$ jumps by $c_+ - c_- = +\ell_e \tau$. Similarly, crossing $e^*$ in the $+n$ direction from $V_p$ into $V_q$, the gradient of $V$ jumps by $q - p = +a_e n$. Hence the cofactor Hessians $M$ (derived from $V$) and $N$ (derived from $Q$) are the edge-supported matrix-valued measures
+\begin{equation}\label{eq:measures}
+M = \cof D^2 V = \sum_e a_e\,\tau \otimes \tau\,ds_{e^*},
+\qquad
+N = \cof D^2 Q = \sum_e \ell_e\,n \otimes n\,ds_e.
+\end{equation}
+Indeed, the edge density of $D^2 V$ is $a_e\,n \otimes n$, whose cofactor is $a_e\,\tau \otimes \tau$; the edge density of $D^2 Q$ is $\ell_e\,\tau \otimes \tau$, whose cofactor is $\ell_e\,n \otimes n$. Piecewise integration by parts produces no boundary contributions at vertices, so neither $M$ nor $N$ has vertex atoms. Since distributional partial derivatives commute, each row of $M$ is divergence-free; equivalently, at every Voronoi vertex $c$,
+\[
+\sum_{e^* \ni c} a_e\,\tau_{\mathrm{out}} = 0,
+\]
+where $\tau_{\mathrm{out}}$ is the unit tangent pointing away from $c$ along $e^*$.
+
+We also record a uniform local mass bound. For any fixed radius $L_0 > 0$ and any $z \in \mathbb{R}^2$,
+\begin{equation}\label{eq:local-mass}
+\sum_{e:\,(e \cup e^*) \cap B(z, L_0) \ne \varnothing} a_e \ell_e \le C(L_0).
+\end{equation}
+To see this, note that for each edge $e$, the two triangles with base $e^*$ and opposite vertices $p$ and $q$ lie in $V_p$ and $V_q$ respectively and have combined area $a_e \ell_e / 2$. Partitioned around each site $p$ as radial fans, these triangles have pairwise disjoint interiors, and for every edge meeting $B(z, L_0)$ both triangles lie inside $B(z, L_0 + 4)$ (since $a_e, \ell_e \le 2$ and $|w - y| \le 1$ for $w \in e$, $y \in e^*$). Summing their areas gives \eqref{eq:local-mass}, which in particular bounds the local trace masses of $M$ and $N$.
+
+\section{Local Surplus Controls Circumradius Deficit}\label{sec:local}
+
+On each Voronoi edge $e^*$, let $z_e = \partial_\tau u$ be the almost-everywhere derivative of $u$ with respect to oriented arc length; since $u$ is $1$-Lipschitz on $e^*$, we have $-1 \le z_e \le 1$. Define
+\[
+\theta_e = \bigl|\tau_x - 1/\sqrt{2}\bigr|,
+\qquad
+\sigma = \sum_e a_e(\theta_e^2 + 1 - z_e)\,ds_{e^*},
+\qquad
+\lambda = \sum_e a_e(\theta_e + 1 - z_e)\,ds_{e^*}.
+\]
+For vertical edges ($\tau_x = 0$), $\sigma$ and $\lambda$ are defined using the fixed orientation from Section~\ref{sec:dual}; reversing $\tau \mapsto -\tau$ flips both $b_e$ and $z_e$ in Section~\ref{sec:flow}, leaving the product $b_e z_e$ unchanged, and both \eqref{eq:surplus-pt} and \eqref{eq:flow-bound} hold with the same absolute constants for either fixed choice.
+
+For $j \in \mathbb{Z}^2$ and $L > 0$, let $B_j(L)$ denote the closed Euclidean disk of radius $L$ centered at $j$, and set $D_j = \sigma(B_j(30))$. By \eqref{eq:local-mass} and the Cauchy--Schwarz inequality,
+\begin{equation}\label{eq:Dj-bounds}
+D_j \le C, \qquad \lambda(B_j(30)) \le C\sqrt{D_j}.
+\end{equation}
+
+\begin{lemma}\label{lem:local}
+Writing $|P_c|$ for the two-dimensional area of $P_c$, we have for every $j \in \mathbb{Z}^2$:
+\begin{equation}\label{eq:local-lemma}
+\sum_{c \in B_j(3)} |P_c|\,(1 - R_c^2) \le C D_j^{1/4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Introduce the orthonormal coordinates
+\[
+s = \frac{x + y}{\sqrt{2}}, \qquad t = \frac{x - y}{\sqrt{2}},
+\]
+whose coordinate transformation has determinant $-1$ and basis vectors $\mathbf{e}_s = (1/\sqrt{2}, 1/\sqrt{2})$ and $\mathbf{e}_t = (1/\sqrt{2}, -1/\sqrt{2})$. Write $\tau_s = (\tau_x + \tau_y)/\sqrt{2}$ and $\tau_t = (\tau_x - \tau_y)/\sqrt{2}$. Since $\tau_x \ge 0$, choosing the vector in $\{\mathbf{e}_s, \mathbf{e}_t\}$ whose $y$-component matches the sign of $\tau_y$ yields a distance of at most $C\theta_e$, because
+\[
+\bigl||\tau_y| - 1/\sqrt{2}\bigr| = \frac{|\tau_x^2 - 1/2|}{|\tau_y| + 1/\sqrt{2}} \le C\theta_e.
+\]
+Consequently,
+\[
+|\tau_s \tau_t| = |\tau_x^2 - 1/2| = |\tau_x - 1/\sqrt{2}|\,|\tau_x + 1/\sqrt{2}| \le \bigl(1 + 1/\sqrt{2}\bigr)\theta_e \le 2\theta_e.
+\]
+For each $i \in \{s, t\}$ and every $z_0 \in [-1, 1]$, we claim that
+\begin{equation}\label{eq:Mst-bound}
+|\tau_i^2 - \tau_i z_0| \le 4(\theta_e + 1 - z_0).
+\end{equation}
+Indeed, write $a = (\tau_x + |\tau_y|)/\sqrt{2}$ and $b = (\tau_x - |\tau_y|)/\sqrt{2}$, so that $\{\tau_s, \tau_t\} = \{a, b\}$. Since $\tau_x \ge 0$ and $\tau_x^2 + \tau_y^2 = 1$, we have $1/\sqrt{2} \le a \le 1$, $|b| \le 1/\sqrt{2}$, and $a^2 + b^2 = 1$. Therefore
+\[
+|a^2 - a| = a(1 - a) \le a(1 - a^2) = a b^2 = |ab|\,|b| \le |ab| \le 2\theta_e.
+\]
+For $b$, we have $|b| = |ab|/a \le \sqrt{2}\,|ab|$: if $b \ge 0$, then $|b^2 - b| = b(1 - b) \le b \le 2\sqrt{2}\,\theta_e \le 4\theta_e$; if $b < 0$, then $\tau_x < |\tau_y|$ implies $\tau_x < 1/\sqrt{2}$, so $|ab| = (1/\sqrt{2} + \tau_x)\theta_e \le \sqrt{2}\,\theta_e$ and hence $|b^2 - b| = |b|(1 + |b|) \le \sqrt{2}\,(1 + 1/\sqrt{2})\,|ab| \le (2 + \sqrt{2})\theta_e \le 4\theta_e$. In all cases, $|\tau_i^2 - \tau_i| \le 4\theta_e$, and thus $|\tau_i^2 - \tau_i z_0| \le |\tau_i^2 - \tau_i| + |\tau_i|(1 - z_0) \le 4(\theta_e + 1 - z_0)$.
+
+For any oriented Voronoi edge $e^*$ and any closed subsegment $J \subset e^*$ oriented consistently with $e^*$, write $\Delta_J u$ for the increment of $u$ from the initial endpoint to the terminal endpoint of $J$. By absolute continuity of $u$ along $e^*$, the restrictions of $\lambda$ and $\sigma$ to $J$ are given by
+\[
+\lambda_e(J) = \int_J a_e(\theta_e + 1 - z_e)\,ds_{e^*} = a_e\bigl[(1 + \theta_e)|J| - \Delta_J u\bigr],
+\]
+\[
+\sigma_e(J) = \int_J a_e(\theta_e^2 + 1 - z_e)\,ds_{e^*} = a_e\bigl[(1 + \theta_e^2)|J| - \Delta_J u\bigr].
+\]
+Both $\lambda_e$ and $\sigma_e$ are nonnegative, additive on ordered subintervals, and monotone under subinterval inclusion, with $\sigma_e(J) \le \lambda_e(J)$. Moreover, since $\Delta_J u \le |J|$, we have $a_e \theta_e |J| \le \lambda_e(J)$, and hence
+\begin{equation}\label{eq:cross-edge-wt}
+a_e |\tau_s \tau_t|\,|J| \le 2 a_e \theta_e |J| \le 2\lambda_e(J).
+\end{equation}
+
+Fix $0 < r \le 1/100$. Tile the $(s, t)$-plane by closed squares of side length $2r$ centered on the lattice $2r\mathbb{Z}^2$. Consider a square $I$ that contains at least one Voronoi vertex $c \in B_j(3)$ satisfying $1 - R_c > 20r$. Denote by $kI$ the concentric dilation of $I$ by factor $k$. To simplify notation, reduce to the case $I = [-r, r]^2$ by a translation and an orthogonal transformation: if $o$ is the original center of $I$ and $U$ is the orthogonal map from the new coordinates to the original ones, we replace $V(w)$ by $V(o + Uw) - o \cdot Uw - |o|^2/2$ and $u(w)$ by $u(o + Uw)$. This transforms sites, subgradients, and polygons simultaneously without changing areas or second-order measures.
+
+Every point in $8I$ has distance at most $9\sqrt{2}\,r < 20r$ from $c$, and hence lies inside every closed unit disk centered at a nearest site to $c$ (since $R_c < 1 - 20r$). In particular, $8I \subset X$, so $u$ is Euclidean $1$-Lipschitz on all of $8I$. Set
+\[
+\delta = \lambda(8I) = \sum_{e:\,e^* \cap 8I \ne \varnothing} \lambda_e(e^* \cap 8I).
+\]
+Notice that for every edge $e$ with $e^* \cap 8I \ne \varnothing$, we have $e^* \subset B_j(30)$ (since $r \le 1/100$ and $\ell_e \le 2$). We claim that
+\begin{equation}\label{eq:square-area}
+\sum_{c \in I} |P_c| \le \frac{1050\,\delta}{r}.
+\end{equation}
+
+\subsection*{Step 1: Span of nearest sites and the rectangle setup}
+For any point $w \in \mathbb{R}^2$, let $\mathcal{N}(w) \subset S$ denote the set of nearest sites to $w$. Define the two projected spans of sites nearest to points of $I = [-r, r]^2$:
+\[
+W_s = \sup \{ (q_2 - q_1)_s : q_i \in \mathcal{N}(w_i),\ w_i \in I \},
+\qquad
+W_t = \sup \{ (q_2 - q_1)_t : q_i \in \mathcal{N}(w_i),\ w_i \in I \}.
+\]
+We claim that
+\begin{equation}\label{eq:min-span}
+\min\{W_s, W_t\} \le \frac{350\,\delta}{r}.
+\end{equation}
+Suppose for contradiction that both $W_s > 350\delta/r$ and $W_t > 350\delta/r$. In particular, there exist $w_1 = (s_1, t_1), w_2 = (s_2, t_2) \in I$ and nearest sites $q_1 \in \mathcal{N}(w_1)$, $q_2 \in \mathcal{N}(w_2)$ such that
+\begin{equation}\label{eq:wt-assume}
+(q_2 - q_1)_t > \frac{350\,\delta}{r}.
+\end{equation}
+
+Before selecting scanlines, we record two elementary properties of nearest sites along any axis-parallel line in the $(s, t)$ frame. First, \emph{Voronoi monotonicity}: if two points $x, x'$ share the same $s$-coordinate and have nearest sites $p \in \mathcal{N}(x)$ and $p' \in \mathcal{N}(x')$, then adding $|x - p|^2 \le |x - p'|^2$ and $|x' - p'|^2 \le |x' - p|^2$ gives $(x' - x) \cdot (p' - p) \ge 0$, i.e., $(x'_t - x_t)(p'_t - p_t) \ge 0$. Second, \emph{crossing jump bound}: call a horizontal line $\{t = t_0\}$ in \emph{general position} (relative to the finite set $E$ of edges meeting $8I$) if it avoids the $t$-coordinates of all endpoints of edges in $E$ and of all Voronoi vertices inside $B_j(30)$. Then $\{t = t_0\}$ intersects every edge $e \in E$ that it meets transversely in its relative interior, and between any two points $x_a = (s_a, t_0), x_b = (s_b, t_0) \in 8I$ with nearest sites $p_a \in \mathcal{N}(x_a), p_b \in \mathcal{N}(x_b)$, the site-coordinate difference satisfies
+\begin{equation}\label{eq:crossing-jump}
+\bigl|(p_b - p_a)_t\bigr| \le \sum_{e \in C} \bigl|(q - p)_t\bigr| = \sum_{e \in C} a_e |\tau_s|,
+\end{equation}
+where $C$ is the finite set of edges in $E$ crossing the segment $[x_a, x_b]$ (here we used $|(q - p)_t| = a_e |n_t| = a_e |\tau_s|$). The same bound holds along a general-position vertical line $\{s = s_0\}$. Note that \eqref{eq:crossing-jump} requires only the triangle inequality (equivalently, subadditivity of one-dimensional Lebesgue measure on the intervals spanned by each crossing edge) and does not require ordering the crossings.
+
+For each edge $e \in E$, define its flux weight $w_e = a_e |\tau_s|$. Now choose the four sides of a rectangle $R = [s_-, s_+] \times [t_-, t_+] \subset 8I$ as follows:
+\begin{itemize}
+\item Pick general-position vertical lines $s_- \in (-5r, -4r)$ and $s_+ \in (4r, 5r)$.
+\item Exclude the finitely many $t$-coordinates where edges in $E$ intersect $\{s = s_-\}$ or $\{s = s_+\}$ (so no corner of $R$ lies on the Voronoi skeleton). Let $C_{\mathrm{h}}(t)$ denote the set of edges in $E$ intersecting $8I$ along the horizontal line of second coordinate $t$. Because the $t$-projection of $e^* \cap 8I$ has length $|\tau_t|\,|e^* \cap 8I|$, Fubini's theorem and \eqref{eq:cross-edge-wt} give
+\[
+\int_{-3r}^{-r} \sum_{e \in C_{\mathrm{h}}(t)} w_e\,dt
+\le \sum_{e \in E} a_e |\tau_s \tau_t|\,|e^* \cap 8I|
+\le 2\delta.
+\]
+Since the interval $(-3r, -r)$ has length $2r$, we can select a general-position $t_- \in (-3r, -r)$ avoiding the corner coordinates such that $\sum_{e \in C_{\mathrm{bot}}} w_e \le \delta/r$, where $C_{\mathrm{bot}}$ is the set of edges in $E$ crossing the open segment $(s_-, s_+) \times \{t_-\}$ (in fact, even across all of $8I \cap \{t = t_-\}$). By the same averaging on $(r, 3r)$, select a general-position $t_+ \in (r, 3r)$ avoiding the corner coordinates such that $\sum_{e \in C_{\mathrm{top}}} w_e \le \delta/r$.
+\end{itemize}
+Let $C_{\mathrm{right}}$ denote the set of edges in $E$ crossing the right vertical side $\{s_+\} \times [t_-, t_+]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.62,>=Stealth]
+  % Outer safe square 8I
+  \fill[green!7] (-8,-8) rectangle (8,8);
+  \draw[thick,green!50!black] (-8,-8) rectangle (8,8);
+  \node[green!45!black,above left] at (7.8,-7.8) {$8I \subset X$};
+
+  % Rectangle R = [s_-, s_+] x [t_-, t_+] with s_- in (-5,-4), s_+ in (4,5), t_- in (-3,-1), t_+ in (1,3)
+  \fill[blue!5] (-4.4,-2.2) rectangle (4.5,2.3);
+  \draw[thick,blue!65!black] (-4.4,-2.2) rectangle (4.5,2.3);
+  \node[blue!65!black,font=\footnotesize,above right] at (-4.3,2.35) {$R = [s_-,s_+]\times[t_-,t_+]$};
+
+  % Vertical coordinate band annotations
+  \draw[dashed,blue!40] (-4.4,-3.6) -- (-4.4,-2.2);
+  \draw[dashed,blue!40] (4.5,-3.6) -- (4.5,-2.2);
+  \node[blue!60!black,font=\scriptsize,below] at (-4.4,-3.6) {$s_- \in (-5r,-4r)$};
+  \node[blue!60!black,font=\scriptsize,below] at (4.5,-3.6) {$s_+ \in (4r,5r)$};
+
+  % Horizontal coordinate band annotations (placed cleanly inside 8I)
+  \draw[dashed,blue!40] (4.5,-2.2) -- (4.7,-2.2);
+  \draw[dashed,blue!40] (4.5,2.3) -- (4.7,2.3);
+  \node[blue!60!black,font=\scriptsize,right,inner sep=1.5pt] at (4.7,-2.2) {$t_-{\in}(-3r,-r)$};
+  \node[blue!60!black,font=\scriptsize,right,inner sep=1.5pt] at (4.7,2.3) {$t_+{\in}(r,3r)$};
+
+  % Square I = [-1,1]^2
+  \fill[black!10] (-1,-1) rectangle (1,1);
+  \draw[black] (-1,-1) rectangle (1,1);
+  \node[font=\footnotesize] at (-0.5,-0.5) {$I$};
+
+  % Coordinate axes drawn behind scanlines and labels
+  \draw[->,gray!70] (-8.7,0) -- (8.9,0) node[right,black] {$s$};
+  \draw[->,gray!70] (0,-8.7) -- (0,8.9) node[above,black] {$t$};
+
+  % Low-deficit horizontal scanline t = t_R and vertical scanline s = s_T
+  % Example values: t_R = 1.4, s_T = 1.5, r = 1
+  \draw[red!45,thin] (-4.4,1.4) -- (4.5,1.4);
+  \draw[red!45,thin] (1.5,-4.5) -- (1.5,4.6);
+
+  % Dual swapped rectangle vertical limits (dotted)
+  \draw[dotted,teal!70!black] (-2.3,-4.5) rectangle (2.1,4.6);
+  \node[teal!70!black,font=\scriptsize,above right,xshift=-4pt,yshift=2pt] at (-7.6,4.6) {$t_-'\in(-5r,-4r),\ t_+'\in(4r,5r)$};
+
+  % Red polyline: (s_T, t_R - r) -> (s_T, t_R) -> (s_T + r, t_R)
+  \coordinate (p1) at (1.5, 0.4);
+  \coordinate (p2) at (1.5, 1.4);
+  \coordinate (p3) at (2.5, 1.4);
+
+  \draw[->,very thick,red!75!black] (p1) -- (p2);
+  \draw[->,very thick,red!75!black] (p2) -- (p3);
+  \draw[dashed,blue!75!black,thick] (p1) -- (p3);
+
+  \fill[red!75!black] (p1) circle (2.8pt);
+  \fill[red!75!black] (p2) circle (2.8pt);
+  \fill[red!75!black] (p3) circle (2.8pt);
+
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,below right,xshift=2pt,yshift=-3pt] at (p1) {$(s_T,t_R-r)$};
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,above left,xshift=-3pt,yshift=3pt] at (p2) {$(s_T,t_R)$};
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,above,xshift=4pt,yshift=3pt] at (p3) {$(s_T+r,t_R)$};
+
+  % Crossing mark on right boundary
+  \fill[blue!75!black] (4.5,1.4) circle (2.4pt);
+  \node[blue!75!black,font=\scriptsize,right,xshift=3pt] at (4.5,1.4) {$t_R$};
+  \fill[teal!70!black] (1.5,4.6) circle (2.4pt);
+  \node[teal!70!black,font=\scriptsize,above,yshift=2pt] at (1.5,4.6) {$s_T$};
+\end{tikzpicture}
+\caption{The rectangle $R = [s_-, s_+] \times [t_-, t_+] \subset 8I \subset X$ in the orthonormal $(s, t)$ coordinates (scaled so that $r = 1$), together with the swapped rectangle (dotted). The low-deficit horizontal scanline $t = t_R$ crosses the right side of $R$ with deficit $< r/5$, and the vertical scanline $s = s_T$ crosses the top side of the swapped rectangle with deficit $< r/5$. Both length-$r$ segments of the red polyline $(s_T, t_R - r) \to (s_T, t_R) \to (s_T + r, t_R)$ lie inside their respective long segments, so the total $u$-increment exceeds $8r/5$, exceeding the blue diagonal length $\sqrt{2}\,r$ and contradicting the $1$-Lipschitz bound on $8I$.}
+\label{fig:crossing-lines}
+\end{figure}
+
+\subsection*{Step 2: Right-boundary flux bound and deficit extraction}
+We first bound the total flux weight on the right side from below. Choose nearest sites $p_{b1} \in \mathcal{N}(s_1, t_-)$ and $p_{t2} \in \mathcal{N}(s_2, t_+)$. Since $t_- < t_1 \le r < t_+$ and $t_2 \le r < t_+$, Voronoi monotonicity along the vertical lines $\{s = s_1\}$ and $\{s = s_2\}$ gives $(p_{b1})_t \le (q_1)_t$ and $(q_2)_t \le (p_{t2})_t$, hence $(p_{t2} - p_{b1})_t > 350\delta/r$ by \eqref{eq:wt-assume}. Let $p_{rb} \in \mathcal{N}(s_+, t_-)$ and $p_{rt} \in \mathcal{N}(s_+, t_+)$ be nearest sites at the right corners of $R$. Applying the crossing jump bound \eqref{eq:crossing-jump} along the bottom and top horizontal segments joining $(s_1, t_-)$ to $(s_+, t_-)$ and $(s_2, t_+)$ to $(s_+, t_+)$ (note that only the jump-size upper bound is used here, not monotonicity) yields
+\[
+\bigl|(p_{rb} - p_{b1})_t\bigr| \le \frac{\delta}{r},
+\qquad
+\bigl|(p_{rt} - p_{t2})_t\bigr| \le \frac{\delta}{r}.
+\]
+By the triangle inequality, $(p_{rt} - p_{rb})_t > (350 - 2)\delta/r = 348\delta/r$. Applying \eqref{eq:crossing-jump} once more along the right vertical segment $\{s_+\} \times [t_-, t_+]$ gives
+\begin{equation}\label{eq:right-wt-lb}
+\sum_{e \in C_{\mathrm{right}}} w_e \ge (p_{rt} - p_{rb})_t > \frac{348\,\delta}{r}.
+\end{equation}
+
+Next, define the local deficit function on $R$ by
+\[
+L_s(s, t) := (s - s_-) - u(s, t) + u(s_-, t).
+\]
+Because $u$ is $1$-Lipschitz on $8I$ and $0 \le s - s_- \le s_+ - s_- < 10r$ on $R$, we have
+\[
+0 \le L_s(s, t) \le 2(s - s_-) \le 20r \qquad \text{for all } (s, t) \in R,
+\]
+and $L_s(s_-, t) \equiv 0$ along the left side of $R$. For any clipped subsegment $J = e^* \cap R$, the $1$-Lipschitz property of $u$ implies $|\Delta_J u(s_-, \cdot)| \le |\Delta_J t| = |\tau_t|\,|J|$, so by \eqref{eq:Mst-bound} and \eqref{eq:cross-edge-wt},
+\[
+a_e |\tau_s|\,|\Delta_J L_s|
+\le a_e \bigl|\tau_s^2 |J| - \tau_s \Delta_J u\bigr| + a_e |\tau_s \tau_t|\,|J|
+\le 4\lambda_e(J) + 2\lambda_e(J)
+= 6\lambda_e(J).
+\]
+Summing $a_e \tau_s\,\Delta_{e^* \cap R} L_s$ over all edges $e \in E$ meeting $R$ therefore bounds the sum from above by $6\sum_{e \in E} \lambda_e(e^* \cap R) \le 6\delta$.
+
+On the other hand, writing each increment $\Delta_{e^* \cap R} L_s$ as the terminal value minus the initial value allows us to regroup the sum by endpoints:
+\begin{itemize}
+\item At every Voronoi vertex $c$ inside the interior of $R$, the sum of incident terms cancels identically by the balancing identity $\sum_{e^* \ni c} a_e \langle \tau_{\mathrm{out}}, \mathbf{e}_s\rangle = 0$ from Section~\ref{sec:dual}.
+\item Along the left side $\{s = s_-\}$, $L_s$ vanishes identically.
+\item Along the right side $\{s = s_+\}$, the outward orientation enters with $+a_e |\tau_s| L_s(s_+, t_e) = w_e L_s(s_+, t_e) \ge 0$ for each crossing edge $e \in C_{\mathrm{right}}$ (where $(s_+, t_e)$ is its unique intersection point with $\{s = s_+\}$).
+\item Along the top and bottom sides $\{t = t_+\}$ and $\{t = t_-\}$, each crossing edge contributes at most $20r\,w_e$ in absolute value.
+\end{itemize}
+Since no corner of $R$ lies on any edge of $E$, these four boundary sets exhaust all clipped endpoints. Rearranging yields
+\begin{equation}\label{eq:right-flux-ub}
+\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e)
+\le 6\delta + 20r\left(\sum_{e \in C_{\mathrm{top}}} w_e + \sum_{e \in C_{\mathrm{bot}}} w_e\right)
+\le 6\delta + 20r\left(\frac{\delta}{r} + \frac{\delta}{r}\right)
+= 46\delta.
+\end{equation}
+
+We now extract a low-deficit crossing on the right side. If $\delta = 0$, then \eqref{eq:right-wt-lb} gives $\sum_{e \in C_{\mathrm{right}}} w_e > 0$, while \eqref{eq:right-flux-ub} forces $\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e) = 0$; since all terms are nonnegative, some edge $e \in C_{\mathrm{right}}$ with $w_e > 0$ has $L_s(s_+, t_e) = 0 < r/5$. If $\delta > 0$ and every edge $e \in C_{\mathrm{right}}$ satisfied $L_s(s_+, t_e) \ge r/5$, then \eqref{eq:right-wt-lb} would imply
+\[
+\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e)
+\ge \frac{r}{5} \sum_{e \in C_{\mathrm{right}}} w_e
+> \frac{348}{5}\,\delta = 69.6\,\delta > 46\delta,
+\]
+contradicting \eqref{eq:right-flux-ub}. In either case, there exists $t_R \in (t_-, t_+)$ such that
+\begin{equation}\label{eq:low-def-h}
+(s_+ - s_-) - \bigl(u(s_+, t_R) - u(s_-, t_R)\bigr) < \frac{r}{5}.
+\end{equation}
+
+\subsection*{Step 3: Contradiction and bounding rectangle}
+Because the assumption $W_s > 350\delta/r$ is completely symmetric under swapping the roles of $s$ and $t$, repeating Steps~1 and~2 with $s$ and $t$ interchanged yields $s_-' \in (-3r, -r)$, $s_+' \in (r, 3r)$, $t_-' \in (-5r, -4r)$, $t_+' \in (4r, 5r)$, and $s_T \in (s_-', s_+')$ such that
+\begin{equation}\label{eq:low-def-v}
+(t_+' - t_-') - \bigl(u(s_T, t_+') - u(s_T, t_-')\bigr) < \frac{r}{5}.
+\end{equation}
+Since $s_T \in (-3r, 3r)$ and $t_R \in (-3r, 3r)$, the parameter ranges guarantee that
+\[
+s_- < -4r < s_T < s_T + r < 4r < s_+,
+\qquad
+t_-' < -4r < t_R - r < t_R < 4r < t_+'.
+\]
+Thus both length-$r$ segments $[s_T, s_T + r] \times \{t_R\}$ and $\{s_T\} \times [t_R - r, t_R]$ lie inside their respective long segments and inside $[-4r, 4r]^2 \subset 8I$ (Figure~\ref{fig:crossing-lines}). Because $u$ is $1$-Lipschitz on $8I$, passing to a subsegment cannot increase the length-minus-increment deficit: hence \eqref{eq:low-def-h} and \eqref{eq:low-def-v} imply
+\[
+u(s_T + r, t_R) - u(s_T, t_R) > \frac{4r}{5},
+\qquad
+u(s_T, t_R) - u(s_T, t_R - r) > \frac{4r}{5}.
+\]
+Summing these along the two-segment polyline $(s_T, t_R - r) \to (s_T, t_R) \to (s_T + r, t_R)$ gives
+\[
+u(s_T + r, t_R) - u(s_T, t_R - r) > \frac{8r}{5} > \sqrt{2}\,r,
+\]
+contradicting the $1$-Lipschitz property of $u$ on $8I$ since the Euclidean distance between $(s_T, t_R - r)$ and $(s_T + r, t_R)$ is $\sqrt{2}\,r$. This establishes \eqref{eq:min-span}.
+
+Finally, for every Voronoi vertex $c \in I = [-r, r]^2$, every vertex of $P_c$ is a nearest site to $c$ and therefore lies within Euclidean distance $1$ of $I$. Hence the $s$-span and $t$-span of $\bigcup_{c \in I} P_c$ are each at most $2 + 2r \le 3$, while by \eqref{eq:min-span} at least one of them is at most $350\delta/r$. By convexity, all polygons $P_c$ with $c \in I$ lie in an axis-parallel rectangle of area at most $3 \cdot 350\delta/r = 1050\delta/r$. Since the polygons $P_c$ have pairwise disjoint interiors, \eqref{eq:square-area} follows.
+
+\subsection*{Step 4: Summing over squares and optimizing \texorpdfstring{$r$}{r}}
+Every selected square $I$ has $8I \subset B_j(30)$, and the closed squares $8I$ have bounded overlap (at most $9^2 = 81$, since each coordinate of a center in $2r\mathbb{Z}^2$ within distance $8r$ of a given point takes at most $9$ values). Summing \eqref{eq:square-area} over all selected squares and using \eqref{eq:Dj-bounds} gives
+\[
+\sum_{\substack{c \in B_j(3) \\ 1 - R_c > 20r}} |P_c|\,(1 - R_c^2)
+\le \sum_{\text{selected } I} \sum_{c \in I} |P_c|
+\le \frac{1050 \cdot 81\,\lambda(B_j(30))}{r}
+\le \frac{C\sqrt{D_j}}{r}.
+\]
+For the remaining vertices $c \in B_j(3)$, we have $1 - R_c^2 = (1 + R_c)(1 - R_c) \le 40r$, and their polygons all lie inside $B_j(4)$ with pairwise disjoint interiors, contributing at most $C r$. Thus the left-hand side of \eqref{eq:local-lemma} is bounded by $C(r + \sqrt{D_j}/r)$. If $0 < D_j^{1/4} \le 1/100$, set $r = D_j^{1/4}$; if $D_j = 0$, let $r \downarrow 0$; if $D_j^{1/4} > 1/100$, simply bound the sum by $|B_j(4)| \le C D_j^{1/4}$. This proves Lemma~\ref{lem:local}.
+\end{proof}
+
+\section{Weak Estimate for the Interpolation Error}\label{sec:weak}
+
+In this section, planar integrals without an explicit measure are taken with respect to two-dimensional Lebesgue measure.
+
+\begin{lemma}\label{lem:weak}
+For every $\phi \in C_c^1(\mathbb{R}^2)$,
+\begin{equation}\label{eq:weak-est}
+\left|\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi\right|
+\le C \sum_{j \in \mathbb{Z}^2} \Bigl(\sup_{B_j(4)} |\nabla \phi| + D_j^{1/4} \sup_{B_j(4)} |\phi|\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We continue to work in the orthonormal coordinates $(s, t)$. Inside each Delaunay polygon $P_c$, set $(\alpha, \beta) = \nabla E(z) = c - z$, and define the bounded vector field
+\[
+H = E\nabla E - (\alpha\beta^2, \beta\alpha^2).
+\]
+This field is designed to meet two requirements: (i) its interior divergence equals a nonzero constant multiple of the centered interpolation error $E - R_c^2/3$, and (ii) the average of its normal jump across any Delaunay edge whose normal lies along the ideal $\pm 45^\circ$ directions ($\mathbf{e}_s$ or $\mathbf{e}_t$) vanishes identically. Indeed, since $D^2 E = -I$ and $|\nabla E|^2 = R_c^2 - 2E$ on the interior of $P_c$, a direct computation verifies (i):
+\begin{equation}\label{eq:div-H}
+\Div H = |\nabla E|^2 + E(-2) - (-\beta^2 - \alpha^2) = 2|\nabla E|^2 - 2E = -6\Bigl(E - \frac{R_c^2}{3}\Bigr).
+\end{equation}
+
+Consider any Delaunay edge $e = [p, q]$ of length $a$, parameterized by the signed distance $l \in [-a/2, a/2]$ from its midpoint along $n$. Let $m = \tau$ be the unit normal to $e$, oriented so that the positive side of $e$ lies in $P_{c_+}$ and the negative side in $P_{c_-}$ with $c_+ - c_- = \ell m$. Since both circumcenters $c_\pm$ lie on the perpendicular bisector of $e$, the traces of $E$ and $\nabla E$ from the two sides satisfy
+\[
+E = \frac{a^2}{8} - \frac{l^2}{2},
+\qquad
+(\nabla E)_\pm = -l n + h_\pm m,
+\qquad
+h_+ - h_- = \ell, \quad |h_\pm| \le 1,
+\]
+where $h_+$ and $h_-$ may have the same sign (obtuse triangles are permitted). Let $J_e = (H_+ - H_-) \cdot m$ be the normal jump of $H$ across $e$. We claim that
+\begin{equation}\label{eq:jump-est}
+|J_e| \le C\ell,
+\qquad
+\left|\int_e J_e\,ds_e\right| \le C a\ell\theta_e.
+\end{equation}
+Indeed, because $h_+ - h_- = \ell$ factors out of the difference $H_+ - H_-$, the quotient $J_e/\ell$ is a polynomial in $(l, a, h_+, h_-, n, m)$. This immediately implies the first bound in \eqref{eq:jump-est} since all variables are uniformly bounded. When $m$ is a coordinate unit vector in $(s, t)$ coordinates and $n$ is orthogonal to $m$, the cubic term $(\alpha\beta^2, \beta\alpha^2) \cdot m$ equals $h_\pm l^2$, so $J_e/\ell = E - l^2 = a^2/8 - \frac{3}{2}l^2$. Its average over $l \in [-a/2, a/2]$ vanishes because the mean of $l^2$ is $a^2/12$, confirming (ii). Rotating the frame $(n, m)$ simultaneously to the nearest such coordinate frame requires a change of size at most $C\theta_e$ (as noted in Section~\ref{sec:local}). Since the polynomial $J_e/\ell$ is Lipschitz on bounded sets, holding the remaining variables fixed gives the second bound in \eqref{eq:jump-est}, uniformly as $\ell \to 0$ and regardless of the signs of $h_\pm$.
+
+Set $R(z) = R_c$ on the interior of $P_c$. Integrating \eqref{eq:div-H} by parts against $\phi \in C_c^1(\mathbb{R}^2)$ on each polygon $P_c$ and summing gives
+\[
+6\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi
+= \int_{\mathbb{R}^2} H \cdot \nabla\phi
++ \sum_e \int_e J_e \phi\,ds_e
++ 2\int_{\mathbb{R}^2} (R^2 - 1)\phi.
+\]
+The first term on the right is bounded by $C \int |\nabla\phi| \le C \sum_j \sup_{B_j(4)} |\nabla\phi|$. In the edge sum, replace $\phi$ on each edge $e$ by its value $\phi(\midpt(e))$ at the midpoint: using \eqref{eq:jump-est}, the replacement error is at most $C \sum_e a_e \ell_e \sup_e |\nabla\phi|$. Partitioning edges according to which half-open unit square centered at $j \in \mathbb{Z}^2$ contains $\midpt(e)$ and applying \eqref{eq:local-mass} bounds this error by $C \sum_j \sup_{B_j(4)} |\nabla\phi|$. For the remaining midpoint sum, every edge whose midpoint lies in the unit square centered at $j$ has its dual edge $e^*$ contained in $B_j(30)$; hence \eqref{eq:jump-est}, \eqref{eq:local-mass}, and Cauchy--Schwarz yield
+\[
+\sum_{e:\,\midpt(e) \in j + [-1/2, 1/2)^2} a_e \ell_e \theta_e \le C\sqrt{D_j}.
+\]
+Finally, for the last integral, partition vertices $c$ by the unit square centered at $j$ containing $c$. Then $P_c \subset B_j(4)$, and Lemma~\ref{lem:local} gives
+\[
+\sum_{c \in j + [-1/2, 1/2)^2} |P_c|\,(1 - R_c^2) \le C D_j^{1/4}.
+\]
+Since $D_j \le C$ by \eqref{eq:Dj-bounds}, we have $\sqrt{D_j} \le C D_j^{1/4}$. Combining the three estimates yields \eqref{eq:weak-est}.
+\end{proof}
+
+\section{Variable-Width Signed Flow with Non-Negative Surplus}\label{sec:flow}
+
+We return to the standard $(x, y)$ coordinates, with $A = (0,0)$, $B = (d,0)$, and $d \ge 100$. Fix a smooth cutoff $0 \le \zeta \le 1$ satisfying $\zeta(x) = 0$ for $x \le 4$ and $\zeta(x) = 1$ for $x \ge 5$, and define the width profile
+\[
+w(x) = \left(1 + \zeta(x)\zeta(d - x)\,\frac{x(d - x)}{d}\right)^{2/5}.
+\]
+Also fix a smooth cutoff $0 \le \chi \le 1$ supported in $[-3, d + 3]$, equal to $1$ on $[-2, d + 2]$, with fixed transition shapes at both ends. Setting $r_x = 1 + \max(0, \min(x, d - x))$, direct differentiation gives
+\begin{equation}\label{eq:w-bounds}
+w(x) \asymp r_x^{2/5},
+\qquad
+|w^{(k)}(x)| \le C_k\,\frac{w(x)}{r_x^k} \quad (1 \le k \le 4).
+\end{equation}
+The exponent $\alpha = 2/5$ balances the two summability requirements arising below: for a profile $w(x) \asymp r_x^\alpha$, the variation cost in Lemma~\ref{lem:flow} behaves as $\sum r_k^{2\alpha - 2}$ (convergent when $\alpha < 1/2$), while the weak-error absorption remainder in Lemma~\ref{lem:absorb} behaves as $\sum r_k^{-8\alpha/3}$ (convergent when $\alpha > 3/8$). Thus any $\alpha \in (3/8, 1/2)$ works, and we fix $\alpha = 2/5$. Indeed, on the end regions all derivatives of $w$ are uniformly bounded, while on the interior region $x(d - x)/d$ is comparable to $\min(x, d - x)$, its first derivative is bounded, and its second derivative is $-2/d$ with $2/d \le 2/r_x$ (since $r_x \le 1 + d/2 \le d$). In particular, $w \ge 1$, $|w'|$ is uniformly bounded, and $\int_{\mathbb{R}} |w'(x)|^2\,dx \le C$.
+
+Let $g(\xi) = c_g (1 - \xi^2)_+^6$, where $c_g > 0$ normalizes $\int_{\mathbb{R}} g = 1$, and let $G(\xi) = \int_{-\infty}^\xi g(t)\,dt$. Set
+\[
+\xi = \frac{y}{w(x)}, \qquad \rho(x, y) = \frac{g(\xi)}{w(x)}, \qquad v(x, y) = (-\xi w'(x), 1), \qquad F(x, y) = G(\xi).
+\]
+Then $\nabla F = \rho v$. Define the compactly supported symmetric tensor field
+\begin{equation}\label{eq:tensor-T}
+T = \frac{\chi\rho}{\sqrt{2}}\Bigl(\frac{I}{2} + v \otimes v\Bigr).
+\end{equation}
+Since $g \in C^5(\mathbb{R})$, the tensor $T$ is $C^5$. On each oriented Voronoi edge $e^*$, define the signed flux
+\begin{equation}\label{eq:flux}
+b_e = F(q) - F(p) = \int_e \rho(z)\,b(z)\,ds_e(z),
+\qquad
+b(z) = n \cdot v(z) = \tau_x + \tau_y \xi w'(x).
+\end{equation}
+
+\subsection*{Step 1: Cross-sections and intrinsic distance}
+Choose $x_L \in (0, 1)$ and $x_R \in (d - 1, d)$ so that the vertical lines $\{x = x_L\}$ and $\{x = x_R\}$ contain no Voronoi vertices (and hence no vertical Voronoi edges). Let $\Omega = (x_L, x_R) \times \mathbb{R}$, and define the two edge sets
+\[
+\mathcal{E}_\Omega := \{ e : e^* \cap \Omega \ne \varnothing \},
+\qquad
+\mathcal{E}_{\mathrm{flow}} := \{ e \in \mathcal{E}_\Omega : b_e \ne 0 \}.
+\]
+The set $\mathcal{E}_\Omega$ is locally finite (since $\Omega$ is unbounded in $y$), whereas the flow-carrying subset $\mathcal{E}_{\mathrm{flow}}$ is finite because $w$ is bounded on $[-1, d + 1]$ and $F(x,y) = 1$ for $y > w(x)$, $F(x,y) = 0$ for $y < -w(x)$ (and every edge meeting $\Omega$ has both sites with first coordinate in $[-1, d + 1]$), restricting all edges in $\mathcal{E}_{\mathrm{flow}}$ to a bounded rectangle. By contrast, an edge $e \in \mathcal{E}_\Omega \setminus \mathcal{E}_{\mathrm{flow}}$ has zero net flux $b_e = 0$ but can still carry nonzero density $\rho$ along $e$ and must be retained in the cost estimate of Lemma~\ref{lem:flow}.
+
+Because $n = (-\tau_y, \tau_x)$ is the counterclockwise $90^\circ$ rotation of $\tau$, as one moves along $e^*$ in the $+\tau$ direction, $q$ lies to the left and $p$ to the right. For every Voronoi vertex inside $\Omega$, summing $b_e$ over all incident edges weighted by $+1$ if the chosen global orientation leaves the vertex and $-1$ if it enters the vertex computes the left potential minus the right potential along the local outgoing direction on each edge, so the sum telescopes to zero. Thus the signed flow $b_e$ is conserved at every interior vertex (negative fluxes are allowed).
+
+Along the vertical boundary lines $\{x = x_L\}$ and $\{x = x_R\}$, every crossing edge satisfies $w = 1$ at both of its sites $p, q$, so $b_e = 0$ whenever the crossing point has $|y| > 2$ (as both sites lie within distance $1$ of the crossing point, so both have $y$-coordinates of the same sign with absolute value greater than $1$, where $F = 0$ for $y < -1$ and $F = 1$ for $y > 1$). Choose a bounded vertical cut segment $\{x = x_L\} \times [-3, 3]$ avoiding all Voronoi vertices, with endpoints $(x_L, \pm 3)$ avoiding the entire Voronoi skeleton (adjusting $\pm 3$ slightly if needed, still keeping $|y| > 2$); each endpoint then lies in the interior of a single Voronoi cell whose site satisfies $y < -2$ (where $F = 0$) or $y > 2$ (where $F = 1$), respectively. Scanning upward along the segment crosses from $V_p$ into $V_q$ because $\tau_x > 0$, so $b_e \ge 0$ on every crossing edge, and the segment passes through finitely many consecutive Voronoi cells; telescoping $b_e = F(q) - F(p)$ across the edges separating adjacent cells yields $\sum_{\mathrm{left}} b_e = 1 - 0 = 1$, and identically $\sum_{\mathrm{right}} b_e = 1$. Since every crossing with $b_e > 0$ has $|y| \le 2$, Lemma~\ref{lem:coarse} gives $u = O(1)$ at all such points on $\{x = x_L\}$ and $u = u(B) + O(1)$ on $\{x = x_R\}$. Integrating $z_e = \partial_\tau u$ along each edge in $\mathcal{E}_{\mathrm{flow}}$ inside $\Omega$ and cancelling all interior vertex terms yields
+\begin{equation}\label{eq:conservation}
+\sum_{e \in \mathcal{E}_\Omega} b_e \int_{e^* \cap \Omega} z_e\,ds_{e^*}
+= \sum_{\mathrm{right}} b_e u - \sum_{\mathrm{left}} b_e u
+= u(B) + O(1),
+\end{equation}
+without taking absolute values of $b_e$.
+
+\subsection*{Step 2: Retaining the nonnegative surplus}
+For every $z_0 \in [-1, 1]$ and every $b \in \mathbb{R}$, we have $(b^2 + 1/2)/\sqrt{2} - b z_0 \ge 0$. More precisely, whenever $\rho(z) > 0$ (so $|\xi| \le 1$) and $b = b(z)$ as in \eqref{eq:flux}, we claim that
+\begin{equation}\label{eq:surplus-pt}
+\frac{b^2 + 1/2}{\sqrt{2}} - b z_0
+\ge c_0(\theta_e^2 + 1 - z_0) - C|w'(x)|^2
+\end{equation}
+for absolute constants $c_0, C > 0$ (in fact, one may take $c_0 = 1/32$ and $C = 32$). To verify this, set $D = \theta_e^2 + 1 - z_0$. At $b = \tau_x$, the left-hand side equals $\theta_e^2/\sqrt{2} + \tau_x(1 - z_0)$. If $\tau_x \ge 1/4$, this is at least $D/4$; if $0 \le \tau_x < 1/4$, then $\theta_e \ge 1/\sqrt{2} - 1/4 > 9/20$, so $\theta_e^2 > 1/5$, $1 - z_0 \le 2 < 10\,\theta_e^2$, and hence $D < 11\,\theta_e^2$, giving $\theta_e^2/\sqrt{2} > D/(11\sqrt{2}) > D/16$. Thus in both cases the value at $b = \tau_x$ is at least $D/16$, while the derivative in $b$ at $\tau_x$ satisfies $|\sqrt{2}\,\tau_x - z_0| \le \sqrt{2}\,\theta_e + (1 - z_0) \le 2\sqrt{D}$ (as $0 \le 1 - z_0 \le 2$). By convexity of the quadratic in $b$, $|b - \tau_x| \le |w'(x)|$, and Young's inequality $2|w'|\sqrt{D} \le D/32 + 32|w'|^2$, inequality \eqref{eq:surplus-pt} follows.
+
+Define the interior index set and local density lower bounds
+\[
+\mathcal{I} = \{ j \in \mathbb{Z}^2 : B_j(30) \subset \Omega \},
+\qquad
+m_j = \inf_{B_j(32)} \rho.
+\]
+
+\begin{lemma}\label{lem:flow}
+There exist absolute constants $c_1 > 0$ and $C > 0$ such that
+\begin{equation}\label{eq:flow-bound}
+u(B) \le C + \int_{\mathbb{R}^2} T : dN - c_1 \sum_{j \in \mathcal{I}} m_j D_j.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every edge $e \in \mathcal{E}_\Omega$ (including those with $b_e = 0$), we have $e \subset [-2, d + 2] \times \mathbb{R}$, so $\chi \equiv 1$ on all of $e$. By \eqref{eq:measures} and \eqref{eq:tensor-T}, the contribution of $e$ to $\int T : dN$ is
+\[
+\int_{e^*} \int_e \rho(z)\,\frac{b(z)^2 + 1/2}{\sqrt{2}}\,ds_e(z)\,ds_{e^*}(y_*).
+\]
+By \eqref{eq:flux} and \eqref{eq:conservation}, the corresponding term subtracted in $\sum_{e \in \mathcal{E}_\Omega} b_e \int_{e^* \cap \Omega} z_e\,ds_{e^*}$ is obtained by replacing the fraction above with $b(z) z_e(y_*) \mathbf{1}_{\Omega}(y_*)$ (which vanishes after integration over $z \in e$ whenever $b_e = 0$). Outside $\Omega$, the difference is nonnegative; edges outside $\mathcal{E}_\Omega$ also contribute nonnegatively to $\int T : dN$.
+
+Inside $\Omega$, we apply \eqref{eq:surplus-pt}. Whenever $y_* \in e^* \cap B_j(30)$, every $z \in e$ lies in $B_j(32)$ (since $|z - y_*| \le 1$), so the inner integral satisfies $\int_e \rho(z)\,ds_e(z) \ge a_e m_j$. For any fixed point $y_* \in \mathbb{R}^2$, an integer point $j = (j_1, j_2) \in \mathbb{Z}^2$ satisfies $y_* \in B_j(30)$ only if $|j_1 - y_{*,1}| \le 30$ and $|j_2 - y_{*,2}| \le 30$; each closed interval of length $60$ contains at most $61$ integers, so $y_*$ belongs to at most $61^2$ disks $B_j(30)$. Distributing the positive surplus term evenly over these overlapping disks yields a lower bound of $c_1 \sum_{j \in \mathcal{I}} m_j D_j$ with $c_1 = c_0 / 61^2$.
+
+It remains to bound the negative error term
+\[
+C \sum_{e \in \mathcal{E}_\Omega} \ell_e \int_e \rho(z)\,|w'(x)|^2\,ds_e(z).
+\]
+Split each edge $e \in \mathcal{E}_\Omega$ according to the unit-width vertical strips $S_k = [k - 1/2, k + 1/2] \times \mathbb{R}$ for integers $-2 \le k \le d + 2$. Inside $S_k$, \eqref{eq:w-bounds} gives $w(x) \asymp w(k)$, $\rho \le C / w(k)$, and $|w'(x)|^2 \le C w(k)^2 / r_k^2$. The support of $\rho$ in $S_k$ is covered by $O(w(k))$ unit squares. Applying \eqref{eq:local-mass} to bound the trace mass of $N$ in each unit square gives a contribution of at most
+\[
+C \cdot w(k) \cdot \frac{1}{w(k)} \cdot \frac{w(k)^2}{r_k^2} = C\,\frac{w(k)^2}{r_k^2} \le C r_k^{-6/5}.
+\]
+Summing over $-2 \le k \le d + 2$ yields an absolute constant bound, completing the proof of \eqref{eq:flow-bound}.
+\end{proof}
+
+\section{Absorption of the Weak Error and Uniform Summation}\label{sec:absorb}
+
+Since $Q(z) = |z|^2/2 + E(z)$ and the two-dimensional cofactor operator is linear, integrating by parts twice in the sense of distributions yields
+\begin{equation}\label{eq:ibp-T}
+\int_{\mathbb{R}^2} T : dN = \int_{\mathbb{R}^2} \tr T + \int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi,
+\qquad
+\phi = \partial_{yy} T_{xx} + \partial_{xx} T_{yy} - 2\partial_{xy} T_{xy}.
+\end{equation}
+Here $\phi \in C_c^1(\mathbb{R}^2)$ and $\int \phi = 0$ (which allows us to subtract $1/3$ from $E$). Substituting $y = w(x)\xi$ and noting that $\tr(I/2 + v \otimes v) = 2 + \xi^2 |w'(x)|^2$ and $\int g(\xi)\,d\xi = 1$, we compute
+\begin{equation}\label{eq:tr-T}
+\int_{\mathbb{R}^2} \tr T
+= \frac{1}{\sqrt{2}} \int_{\mathbb{R}} \chi(x)\left(2 + |w'(x)|^2 \int_{\mathbb{R}} \xi^2 g(\xi)\,d\xi\right) dx
+= \sqrt{2}\,d + O(1),
+\end{equation}
+because $\chi$ is supported in $[-3, d+3]$, equals $1$ on $[-2, d+2]$, and $\int_{\mathbb{R}} |w'(x)|^2\,dx \le C$.
+
+\begin{lemma}\label{lem:absorb}
+With $c_1 > 0$ as in Lemma~\ref{lem:flow}, there exists an absolute constant $C > 0$ such that
+\begin{equation}\label{eq:absorb-bound}
+\left|\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi\right|
+\le \frac{c_1}{2} \sum_{j \in \mathcal{I}} m_j D_j + C.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:weak}, it suffices to bound the sum over those $j = (k, l) \in \mathbb{Z}^2$ such that $B_j(4)$ intersects $\supp \phi$. For each such $j$, we have $-7 \le k \le d + 7$. Set $W = w(k)$ and $h_j = (1 - |l|/W)_+$; for each fixed $k$, there are at most $C W$ relevant lattice points $j$. By \eqref{eq:w-bounds}, on $B_j(32)$ we have $w \asymp W$, $|y| \le C W$, and $|\nabla \xi| \le C / W$, so there exists a fixed constant $C_* \ge 1$ such that
+\[
+\bigl|(1 - |\xi|)_+ - h_j\bigr| \le \frac{C_*}{W} \qquad \text{on } B_j(32).
+\]
+Furthermore, on $B_j(32)$, \eqref{eq:w-bounds} and the bound $w \le C r_x$ imply that the $i$-th derivatives of $w^{-1}$ are $O(W^{-1-i})$ and the $i$-th derivatives of $\xi$ and $v$ are $O(W^{-i})$ for $0 \le i \le 3$ (the uniform third-derivative bound for $v$ uses $|w^{(4)}| \le C w / r_x^4$, while $\nabla \phi$ itself involves derivatives of $w$ only up to order $3$). Where any positive-order derivative of $\chi$ is nonzero, $W$ is uniformly bounded. Differentiating \eqref{eq:tensor-T} two and three times and using $|g^{(i)}(\xi)| \le C(1 - |\xi|)_+^{6-i}$, we obtain on $B_j(4)$:
+\begin{equation}\label{eq:phi-bounds}
+\sup_{B_j(4)} |\phi| \le C W^{-3}\Bigl(h_j + \frac{C_*}{W}\Bigr)^4,
+\qquad
+\sup_{B_j(4)} |\nabla\phi| \le C W^{-4}\Bigl(h_j + \frac{C_*}{W}\Bigr)^3.
+\end{equation}
+
+We now sum the terms on the right-hand side of \eqref{eq:weak-est}:
+\begin{enumerate}
+\item \emph{Gradient terms.} Since $h_j \le 1$, each strip $k$ contains at most $C W$ relevant squares with $\sup_{B_j(4)} |\nabla\phi| \le C W^{-4}$. Their total contribution is at most
+\[
+C \sum_{-7 \le k \le d+7} W^{-3} \le C \sum_{-7 \le k \le d+7} r_k^{-6/5} \le C.
+\]
+
+\item \emph{Boundary terms ($j \notin \mathcal{I}$).} Because $\Omega = (x_L, x_R) \times \mathbb{R}$ is unbounded vertically, any relevant lattice point $j \notin \mathcal{I}$ must lie in the fixed-width end regions $k \in [-7, 30] \cup [d - 31, d + 7]$, where $W \asymp 1$. Both the number of such lattice points and the contribution $D_j^{1/4} \sup_{B_j(4)} |\phi|$ of each are uniformly bounded by an absolute constant.
+
+\item \emph{Interior terms ($j \in \mathcal{I}$) with $h_j \le 2C_*/W$.} By \eqref{eq:phi-bounds}, $\sup_{B_j(4)} |\phi| \le C W^{-7}$. Using $D_j \le C$ and summing over at most $C W$ squares per strip gives at most
+\[
+C \sum_{-7 \le k \le d+7} W^{-6} \le C.
+\]
+
+\item \emph{Interior terms ($j \in \mathcal{I}$) with $h_j > 2C_*/W$.} On all of $B_j(32)$ we have $(1 - |\xi|)_+ \ge h_j / 2$, so $m_j \ge c_2 h_j^6 / W$ for an absolute constant $c_2 > 0$. By \eqref{eq:phi-bounds}, $\sup_{B_j(4)} |\phi| \le C W^{-3} h_j^4$. Applying Young's inequality with exponents $4$ and $4/3$ yields
+\[
+C W^{-3} h_j^4 D_j^{1/4}
+\le \frac{c_1}{2}\,m_j D_j + C'\bigl(W^{-3} h_j^4\bigr)^{4/3}\Bigl(\frac{h_j^6}{W}\Bigr)^{-1/3}
+= \frac{c_1}{2}\,m_j D_j + C' W^{-11/3} h_j^{10/3}.
+\]
+Since $h_j \le 1$ and each vertical strip $k$ contains at most $C W$ such squares, the total remainder over all strips is at most
+\[
+C \sum_{-7 \le k \le d+7} W^{-8/3} \le C \sum_{-7 \le k \le d+7} r_k^{-16/15} \le C.
+\]
+\end{enumerate}
+Summing these four bounds establishes \eqref{eq:absorb-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Substituting \eqref{eq:ibp-T}, \eqref{eq:tr-T}, and \eqref{eq:absorb-bound} into Lemma~\ref{lem:flow} and dropping the remaining nonpositive term $-\frac{c_1}{2}\sum_{j \in \mathcal{I}} m_j D_j$ yields
+\[
+u(B) \le \sqrt{2}\,d + C.
+\]
+By the definition of $u(B)$, there exists a rectifiable curve $\gamma \subset X$ joining $A$ to $B$ with $\len(\gamma) \le \sqrt{2}\,|A - B| + (C + 1)$.
+\end{proof}
+
+\section{Sharpness of the Slope and Scope of the Hypotheses}\label{sec:remarks}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sharp}]
+Consider the locally finite unit disk covering $\mathcal{F}$ with centers at the lattice $\sqrt{2}\,\mathbb{Z}^2$. Call the center of each fundamental square of the lattice a \emph{node}. Two distinct disks in $\mathcal{F}$ intersect if and only if their centers are either endpoints of a lattice edge (forming a closed convex lens that contains the two nodes on either side of that edge) or opposite corners of a lattice square (in which case the disks are tangent at the shared node). Any three distinct lattice points at pairwise distance at most $2$ must contain a pair of opposite corners of a square, so every nonempty intersection of three disks is a single node. Consequently, after removing all nodes from $X$, the punctured lenses are pairwise disjoint and each is both open and closed in $X \setminus \{\text{nodes}\}$ (using local finiteness).
+
+For a positive integer $N$, take two nodes $A$ and $B$ with $B - A = (N\sqrt{2}, N\sqrt{2})$, so $|A - B| = 2N$. Let $\gamma \subset X$ be any rectifiable curve from $A$ to $B$. Whenever $\gamma$ reaches a new node distinct from the most recently visited node, the open sub-arc between the last departure from the previous node and this arrival contains no nodes and hence lies in a single lens. Thus the displacement between consecutive distinct nodes is one of $(\pm\sqrt{2}, 0)$ or $(0, \pm\sqrt{2})$, contributing at least $\sqrt{2}$ to $\len(\gamma)$. By rectifiability, only finitely many such steps occur. Since the $\ell^1$ distance between $A$ and $B$ is $2N\sqrt{2}$, at least $2N$ steps are required, giving $\len(\gamma) \ge 2N\sqrt{2} = \sqrt{2}\,|A - B|$. Equality is attained by alternating horizontal and vertical segments between adjacent nodes, each lying inside the corresponding convex lens.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:nonlf}]
+Let $\mathcal{F}$ consist of all closed unit disks centered at points $(x, y) \in \mathbb{R}^2$ with $x < -1$ or $x \ge 1$. This family covers $\mathbb{R}^2$. Every point $(0, y)$ on the vertical axis belongs to exactly one disk in $\mathcal{F}$, namely the disk centered at $(1, y)$. By contrast, every point in either open half-plane $\{x < 0\}$ or $\{x > 0\}$ belongs to infinitely many disks in $\mathcal{F}$. Hence $X = \mathbb{R}^2 \setminus \{x = 0\}$, which is the disjoint union of two open half-planes and admits no path in $X$ crossing the $y$-axis.
+\end{proof}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
