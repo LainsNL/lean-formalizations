@@ -2,20 +2,21 @@
 version: "v0.4"
 
 project:
-  name: "Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane"
+  name: "Paths in the Doubly Covered Region of a Countable Unit Disk Covering of the Plane"
   description: >-
     Unconditional Lean 4.36.0 / Mathlib v4.36.0 formalization resolving Gábor Fejes Tóth's
     doubly covered region problem (Oberwolfach Reports 8 (2011), Report 44/2011, Problem 11)
-    for locally finite coverings of the plane by closed unit disks (counted with multiplicity)
-    and general rectifiable paths inside the doubly covered region X. The headline theorem
-    FejesToth.main establishes an absolute constant K >= 0 such that any two points A, B in X
-    are joined by a continuous rectifiable curve in X of total variation at most
-    sqrt(2) * dist A B + K. Seven companion theorems from FejesToth.Remarks establish the
-    sharpness and attainability of the asymptotic slope sqrt(2) on the square lattice
-    sqrt(2) * Z^2 (Proposition 1.2) and construct an uncountable non-locally-finite covering
-    whose doubly covered region is disconnected (Proposition 1.3). All eight advertised
-    theorems are original results first presented by this project, with zero sorry and only
-    standard axioms [propext, Classical.choice, Quot.sound].
+    for arbitrary countable coverings of the plane by closed unit disks (counted with
+    multiplicity, with coincident centers allowed and no local finiteness hypothesis).
+    Challenge.lean advertises three original headline theorems first presented by this
+    project: FejesToth.countable_main (Theorem 1.1: absolute constant K >= 0 such that any
+    two points A, B in the doubly covered region X are joined by a continuous rectifiable
+    curve inside X of total variation at most sqrt(2) * dist A B + K),
+    FejesToth.finite_forbidden_bound (Theorem 1.3: uniform sharp sqrt(2) intrinsic-distance
+    bound on Y_F = R^2 \ bigcup_{i in F} S_i for every finite F), and
+    FejesToth.intrinsic_dist_limit (Theorem 1.4: exact equality d_X(A, B) = sup_n d_{Y_n}(A, B)
+    in [0, infinity]). All three theorems depend solely on standard axioms
+    [propext, Classical.choice, Quot.sound] with zero sorry and zero custom axioms.
   authors:
     - "LainsNL"
   license: "Apache-2.0"
@@ -27,17 +28,17 @@ classification:
   msc2020: ["52C15", "52C17", "49Q20", "68V20"]
 
 sources:
-  - title: "Paths in the Doubly Covered Region of a Unit Disk Covering of the Plane"
+  - title: "Paths in the Doubly Covered Region of a Countable Unit Disk Covering"
     authors:
       - "LainsNL"
     type: "original-proof"
     location: "projects/fejes-toth-doubly-covered/paper/doubly_covered_paths.pdf"
     relationship: "other"
     note: >-
-      First presentation and machine-checked proof of all eight advertised theorems in
-      Challenge.lean: FejesToth.main (Theorem 1.1), the square-lattice sharpness theorems
-      (Proposition 1.2), and the uncountable non-locally-finite counterexample theorems
-      (Proposition 1.3).
+      First presentation and machine-checked proof of all three advertised theorems in
+      Challenge.lean: FejesToth.countable_main (Theorem 1.1),
+      FejesToth.finite_forbidden_bound (Theorem 1.3), and
+      FejesToth.intrinsic_dist_limit (Theorem 1.4).
   - title: "Problem 11"
     authors:
       - "Gábor Fejes Tóth"
@@ -59,22 +60,32 @@ sources:
     location: "Studia Scientiarum Mathematicarum Hungarica 50 (2013), no. 4, 465-469"
     relationship: "background"
     note: >-
-      Prior upper bound of the form (pi/3 + sqrt(3)) * |A - B| + O(1) for locally finite
-      unit disk coverings. All eight advertised theorems in Challenge.lean establish new
-      proofs (lowering the slope to the sharp constant sqrt(2)) first presented by this project.
+      Prior upper bound (pi/3 + sqrt(3)) * |A - B| + O(1) for locally finite unit disk
+      coverings. All three advertised theorems in Challenge.lean establish new results
+      (sharp slope sqrt(2) and arbitrary countable coverings without local finiteness)
+      first presented by this project.
+  - title: "Un théorème sur les continus"
+    authors:
+      - "Wacław Sierpiński"
+    type: "article"
+    location: "Tôhoku Mathematical Journal 13 (1918), 300-303"
+    relationship: "background"
+    note: >-
+      Classical continuum partition theorem cited as background in the accompanying
+      manuscript's proof of the uncountable closure corollary (Corollary 11.1, paper-only).
 
 related_formalizations: []
 
 status:
   scope: >-
-    All eight advertised theorems in Challenge.lean—FejesToth.main (Theorem 1.1),
-    sqLattice_covers, sqLattice_locallyFinite, sqLattice_achieves_sqrt2, and
-    sqLattice_path_lower_bound (Proposition 1.2), and non_locally_finite_counterexample,
-    nonLF_uncountable, and nonLF_not_locallyFinite (Proposition 1.3)—are completely
-    formalized in Lean 4.36.0 with Mathlib v4.36.0, zero sorry, zero admit, zero custom
-    axioms, zero opaque, and zero native_decide. The formalization permits paths anywhere
-    in the doubly covered region (not restricted to the Voronoi skeleton) and assumes local
-    finiteness of the closed unit disk cover.
+    All three advertised theorems in Challenge.lean—FejesToth.countable_main (Theorem 1.1),
+    FejesToth.finite_forbidden_bound (Theorem 1.3), and FejesToth.intrinsic_dist_limit
+    (Theorem 1.4)—are completely formalized in Lean 4.36.0 with Mathlib v4.36.0 across 45
+    modules, with zero sorry, zero admit, zero custom axioms, zero opaque, and zero
+    native_decide. The locally finite theorem FejesToth.main and auxiliary lattice/counterexample
+    results in FejesToth.Remarks also compile as part of FejesToth. The manuscript's Section 11
+    examples (Propositions 1.2, 1.5, and 1.6 in the countable setting) and uncountable closure
+    corollary (Corollary 11.1) are paper-only and outside Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -89,83 +100,61 @@ automation:
         wall_time: "multi-round iterative proof development and formalization"
         spend_usd: "subscription-based"
         hardware: "local machine"
-      prompting_notes: "Voronoi/Delaunay dual-potential method with finite-geometry rectangle flux estimates, variable-width signed flow (alpha = 2/5), degree-6 (C^5) smooth cutoff profile, and combined divergence pairing."
+      prompting_notes: "Finite-forbidden-piece exhaustion, cap-detour tail surgery, truncated intrinsic-distance relative continuity, planar separation, and rescaled auxiliary-site variable-width Voronoi flow."
   spend_usd: "subscription-based"
   notes: "All advertised proofs depend only on [propext, Classical.choice, Quot.sound] with zero custom axioms and zero native_decide."
 
 fidelity:
   divergences: >-
-    The Lean formalization proves the exact same headline statements as the accompanying
-    manuscripts (Theorem 1.1, Proposition 1.2, and Proposition 1.3), with four intentional
-    structural differences in internal proof organization: (1) MainStatement allows K >= 0
-    (and constructs a positive explicit K), whereas the paper writes K > 0; (2) the paper
-    uses a strict-cutoff threshold d >= 100 and local clipped energy lambda(8I) paired with
-    macro D_j = sigma(B_j(30)), whereas Lean uses 100 < d (with the coarse bound covering
-    d <= 100) and whole-edge macro energies macroD'/macroLambda' closed via 81-class and
-    66^2 = 4356 overlap bounds; (3) the paper separates Sections 5-7 (cubic field H,
-    variable-width flow, and distributional integration by parts for T), whereas Lean merges
-    the divergence pairing into a single combined field (with a 45-degree rotated cubic field);
-    (4) SmoothProfileDeg6.lean uses the degree-6 cutoff (1 - xi^2)_+^6 and proves ContDiff R 5
-    regularity (strictly stronger than the C^3 regularity needed for integration by parts).
+    The Lean formalization proves the exact same statements as Theorems 1.1, 1.3, and 1.4
+    in the accompanying manuscripts, with four intentional organizational differences:
+    (1) indexing is 0-based (Finset.range n deletes S_0, ..., S_{n-1}) rather than 1-based,
+    and existence allows K >= 0 (C >= 0) rather than strict positivity (equivalent by
+    increasing the constant); (2) Section 2 coarse detour constants differ (40000 and 2304
+    in Lean vs 14549 and 1152 in the paper), and Lean proves planar separation via minimal
+    compact connected blockers and spherical/radial paths rather than hexagonal Jordan
+    separation; (3) Sections 6-10 in the paper run one unified variable-width flow directly
+    on the rescaled domain with clipped local energies, whereas Lean transfers the locally
+    finite flow framework parametrically through CountableAuxSites, CountableStage1Local,
+    and CountableStage1Transfer (using macroD'/macroLambda', 81-class and 66^2 = 4356
+    overlap bounds, and a ContDiff R 5 degree-6 cutoff profile); (4) Section 11 examples
+    (Propositions 1.2, 1.5, 1.6 in the countable setting) and Corollary 11.1 (uncountable
+    closure) are paper-only (FejesToth.Remarks formalizes the locally finite lattice
+    sharpness and an uncountable non-locally-finite counterexample).
 
 review:
   status: "self-assessed"
   reviewers:
     - "LainsNL"
   notes: >-
-    Verified locally with lake build (7364/7364 jobs, zero sorry in FejesToth and Solution),
-    #print axioms on all eight advertised theorems ([propext, Classical.choice, Quot.sound]),
-    leanexport Challenge/Solution AST comparison (8/8 theorems alpha-equivalent; mkPlane,
-    sqLattice, and sqNode differ only in the deduplicated Nat.AtLeastTwo (1 + 1) proof
-    constant name FejesToth.MainStatement._proof_1 vs FejesToth.Remarks.mkPlane._proof_1),
-    nanoda_bin (strict permitted axioms, exit 0), con-ron --verified (48,583 decls, exit 0),
-    con-leche --verified (48,583 decls, exit 0), leanchecker (exit 0), leanchecker-paranoid
-    (exit 0), Lean Kernel.Environment.replay (2,274 FejesToth/Solution constants, PASS), and
+    Verified locally with lake build (7388/7388 jobs, zero sorry in FejesToth and Solution),
+    standalone single-file Challenge.lean compile (lean -o with external-package-only
+    LEAN_PATH, exit 0), #print axioms on all three advertised theorems
+    ([propext, Classical.choice, Quot.sound]), leanexport Challenge/Solution AST comparison
+    (14/14 FejesToth.* constants match identically, including CountableMainStatement._proof_1
+    with identical proof body, def.all, safety, hints, and binderInfo), leanchecker (exit 0),
+    leanchecker-paranoid (exit 0), nanoda_bin (strict permitted axioms, exit 0), con-ron
+    --verified (50,845 decls, exit 0), con-leche --verified (50,845 decls, exit 0), and
     scripts/check-lean-sources.py (exit 0). Ruby schema validation, licensee Apache-2.0 check,
     lean4lean, and bwrap-sandboxed lake comparator run in Linux CI.
 
 alignment:
   namespace: "FejesToth"
   statements:
-    - source: "Theorem 1.1: unconditional sqrt(2) * |A - B| + K path-length bound in X"
-      lean: "FejesToth.main"
+    - source: "Theorem 1.1: unconditional sqrt(2) * |A - B| + K path-length bound in X for countable coverings"
+      lean: "FejesToth.countable_main"
       module: "Solution"
       status: "proved"
-      note: "Unconditional proof of FejesToth.MainStatement.{u} with explicit absolute constant K."
-    - source: "Proposition 1.2 (covering): sqrt(2) * Z^2 closed unit disks cover R^2"
-      lean: "FejesToth.Remarks.sqLattice_covers"
+      note: "Combines finite_forbidden_bound and intrinsic_dist_limit with K = C + 1."
+    - source: "Theorem 1.3: uniform sharp sqrt(2) bound on Y_F for all finite forbidden sets F"
+      lean: "FejesToth.finite_forbidden_bound"
       module: "Solution"
       status: "proved"
-      note: "Every point in the plane lies in a closed unit disk centered at sqrt(2) * Z^2."
-    - source: "Proposition 1.2 (local finiteness): sqrt(2) * Z^2 unit disk family is locally finite"
-      lean: "FejesToth.Remarks.sqLattice_locallyFinite"
+      note: "Uniform constant C quantified before p, F, P, and Q."
+    - source: "Theorem 1.4: intrinsic distance limit d_X(A, B) = sup_n d_{Y_n}(A, B) in [0, infinity]"
+      lean: "FejesToth.intrinsic_dist_limit"
       module: "Solution"
       status: "proved"
-      note: "Certifies local finiteness of the extremal square-lattice covering."
-    - source: "Proposition 1.2 (attainability): slope sqrt(2) is attained on sqrt(2) * Z^2"
-      lean: "FejesToth.Remarks.sqLattice_achieves_sqrt2"
-      module: "Solution"
-      status: "proved"
-      note: "For every N : Nat, dist = 2N and a staircase path in X achieves variation <= sqrt(2) * dist."
-    - source: "Proposition 1.2 (lower bound): slope sqrt(2) cannot be lowered on sqrt(2) * Z^2"
-      lean: "FejesToth.Remarks.sqLattice_path_lower_bound"
-      module: "Solution"
-      status: "proved"
-      note: "Every continuous path in X from sqNode (0, 0) to sqNode (N, N) has variation >= sqrt(2) * dist."
-    - source: "Proposition 1.3 (disconnectedness): non-locally-finite cover with disconnected X"
-      lean: "FejesToth.Remarks.non_locally_finite_counterexample"
-      module: "Solution"
-      status: "proved"
-      note: "Covers R^2, has twice x <-> x 0 != 0, and admits no path in X across x 0 = 0."
-    - source: "Proposition 1.3 (uncountability): index set of counterexample is uncountable"
-      lean: "FejesToth.Remarks.nonLF_uncountable"
-      module: "Solution"
-      status: "proved"
-      note: "Proved directly via nested closed intervals."
-    - source: "Proposition 1.3 (non-local finiteness): counterexample fails LocallyFinite"
-      lean: "FejesToth.Remarks.nonLF_not_locallyFinite"
-      module: "Solution"
-      status: "proved"
-      note: "Explicit convergent sequence of distinct disk centers near (1, 0)."
+      note: "Proved in ENNReal without assuming finiteness of d_X(A, B) in advance."
 
 acknowledgements: "Lean 4, Mathlib, the Palomar Registry, Gábor Fejes Tóth (2011), and Edgardo Roldán-Pensado (2013)."

@@ -33,5 +33,17 @@ public import FejesToth.VoronoiDelaunay
 public import FejesToth.VoronoiEdges
 public import FejesToth.VoronoiFinite
 public import FejesToth.WeightedAreaBound
+public import FejesToth.CountableReference
+public import FejesToth.CountablePath
+public import FejesToth.CountableVoronoi
+public import FejesToth.CountableSeparation
+public import FejesToth.CountableCones
+public import FejesToth.CountableCaps
+public import FejesToth.CountableAuxSites
+public import FejesToth.CountableIntrinsicLimit
+public import FejesToth.CountableLocalBounds
+public import FejesToth.CountableFlowTransfer
+public import FejesToth.CountableFiniteBound
+public import FejesToth.CountableMain
 
 @[expose] public section

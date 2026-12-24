@@ -2,14 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "FejesToth.main",
-    "FejesToth.Remarks.sqLattice_covers",
-    "FejesToth.Remarks.sqLattice_locallyFinite",
-    "FejesToth.Remarks.sqLattice_achieves_sqrt2",
-    "FejesToth.Remarks.sqLattice_path_lower_bound",
-    "FejesToth.Remarks.non_locally_finite_counterexample",
-    "FejesToth.Remarks.nonLF_uncountable",
-    "FejesToth.Remarks.nonLF_not_locallyFinite"
+    "FejesToth.countable_main",
+    "FejesToth.finite_forbidden_bound",
+    "FejesToth.intrinsic_dist_limit"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],

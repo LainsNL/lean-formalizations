@@ -6,7 +6,7 @@
 \usepackage{amsmath,amsthm,amssymb,mathtools}
 \usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc}
+\usetikzlibrary{arrows.meta,calc,patterns}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -14,15 +14,22 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={平面单位圆盘覆盖的二重覆盖区中的路径},
+  pdftitle={可数单位圆盘覆盖的二重覆盖区中的路径},
   pdfauthor={LainsNL}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small 平面单位圆盘覆盖的二重覆盖区中的路径}
+\fancyhead[L]{\small 可数单位圆盘覆盖的二重覆盖区中的路径}
 \fancyhead[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
 
 \numberwithin{equation}{section}
 
@@ -40,6 +47,9 @@
 
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{定义}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
 
 \makeatletter
 \renewenvironment{proof}[1][\proofname]{\par
@@ -59,746 +69,1677 @@
 
 \DeclareMathOperator{\len}{len}
 \DeclareMathOperator{\dist}{dist}
-\DeclareMathOperator{\cof}{cof}
-\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\Area}{Area}
 \DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator{\cof}{cof}
 \DeclareMathOperator{\tr}{tr}
-\DeclareMathOperator{\dive}{div}
+\DeclareMathOperator{\Div}{div}
 \DeclareMathOperator{\midpt}{mid}
+\DeclareMathOperator{\Int}{int}
+\DeclareMathOperator{\cl}{cl}
 
-\title{\vspace{-1.2em}\textbf{平面单位圆盘覆盖的二重覆盖区中的路径}\vspace{-0.6em}}
+\title{可数单位圆盘覆盖的二重覆盖区中的路径}
 \author{LainsNL}
 \date{}
 
 \begin{document}
-
 \maketitle
 \thispagestyle{plain}
 
 \begin{abstract}
-设 $\mathcal F$ 是平面 $\mathbb R^2$ 的一族局部有限的闭单位圆盘，覆盖全平面，并记 $X=D_2(\mathcal F)$ 为至少属于 $\mathcal F$ 中两个圆盘的点集。我们证明：存在绝对常数 $K>0$，使得对任意这样的覆盖族 $\mathcal F$ 以及任意两点 $A,B\in X$，均存在一条完全位于 $X$ 内的可求长曲线 $\gamma$ 连接 $A$ 与 $B$，且满足
-\[
-\len(\gamma)\le \sqrt{2}\,|A-B|+K.
-\]
-渐近斜率 $\sqrt2$ 为最优常数；此外，若去掉局部有限性假设，存在使二重覆盖区不连通的覆盖族。证明以 $X$ 中的内在距离为测试函数，配合由同一变宽剖面分别构造的有符号 Voronoi 流与紧支对称张量：流的二次上界将路径长度控制为“主项 $\sqrt2\,|A-B|$ $+$ 弱误差 $-$ 非负余量”，其中余量同时度量 Voronoi 边偏离理想方向与内在距离沿边增长不足。当局部余量较小时，有限矩形通量论证迫使局部共圆多边形总面积受控；将其与分片三次向量场给出的弱误差估计相结合，即可借 Young 不等式将弱误差吸收进非负余量中，仅留下一个独立的绝对加性常数。
+设 $\mathcal{F} = \{D_i\}_{i=1}^\infty$ 是欧氏平面 $\mathbb{R}^2$ 的任意一个由闭单位圆盘组成的可数覆盖，按指标计重（因此允许圆心重合），且不作任何局部有限性假设。记 $X = D_2(\mathcal{F})$ 为其二重覆盖区，即至少属于 $\mathcal{F}$ 中两个不同指标圆盘的点集。我们证明：存在绝对常数 $K > 0$（与覆盖族 $\mathcal{F}$ 及端点均无关），使得对任意两点 $A, B \in X$，均存在一条连续可求长曲线连接 $A$ 与 $B$，其像完全包含于 $X$ 内，且欧氏长度至多为 $\sqrt{2}\,|A - B| + K$。乘性常数 $\sqrt{2}$ 是最优的，且加性项 $K$ 必不可少（事实上 $K \ge 2$）。主要困难在于 $X$ 未必闭，将 $\overline{X}$ 中的曲线局部微扰回 $X$ 的做法会失效。为此，我们逐次排除有限多个单覆盖片：一方面借助变宽 Voronoi 流，在所有这些中间区域上建立带最优斜率 $\sqrt{2}$ 的一致线性上界；另一方面通过公共时间区间上的尾部手术、截断内在距离的相对连续性以及平面分离论证，证明 $X$ 中的内在距离等于这些中间区域内在距离的单调极限。
 \end{abstract}
-
-\medskip
-\noindent\textbf{关键词：} 单位圆盘覆盖；二重覆盖区；最短路径；Voronoi 图；Delaunay 剖分；分部积分
-
-\medskip
-\noindent\textbf{MSC 2020：} 52C15, 52C17, 49Q20
 
 \section{引言与主要结果}\label{sec:intro}
 
-设 $\mathcal F$ 是欧氏平面 $\mathbb R^2$ 中的一族闭单位圆盘。如果每个点 $z\in\mathbb R^2$ 都至少属于 $\mathcal F$ 中的一个圆盘，则称 $\mathcal F$ 是平面的一个（闭单位圆盘）覆盖。称 $\mathcal F$ 是\textbf{局部有限的}，是指 $\mathbb R^2$ 的每个紧子集仅与 $\mathcal F$ 中的有限个圆盘相交。我们以原有重数统计覆盖次数，定义二重覆盖区为
+全文中 $\mathbb{R}^2$ 赋予欧氏范数 $|\cdot|$；对 $p \in \mathbb{R}^2$ 与 $r > 0$，记 $B(p, r) := \{x \in \mathbb{R}^2 : |x - p| < r\}$ 及 $\overline{B}(p, r) := \{x \in \mathbb{R}^2 : |x - p| \le r\}$。记 $\mathbb{N} := \{1, 2, \dots\}$。所谓 $\mathbb{R}^2$ 的一个\emph{可数单位圆盘覆盖}，是指一列闭单位圆盘 $\mathcal{F} = \{D_i\}_{i=1}^\infty$，其中 $D_i = \overline{B}(p_i, 1)$（$p_i \in \mathbb{R}^2$），满足 $\bigcup_{i=1}^\infty D_i = \mathbb{R}^2$。圆盘按其指标 $i \in \mathbb{N}$ 计重（因此允许出现 $i \neq j$ 而 $p_i = p_j$ 的重合圆心），且不施加任何局部有限性假设。覆盖族 $\mathcal{F}$ 的\emph{二重覆盖区}定义为
 \[
-X=D_2(\mathcal F)=\bigl\{z\in\mathbb R^2:\ z\text{ 至少属于 }\mathcal F\text{ 中的两个圆盘}\bigr\}.
+X = D_2(\mathcal{F}) := \bigl\{x \in \mathbb{R}^2 : \exists\, i, j \in \mathbb{N} \text{ 使得 } i \neq j \text{ 且 } x \in D_i \cap D_j\bigr\}.
 \]
-Fejes T\'oth 在 2011 年 Oberwolfach 离散几何会议的问题集 \cite{FejesToth2011} 中提出了二重覆盖区内路径长度的问题。Rold\'an-Pensado \cite{RoldanPensado2013} 在局部有限情形下考察了该问题，其定理 1 给出连接 $X$ 中相距 $d$ 的两点的 $X$ 内路径长度上界 $(\pi/3+\sqrt3)d+O(1)$。
+对于子集 $Z \subseteq \mathbb{R}^2$，所谓 $Z$ 中的一条\emph{曲线}，是指连续映射 $\gamma : [0, 1] \to \mathbb{R}^2$，其像 $\gamma([0, 1])$ 包含于 $Z$（允许曲线经过确实属于 $Z$ 的边界点）。其欧氏长度定义为
+\[
+\len(\gamma) := \sup\Bigl\{\sum_{k=1}^m |\gamma(t_k) - \gamma(t_{k-1})| : m \ge 1,\; 0 = t_0 < t_1 < \dots < t_m = 1\Bigr\} \in [0, \infty],
+\]
+若 $\len(\gamma) < \infty$，则称 $\gamma$ 是\emph{可求长的}。对任意子集 $Z \subseteq \mathbb{R}^2$ 及任意 $A, B \in Z$，\emph{内在路径距离} $d_Z(A, B) \in [0, \infty]$ 定义为所有满足 $\gamma(0) = A$、$\gamma(1) = B$ 且 $\gamma([0, 1]) \subseteq Z$ 的可求长曲线 $\gamma : [0, 1] \to \mathbb{R}^2$ 的长度 $\len(\gamma)$ 的下确界；若不存在这样的曲线，则约定 $d_Z(A, B) := +\infty$。
 
-本文在局部有限覆盖与允许路径在 $X$ 内自由穿行（不必局限于 Voronoi 骨架）的设定下，证明以下带绝对加性常数的线性上界定理。除特别说明外，全文字母 $C,c_0,c_1,c_2$ 均表示与覆盖族 $\mathcal F$ 及端点 $A,B$ 无关的绝对正常数，其中 $C$ 的数值可随行变化。
+2011 年，G.~Fejes T\'oth~\cite[Problem~11]{FejesToth2011} 提问：平面单位圆盘覆盖的二重覆盖区内，连接给定两点的路径可以有多短？对于局部有限覆盖，E.~Rold\'an-Pensado~\cite[Theorem~1]{RoldanPensado2013} 证明了形如 $(\pi/3 + \sqrt{3})\,|A - B| + O(1)$ 的上界。本文的主要结果确定了最优乘性常数 $\sqrt{2}$，并将该上界推广至不要求局部有限的任意可数覆盖（此时 $X$ 未必为闭集）。
 
 \begin{theorem}\label{thm:main}
-存在绝对常数 $K>0$，使得对平面 $\mathbb R^2$ 的任意局部有限闭单位圆盘覆盖 $\mathcal F$，以及二重覆盖区 $X=D_2(\mathcal F)$ 中的任意两点 $A,B$，均存在一条连接 $A$ 与 $B$ 的可求长曲线 $\gamma\subset X$，满足
+存在绝对常数 $K > 0$，使得对平面 $\mathbb{R}^2$ 的任意可数闭单位圆盘覆盖 $\mathcal{F} = \{D_i\}_{i=1}^\infty$（按指标计重，不要求局部有限）以及 $X = D_2(\mathcal{F})$ 中的任意两点 $A, B$，均存在一条连接 $A$ 与 $B$ 的连续可求长曲线 $\gamma : [0, 1] \to \mathbb{R}^2$，其像包含于 $X$ 内，且满足
 \[
-\len(\gamma)\le \sqrt{2}\,|A-B|+K.
+\len(\gamma) \le \sqrt{2}\,|A - B| + K.
 \]
 \end{theorem}
 
-定理 \ref{thm:main} 中的渐近斜率 $\sqrt2$ 不可改进。此外，局部有限性假设在问题表述中起实质作用。我们将这两个事实作为命题记录在下面，并在第 \ref{sec:remarks} 节给出完整证明。
+定理~\ref{thm:main} 既不假设 $X$ 是闭集，也不先验地假设 $X$ 道路连通、$d_X(A, B)$ 有限或存在最短曲线。注意到 $\mathbb{R}^2$ 的任意局部有限闭单位圆盘覆盖自动至多可数，因为每个闭圆盘 $\overline{B}(0, n)$（$n \in \mathbb{N}$）只与族中有限个成员相交，而 $\mathbb{R}^2 = \bigcup_{n=1}^\infty \overline{B}(0, n)$。（有限族不可能覆盖 $\mathbb{R}^2$。）因此定理~\ref{thm:main} 严格包含了局部有限情形。
+
+为了理解为何不能简单地用局部有限覆盖逼近 $\mathcal{F}$、在闭包 $\overline{X}$ 中取极限曲线再将其微微扰动回 $X$，考察下面的直径狭缝例子（其证明见第~\ref{sec:examples} 节）。
+
+\begin{proposition}\label{prop:slit}
+设 $J := \{0\} \times [-1, 1]$，并考虑由圆心两两不同的闭单位圆盘组成的可数覆盖
+\[
+\mathcal{F} := \{\overline{B}(0, 1)\} \cup \bigl\{\overline{B}(q, 1) : q \in \mathbb{Q}^2,\; \dist(q, J) > 1\bigr\}.
+\]
+则 $X = \mathbb{R}^2 \setminus J$（从而 $X$ 为开集、不闭，且 $\overline{X} = \mathbb{R}^2$）。对每个 $\varepsilon > 0$，点 $A_\varepsilon = (-\varepsilon, 0)$ 与 $B_\varepsilon = (\varepsilon, 0)$ 均属于 $X$，欧氏距离为 $2\varepsilon$，而
+\[
+d_X(A_\varepsilon, B_\varepsilon) = 2\sqrt{1 + \varepsilon^2},
+\]
+并且每条像包含于 $X$ 内、连接 $A_\varepsilon$ 与 $B_\varepsilon$ 的连续曲线长度都严格大于 $2\sqrt{1 + \varepsilon^2}$。特别地，定义 $d_X(A_\varepsilon, B_\varepsilon)$ 的下确界无法取到，从 $\overline{X}$ 向 $X$ 的局部微扰失效，并且任意形如 $d_X(A, B) \le \alpha\,|A - B| + K$（无论 $\alpha$ 取何有限值）的一致上界都必有 $K \ge 2$。
+\end{proposition}
+
+我们不对覆盖族 $\mathcal{F}$ 本身作截断，而是保留整个覆盖族，逐个禁用单覆盖片。对每个 $i \in \mathbb{N}$，定义\emph{单覆盖片}
+\[
+S_i := D_i \setminus \bigcup_{k \neq i} D_k, \qquad S := \mathbb{R}^2 \setminus X = \bigsqcup_{i=1}^\infty S_i.
+\]
+对任意有限子集 $F \subset \mathbb{N}$，置
+\[
+Y_F := \mathbb{R}^2 \setminus \bigcup_{i \in F} S_i, \qquad Y_n := Y_{\{1, \dots, n\}}.
+\]
+于是 $Y_1 \supseteq Y_2 \supseteq \dots \supseteq \bigcap_{n=1}^\infty Y_n = X$。证明自然分解为两个相互独立的主要结果：第一个结果在所有有限禁用域 $Y_F$ 上建立带最优斜率 $\sqrt{2}$ 的一致上界；第二个结果证明真实区域 $X$ 中的内在距离等于 $Y_n$ 中内在距离的单调极限。
+
+\begin{theorem}\label{thm:finite-bound}
+存在绝对常数 $C > 0$，使得对平面 $\mathbb{R}^2$ 的任意可数闭单位圆盘覆盖 $\mathcal{F} = \{D_i\}_{i=1}^\infty$、任意有限指标集 $F \subset \mathbb{N}$ 以及任意 $P, Q \in Y_F$，都有
+\[
+d_{Y_F}(P, Q) \le \sqrt{2}\,|P - Q| + C.
+\]
+\end{theorem}
+
+定理~\ref{thm:finite-bound} 中的单一常数 $C$ 与 $\mathcal{F}$、$F$、$P$ 及 $Q$ 均无关。若要求对所有可数覆盖 $\mathcal{F}$ 与所有有限集 $F \subset \mathbb{N}$ 成立带统一加性常数 $C$ 的上界，则斜率不能小于 $\sqrt{2}$（由命题~\ref{prop:sharp} 可知）。
+
+\begin{theorem}\label{thm:limit}
+对平面 $\mathbb{R}^2$ 的任意可数闭单位圆盘覆盖 $\mathcal{F} = \{D_i\}_{i=1}^\infty$ 以及任意 $A, B \in X$，在 $[0, \infty]$ 中都有
+\[
+d_X(A, B) = \sup_{n \ge 1} d_{Y_n}(A, B).
+\]
+\end{theorem}
+
+\begin{proof}[由定理~\ref{thm:finite-bound} 与定理~\ref{thm:limit} 证明定理~\ref{thm:main}]
+设 $C > 0$ 为定理~\ref{thm:finite-bound} 中的绝对常数，令 $K := C + 1$。给定任意可数覆盖 $\mathcal{F}$ 与任意 $A, B \in X$，对每个 $n \ge 1$ 都有 $A, B \in Y_n$。对 $F = \{1, \dots, n\}$ 应用定理~\ref{thm:finite-bound} 并对 $n \ge 1$ 取上确界，再由定理~\ref{thm:limit} 得
+\[
+d_X(A, B) = \sup_{n \ge 1} d_{Y_n}(A, B) \le \sqrt{2}\,|A - B| + C < \sqrt{2}\,|A - B| + K.
+\]
+由下确界 $d_X(A, B)$ 的定义，存在一条连续可求长曲线 $\gamma : [0, 1] \to \mathbb{R}^2$，满足 $\gamma(0) = A$、$\gamma(1) = B$、$\gamma([0, 1]) \subseteq X$ 且 $\len(\gamma) \le \sqrt{2}\,|A - B| + K$。（若 $A = B$，常值曲线 $\gamma \equiv A$ 满足 $\gamma([0, 1]) \subseteq X$ 且 $\len(\gamma) = 0 \le K$。）
+\end{proof}
+
+我们同时记录斜率 $\sqrt{2}$ 的最优性，以及可数性假设不能直接删去的事实（两者均在第~\ref{sec:examples} 节证明）。
 
 \begin{proposition}\label{prop:sharp}
-在定理 \ref{thm:main} 中，斜率 $\sqrt2$ 不能替换为任何严格小于 $\sqrt2$ 的常数。更准确地说，存在局部有限闭单位圆盘覆盖 $\mathcal F$（例如由格点 $\sqrt2\,\mathbb Z^2$ 为圆心的单位圆盘族）以及 $X=D_2(\mathcal F)$ 中的点列 $(A_N,B_N)$，满足 $|A_N-B_N|\to\infty$，且连接 $A_N$ 与 $B_N$ 的任意 $X$ 内可求长曲线 $\gamma$ 均有
-\[
-\len(\gamma)\ge \sqrt2\,|A_N-B_N|,
-\]
-同时该下界可以取到。
+对于以正方格点 $\sqrt{2}\,\mathbb{Z}^2$ 为圆心的可数（局部有限）单位圆盘覆盖以及任意正整数 $N \ge 1$，存在点 $A, B \in X$ 满足 $B - A = (N\sqrt{2}, N\sqrt{2})$（从而 $|A - B| = 2N$），使得每条像包含于 $X$ 内、连接 $A$ 与 $B$ 的可求长曲线都满足 $\len(\gamma) \ge \sqrt{2}\,|A - B|$，且等号可以取到。特别地，对任意常数 $K$ 与任意 $\alpha < \sqrt{2}$，形如 $d_X(A, B) \le \alpha\,|A - B| + K$ 的上界均不成立。
 \end{proposition}
 
 \begin{proposition}\label{prop:nonlf}
-若去掉局部有限性假设，允许取任意（不可数）闭单位圆盘族覆盖全平面，则存在覆盖族 $\mathcal F$，使得 $D_2(\mathcal F)$ 为两个互不相交的开半平面之并，因而不存在连接两侧任意两点的 $D_2(\mathcal F)$ 内路径。
+存在由闭单位圆盘组成的不可数覆盖 $\mathcal{F}$，使得其二重覆盖区 $X$ 不连通，且包含位于不同道路连通分支中的两点。
 \end{proposition}
 
-\paragraph{证明思路。}
-先利用弦与圆弧的初等构造建立 $X$ 内两点间的粗略线性连接上界（第 \ref{sec:coarse} 节），从而定义有限的内在距离函数 $u$；$u$ 在每个含于 $X$ 的凸集上（特别地在每条 Voronoi 边上）为 $1$-Lipschitz，将问题归结为证明 $u(B)\le \sqrt2\,|A-B|+C$。经刚体运动令 $A=(0,0)$、$B=(d,0)$ 后，若构造一族从左至右的单位总流量有符号 Voronoi 流，其理想方向为 $\pm 45^\circ$（即切向量水平分量 $\tau_x=1/\sqrt2$），设 $z_e=\partial_\tau u\in[-1,1]$ 为 $u$ 沿 Voronoi 边的几乎处处导数，则等宽情形下与第 \ref{sec:flow} 节张量 $I/2+v\otimes v$ 对应的二次比较满足恒等式
-\begin{equation}\label{eq:equal-width}
-\frac{\tau_x^2+1/2}{\sqrt2}-\tau_x z_e
-=\frac{(\tau_x-1/\sqrt2)^2}{\sqrt2}+\tau_x(1-z_e).
-\end{equation}
-这一恒等式同时揭示了证明的三个关键：其一，当 $\tau_x=1/\sqrt2$ 且 $z_e=1$ 时上式为零，说明主项系数正是 $\sqrt2$；其二，右端保留两项显式非负余量，分别度量方向偏差 $\theta_e=|\tau_x-1/\sqrt2|$ 与沿边增长亏损 $1-z_e$；其三，为将左端张量主项与 $\sqrt2\,d$ 比较，必须控制 Delaunay 共圆多边形 $P_c$ 上分片二次余项函数 $E=Q-|z|^2/2$ 与其满半径值 $1/3$ 的弱偏差，而当局部余量较小时，这正转化为限制 $P_c$ 的面积加权亏损 $\sum |P_c|(1-R_c^2)$。
+\noindent\textbf{论文结构。}
+第~\ref{sec:coarse} 节建立共用的几何基础：每个单覆盖片 $S_i$ 的至多双球覆盖、窗口有限性原理、基于最近点投影的凸帽绕行引理，以及一致线性粗上界 $d_{Y_F}(P, Q) \le C_1(|P - Q| + 1)$。
 
-整体机制概括为“主项 $+$ 弱误差 $-$ 余量”：余量大时直接抵消误差；余量小时几何刚性迫使共圆多边形面积亏损变小，误差亦随之变小。具体分三步推进：
-\begin{enumerate}
-  \item 第 \ref{sec:dual} 节引入分片仿射凸势函数 $V,Q$、插值误差 $E=Q-|z|^2/2$ 及无顶点原子的余子式测度 $M,N$，并建立迹测度的局部质量估计。
-  \item 第 \ref{sec:local} 节借助有限矩形通量论证证明局部引理（引理 \ref{lem:local}）：对每个 $j\in\mathbb Z^2$，球 $B_j(3)$ 内以 $1-R_c^2$ 加权的共圆多边形面积和受控于 $C D_j^{1/4}$（从而对任意 $\varepsilon\in(0,1)$，满足 $R_c\le 1-\varepsilon$ 的总面积为 $O_\varepsilon(D_j^{1/4})$）。
-  \item 第 \ref{sec:weak}--\ref{sec:absorb} 节先以有界分片三次向量场 $H$ 对 $E$ 分部积分得弱误差估计（引理 \ref{lem:weak}）；再由同一变宽剖面构造对称张量 $T$ 与有符号流，界得 $u(B)\le C+\int T:dN-c_1\sum_{j\in\mathcal I}m_jD_j$（引理 \ref{lem:flow}，允许 $m_j=0$）；最后用 Young 不等式将弱误差吸收进非负余量，仅留下独立绝对加性常数（引理 \ref{lem:absorb}），完成定理 \ref{thm:main} 的证明。
-\end{enumerate}
+其余部分分为两个独立板块。第~\ref{sec:surgery}--\ref{sec:separation} 节仅依赖第~\ref{sec:coarse} 节证明距离极限等式（定理~\ref{thm:limit}）。这里有一个关键区别：我们并不试图把第~\ref{sec:surgery} 节得到的极限曲线本身修补成 $X$ 中的合法路径；相反，该极限曲线（其在 $S$ 中停留时间为零）仅用于找到一个被其像避开的截断内在距离 $u_T$ 的水平值 $t$（第~\ref{sec:cones} 节），随后借助六边形格网 Jordan 分离与 Sierpi\'nski 连续统划分定理反证排除任何距离缺口（第~\ref{sec:separation} 节）。定理~\ref{thm:main} 中真正位于 $X$ 内的路径直接由内在距离 $d_X(A, B)$ 的下确界定义给出。
 
-\noindent\textbf{坐标约定。} 全文整数格心与宏观单位方格固定用 $(x,y)$，由 $s=(x+y)/\sqrt2$、$t=(x-y)/\sqrt2$ 给出的局部标准正交框架与小方格用 $(s,t)$。
+第~\ref{sec:aux-dual}--\ref{sec:absorb} 节证明有限禁用域上的一致上界（定理~\ref{thm:finite-bound}）：先构造 Voronoi 骨架落入 $Y_F$ 的局部有限辅助站点集（第~\ref{sec:aux-dual} 节），再用矩形通量论证控制局部 Delaunay 外接半径亏量（第~\ref{sec:local} 节），将其转化为插值误差相对于参考值 $1/3$ 的弱估计（第~\ref{sec:weak} 节），最后将变宽无散有符号流（第~\ref{sec:flow} 节）与弱误差吸收（第~\ref{sec:absorb} 节）结合。其中，流动带宽度 $w(x) \asymp r_x^{2/5}$ 必须同时兼顾两项相互制约的要求：增长足够慢，使变差惩罚 $\int |w'|^2$ 一致可和；同时增长足够快，使弱插值误差能被局部盈余一致吸收而不依赖端点距离。第~\ref{sec:examples} 节证明命题~\ref{prop:slit}、\ref{prop:sharp} 与~\ref{prop:nonlf}，并给出适用于任意（未必可数）覆盖之二重覆盖区闭包 $\overline{X}$ 的推论（推论~\ref{cor:closure}）；附录~\ref{app:profile} 构造光滑条带剖面函数。
+
+全文中，$\mathcal{H}^1$ 表示一维 Hausdorff 测度，其归一化方式使得对任意线段 $[P, Q]$ 都有 $\mathcal{H}^1([P, Q]) = |P - Q|$；$|E|$ 表示 $\mathbb{R}^1$ 或 $\mathbb{R}^2$ 中可测集 $E$ 的 Lebesgue 测度，具体维数由上下文确定。
 
 
-\section{短程连接与内在距离}\label{sec:coarse}
+\section{单覆盖片的几何与一致粗上界}\label{sec:coarse}
 
-首先观察一个基本事实：$\mathcal F$ 中每个闭单位圆盘的整个边界圆周都包含在 $X$ 中。事实上，设 $D\in\mathcal F$ 且 $z\in\partial D$。在 $D$ 的外部选取收敛于 $z$ 的点列 $\{z_k\}$。由于 $\mathcal F$ 覆盖全平面，每个 $z_k$ 属于 $\mathcal F$ 中某个不同于 $D$ 的圆盘；又因 $\mathcal F$ 局部有限且 $\{z_k\}$ 有界，这些圆盘中必有某一个固定圆盘 $D'\ne D$ 包含无穷多个 $z_k$。由 $D'$ 的闭性知 $z\in D'$，故 $z\in D\cap D'\subset X$。
+在没有局部有限性的情况下，单覆盖片 $S_i$ 可能在有界区域内聚集、退化为周围面积为零的集合，甚至为空集，而且平面上任意一点未必存在最近圆心。本节旨在定量地驯服这些覆盖片：我们用至多两个开球覆盖每个非空 $S_i$，其半径总和受控于可求和的“面积加误差”预算；由此推出 $S_i$ 中连通子集的窗口有限性，证明一个自包含的凸帽绕行引理，并在每个 $Y_F$ 上建立一致线性粗上界。
 
-\begin{lemma}\label{lem:coarse}
-存在绝对常数 $C_0>0$，使得对任意 $P,Q\in X$，均存在连接 $P$ 与 $Q$ 的可求长曲线 $\gamma\subset X$，满足
+对每个满足 $S_i \neq \varnothing$ 的指标 $i \in \mathbb{N}$，注意到对所有 $k \neq i$ 都有 $p_k \neq p_i$（否则 $D_k = D_i \subseteq X$，从而 $S_i = \varnothing$）。定义 $p_i$ 相对于完整覆盖族 $\mathcal{F}$ 的闭 Voronoi 胞腔及其二维 Lebesgue 测度（面积）：
 \[
-\len(\gamma)\le C_0\bigl(1+|P-Q|\bigr).
+V_i := \bigcap_{k \neq i} \{z \in \mathbb{R}^2 : |z - p_i| \le |z - p_k|\}, \qquad a_i := |V_i|.
+\]
+对空片 $S_i = \varnothing$，约定 $a_i := 0$，并在构造球族或实施手术时将其跳过。只要 $S_i \neq \varnothing$，胞腔 $V_i$ 就是闭凸且 Borel 可测的集合，满足 $p_i \in V_i$ 与 $S_i \subseteq V_i$（因为 $z \in S_i$ 蕴含对一切 $k \neq i$ 有 $|z - p_i| \le 1 < |z - p_k|$）。该定义不要求局部有限性，也不假设 $S$ 之外的点存在最近圆心。
+
+\begin{lemma}\label{lem:window-area}
+对每个满足 $S_i \neq \varnothing$ 的 $i \in \mathbb{N}$，都有 $V_i \subseteq D_i$。此外，对任意有界集 $W \subset \mathbb{R}^2$，记 $W^{+b} := \{x \in \mathbb{R}^2 : \dist(x, W) \le b\}$，则
+\[
+\sum_{i : S_i \cap W \neq \varnothing} a_i \le |W^{+2}|.
 \]
 \end{lemma}
 
 \begin{proof}
-若 $P=Q$，常值曲线即满足要求。设 $P\ne Q$，记 $L=|P-Q|>0$。在直线 $PQ$ 上建立弧长参数，使 $P$ 与 $Q$ 分别对应参数 $0$ 与 $L$（以下不区分实参数与其在直线 $PQ$ 上的对应点）。由于 $\mathcal F$ 局部有限且覆盖闭线段 $[0,L]$，可以从中取一个在集合包含意义下极小的有限子族 $\{D_1,\dots,D_m\}$，仍覆盖 $[0,L]$。
-
-每个 $D_i$ 与直线 $PQ$ 的交是一个闭弦区间 $[a_i,b_i]$。由于 $[0,L]$ 非退化且各圆盘为闭集，极小性保证不存在单点区间 $a_i=b_i$（若某个区间仅含单点 $x_0\in[0,L]$，则 $[0,L]\setminus\{x_0\}$ 被其余有限个闭区间覆盖，其闭包必含 $x_0$，矛盾）。将区间按左端点递增排序。由极小性，相邻两区间不互相包含，从而左右端点均严格递增：
-\[
-a_1<a_2<\dots<a_m,\qquad b_1<b_2<\dots<b_m.
-\]
-再由连通性与极小性，对所有 $1\le i\le m-1$ 必有 $a_{i+1}\le b_i$；对所有 $1\le i\le m-2$ 必有 $b_i<a_{i+2}$，否则中间区间 $[a_{i+1},b_{i+1}]$ 被 $[a_i,b_i]\cup[a_{i+2},b_{i+2}]$ 覆盖而可删去。于是每个点最多被两个相邻区间覆盖，且每个区间都与 $[0,L]$ 相交、长度至多为 $2$，因此全部区间含于 $[-2,L+2]$ 内，从而
-\[
-\sum_{i=1}^m (b_i-a_i)\le 2(L+4).
-\]
-
-现在构造从 $a_1$ 到 $b_m$ 的 $X$ 内路径：对每个 $i=1,\dots,m$，沿圆盘 $D_i$ 的边界较短圆弧从 $a_i$ 行至 $b_i$，其弧长至多为弦长 $b_i-a_i$ 的 $\pi/2$ 倍；若 $m\ge 2$，在完成第 $i$ 段（$i\le m-1$）后沿直线从 $b_i$ 退回 $a_{i+1}$。因为 $[a_{i+1},b_i]\subset D_i\cap D_{i+1}\subset X$，这段回退线段完全位于 $X$ 内，且长度至多 $b_i-a_i$（当 $m=1$ 时无回退步）。因此从 $a_1$ 到 $b_m$ 的总长度不超过
-\[
-\left(\frac{\pi}{2}+1\right)\sum_{i=1}^m (b_i-a_i)\le (\pi+2)(L+4).
-\]
-
-最后连接起点 $P$ 与 $a_1$（终点 $b_m$ 与 $Q$ 同理）。因 $P\in [0,L]\cap [a_1,b_1]$，故 $P\in D_1$；又 $P\in X$，故存在另一圆盘 $D'\in\mathcal F\setminus\{D_1\}$ 使 $P\in D_1\cap D'$。
-\begin{itemize}
-  \item 若 $D'$ 与 $D_1$ 重合，则 $D_1\cap D'=D_1\subset X$，直接沿线段从 $P$ 行至 $a_1$，长度至多 $2$。
-  \item 若 $D'$ 与 $D_1$ 不同心，两等半径相交圆盘的交集必含某个公共边界点 $w\in\partial D_1\cap\partial D'\subset D_1\cap D'\subset X$。由凸性，线段 $[P,w]\subset D_1\cap D'\subset X$，长度至多 $2$；再沿 $\partial D_1\subset X$ 的较短圆弧从 $w$ 行至 $a_1$，长度至多 $\pi$。
-\end{itemize}
-两种情形下从 $P$ 到 $a_1$ 的花费均不超过 $2+\pi$，终点 $Q$ 与 $b_m$ 的连接同理。将三段拼接即得所求曲线，总长度不超过 $(\pi+2)(L+6)$。
+设 $S_i \neq \varnothing$ 且 $z \in V_i$。因为 $\mathcal{F}$ 覆盖 $\mathbb{R}^2$，存在 $m \in \mathbb{N}$ 使 $|z - p_m| \le 1$。由 $V_i$ 的定义知 $|z - p_i| \le |z - p_m| \le 1$（若 $m = i$ 则显然成立），故 $V_i \subseteq D_i$。对满足 $S_i, S_j \neq \varnothing$ 的不同指标 $i \neq j$，有 $p_i \neq p_j$，因此 $V_i \cap V_j$ 含于线段 $[p_i, p_j]$ 的垂直平分线上，二维测度为零。若 $w \in S_i \cap W \subseteq D_i \cap W$，则每个 $z \in V_i \subseteq D_i$ 均满足 $|z - w| \le |z - p_i| + |p_i - w| \le 2$，从而 $V_i \subseteq W^{+2}$。由 Lebesgue 测度的可数可加性即得 $\sum_{S_i \cap W \neq \varnothing} a_i \le |W^{+2}|$。
 \end{proof}
 
-固定端点 $A,B\in X$，记 $d=|A-B|$，并在 $X$ 上定义内在距离函数
-\[
-u(z)=\inf\bigl\{\len(\gamma):\ \gamma\subset X,\ \gamma\text{ 为连接 }A\text{ 与 }z\text{ 的可求长曲线}\bigr\},\qquad z\in X.
-\]
-由引理 \ref{lem:coarse}，$u$ 在 $X$ 上处处有限，且 $u(A)=0$。在任何包含于 $X$ 的凸子集 $K\subset X$ 上，连接任意 $z_1,z_2\in K$ 的欧氏线段都在 $X$ 内，故三角不等式给出 $|u(z_1)-u(z_2)|\le |z_1-z_2|$，即 $u$ 关于欧氏距离是 $1$-Lipschitz 的。
-
-要证明定理 \ref{thm:main}，只需证明存在绝对常数 $C$ 使 $u(B)\le \sqrt2\,d+C$；届时将常数增加 $1$ 并取一条长度逼近下确界的曲线即可。经刚体运动，不妨设
-\[
-A=(0,0),\qquad B=(d,0).
-\]
-当 $d<100$ 时，引理 \ref{lem:coarse} 直接给出 $u(B)\le 101C_0$，故在下文构造中可不失一般性地假设 $d\ge 100$。
-
-\section{两个分片仿射势函数与局部质量}\label{sec:dual}
-
-在构造 Voronoi 站点集 $S\subset\mathbb R^2$ 时，仅去除重合的圆心；二重覆盖区 $X$ 始终按原圆盘族 $\mathcal F$ 的原有重数定义。由 $\mathcal F$ 的局部有限性与覆盖性，$S$ 是离散且局部有限的点集，满足 $\dist(z,S)\le 1$ 对所有 $z\in\mathbb R^2$ 成立。
-
-定义分片仿射凸函数
-\[
-V(z)=\max_{p\in S}\bigl\{p\cdot z-|p|^2/2\bigr\}=\frac{|z|^2}{2}-\frac{\dist(z,S)^2}{2}.
-\]
-因 $\dist(z,S)\le 1$，在任意紧集附近只有有限个仿射片能达到最大值。对每个 $p\in S$，其 Voronoi 胞腔
-\[
-V_p=\bigl\{z\in\mathbb R^2:\ |z-p|\le |z-q|\ \forall q\in S\bigr\}
-\]
-是以 $p$ 为内点且包含在闭单位圆盘 $\overline B(p,1)$ 内的紧凸多边形。若 $z$ 位于 Voronoi 骨架上（即至少有两个站点达到 $\dist(z,S)$），则 $z$ 至少属于两个不同的圆盘，故整个 Voronoi 骨架都包含在 $X$ 中。特别地，由第 \ref{sec:coarse} 节的讨论，$u$ 在每条 Voronoi 边上均为 $1$-Lipschitz，从而绝对连续。
-
-对 $V$ 作 Legendre--Fenchel 共轭变换：
-\[
-Q(z)=\sup_{y\in\mathbb R^2}\bigl\{z\cdot y-V(y)\bigr\}.
-\]
-由于 $V(y)-|y|^2/2\in[-1/2,0]$ 有界，上述上确界处处达到，且取到上确界的充要条件为 $z$ 属于凸分析意义的次微分 $\partial V(y)$。当 $y$ 位于某个 Voronoi 胞腔内部或开边内时，$\partial V(y)$ 分别为单个站点或两个最近站点间的闭线段；当 $y=c$ 为 Voronoi 顶点时，记其外接半径为 $R_c=\dist(c,S)\le 1$，并记
-\[
-P_c=\partial V(c)
-\]
-为距 $c$ 最近的所有站点之凸包，这是一个内接于圆周 $\partial B(c,R_c)$ 的紧凸共圆多边形。在整个 $P_c$ 上，$Q$ 是仿射的：
-\[
-Q(z)=c\cdot z+\frac{R_c^2-|c|^2}{2}.
-\]
-由此 $V$ 与 $Q$ 均为凸分片仿射函数，且在每个站点 $p\in S$ 处有 $Q(p)=|p|^2/2$（因为 $p\in P_c$ 时 $|p-c|=R_c$）。定义分片二次余项函数
-\[
-E(z):=Q(z)-\frac{|z|^2}{2},
-\]
-它是分片仿射函数 $Q$ 对二次函数 $|z|^2/2$ 的插值误差；对任意 $z\in P_c$，都有
-\[
-E(z)=\frac{R_c^2-|z-c|^2}{2}.
-\]
-不同梯度对应的仿射片内点互不重叠。因为 $V$ 局部是有限个仿射片之极大，Voronoi 顶点集合局部有限；结合 $P_c\subset\overline B(c,1)$ 可知共圆多边形族 $\{P_c\}$ 局部有限。它们的并集因局部有限而闭，补集既开又具有零二维 Lebesgue 测度（至多为 Voronoi 边所对应的一维线段之并），故补集为空，即 $\{P_c\}$ 铺满全平面且内点两两不交。由此立得 $0\le E(z)\le 1/2$，且在每个 $P_c$ 内部 $\nabla E(z)=c-z$ 满足 $|\nabla E(z)|\le R_c\le 1$。因任意线段仅与有限个紧凸多边形 $P_c$ 相交于闭子区间，逐段拼接可知 $E$ 在 $\mathbb R^2$ 上全局 $1$-Lipschitz。
-
-无需对非三角形的共圆多边形作进一步三角剖分。以 $e=[p,q]$ 记 Delaunay 边，它对应一条正长度的 Voronoi 边 $e^*=V_p\cap V_q$。由次微分描述，$e^*$ 相对内部恰以 $p,q$ 为最近站点，端点处则加入其余最近站点；反之，$P_c$ 的每条边在外法向微移 $c$ 后恰好保留其两端站点最近，因此两端点对应的共圆多边形共用 $e$。
-
-记 $a_e=|e|$，$\ell_e=|e^*|$（省略下标时简记为 $a,\ell$）。显然 $a,\ell\le 2$；又对任意 $z\in e$ 和 $y\in e^*$，因 $|p-y|\le 1$ 与 $|q-y|\le 1$，由凸性有 $|z-y|\le 1$。一般情形下仅保证 $e$ 与 $e^*$ 所在的两条直线相互垂直，两条线段本身未必相交（例如钝角三角形对偶情形）。为每条 Voronoi 边 $e^*$ 选定单位切向量 $\tau=(\tau_x,\tau_y)$ 满足 $\tau_x\ge 0$；\textbf{对于竖直边（$\tau_x=0$），任取其两个相反方向之一并始终固定}。随后标记 $e$ 的两端点 $p,q$，使
-\[
-n=\frac{q-p}{a_e}=(-\tau_y,\tau_x)
-\]
-为 $\tau$ 逆时针旋转 $90^\circ$ 所得的单位法向量。
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[scale=1.12,>=Stealth]
-  % Drawing coordinates (proportional to a unit-disc-compatible configuration
-  % with a_e = ell_e = 1 and |p - c_\pm| = |q - c_\pm| = 1/\sqrt{2} < 1, magnified for clarity)
-  \coordinate (cminus) at (0,-1.4);
-  \coordinate (cplus)  at (1.8,1.0);
-  \coordinate (mid)    at (0.9,-0.2);
-  \coordinate (p)      at (2.1,-1.1);
-  \coordinate (q)      at (-0.3,0.7);
-
-  % Two dual triangles sharing common base e* with apices p (in V_p) and q (in V_q)
-  \fill[blue!8]   (cminus) -- (cplus) -- (p) -- cycle;
-  \fill[orange!9] (cminus) -- (cplus) -- (q) -- cycle;
-  \draw[thin,black!40] (cminus) -- (p) -- (cplus) -- (q) -- cycle;
-
-  % Dual edges e* and e
-  \draw[thick,blue!65!black] (cminus) -- (cplus);
-  \draw[thick,red!65!black]  (p) -- (q);
-
-  % Right-angle marker at intersection mid
-  \draw[thin,black!55] ($(mid)+(0.12,0.16)$) -- ($(mid)+(-0.04,0.28)$) -- ($(mid)+(-0.16,0.12)$);
-
-  % Unit direction vectors tau and n at midpoint
-  \draw[->,very thick,blue!75!black] (mid) -- ($(mid)+(0.54,0.72)$);
-  \draw[->,very thick,red!75!black]  (mid) -- ($(mid)+(-0.72,0.54)$);
-
-  % Vector and edge labels placed with generous clearance
-  \node[font=\small,blue!75!black,right]     at (1.50,0.25)  {$\tau$};
-  \node[font=\small,red!75!black,below left] at (0.32,0.18)  {$n$};
-  \node[font=\small,blue!65!black,left]      at (0.20,-1.08) {$e^*=V_p\cap V_q$};
-  \node[font=\small,red!65!black,above right] at (1.35,-0.80) {$e=[p,q]$};
-
-  % Region hints for the two triangles inside V_p and V_q
-  \node[font=\scriptsize,color=blue!55!black]   at (1.38,-1.14) {$\subset V_p$};
-  \node[font=\scriptsize,color=orange!70!black] at (0.52,0.52)  {$\subset V_q$};
-
-  % Vertices
-  \fill[blue!65!black] (cminus) circle (2pt) node[below left,font=\small] {$c_-$};
-  \fill[blue!65!black] (cplus)  circle (2pt) node[above,font=\small] {$c_+$};
-  \fill[red!65!black]  (p)      circle (2pt) node[right,font=\small] {$p$};
-  \fill[red!65!black]  (q)      circle (2pt) node[above left,font=\small] {$q$};
-
-  % Separate inset showing orthonormal frame (e_s, e_t) with det = -1
-  \coordinate (O) at (5.4,-0.2);
-  \draw[->,gray!70,thin] ($(O)+(-0.9,0)$) -- ($(O)+(1.25,0)$) node[right,font=\scriptsize] {$x$};
-  \draw[->,gray!70,thin] ($(O)+(0,-1.05)$) -- ($(O)+(0,1.15)$) node[above,font=\scriptsize] {$y$};
-  \draw[->,very thick,teal!75!black] (O) -- ($(O)+(0.85,0.85)$)
-    node[above right,font=\small] {$\mathbf e_s$};
-  \draw[->,very thick,teal!75!black] (O) -- ($(O)+(0.85,-0.85)$)
-    node[below right,font=\small] {$\mathbf e_t$};
-  \node[font=\scriptsize,color=black!65,below] at ($(O)+(0,-1.2)$) {$(s,t)$ 标准正交标架（$\det=-1$）};
-\end{tikzpicture}
-\caption{左：对偶边定向与正交关系示意图（仅作比例示意，未标具体数值坐标）。沿 Voronoi 边 $e^*=V_p\cap V_q$ 的单位切向量 $\tau$（满足 $\tau_x\ge 0$；竖直边 $\tau_x=0$ 时任取相反方向之一并始终固定）前进时，站点 $q$ 位于左侧、$p$ 位于右侧，且单位法向量 $n=(-\tau_y,\tau_x)$ 垂直于 $\tau$ 并由 $p$ 指向 $q$；一般情形下仅保证 $e$ 与 $e^*$ 所在直线垂直，两条线段本身未必相交。阴影部分为以 $e^*$ 为公共底、分别以 $p$ 与 $q$ 为顶点的两个三角形，它们分别含于 $V_p$ 与 $V_q$ 中，总面积为 $a_e\ell_e/2$。右：由 $s=(x+y)/\sqrt2,\,t=(x-y)/\sqrt2$ 定义的标准正交坐标基向量 $\mathbf e_s=(1,1)/\sqrt2$ 与 $\mathbf e_t=(1,-1)/\sqrt2$，其坐标变换行列式为 $-1$。}
-\label{fig:dual-frame}
-\end{figure}
-
-以 $ds_e,ds_{e^*}$ 分别表示线段 $e,e^*$ 上的一维弧长测度。二维一般矩阵的余子式算子
-\[
-\cof\begin{pmatrix}A_{xx} & A_{xy}\\ A_{yx} & A_{yy}\end{pmatrix}
-=\begin{pmatrix}A_{yy} & -A_{yx}\\ -A_{xy} & A_{xx}\end{pmatrix}
-\]
-是线性的（对对称矩阵，$A_{xy}=A_{yx}$）。跨 $e$ 沿 $+\tau$ 方向从 $P_{c_-}$ 进入 $P_{c_+}$ 时，$c_+-c_-=+\ell_e\tau$。计算两个分片仿射凸函数 $V,Q$ 在分布意义下的 Hessian 跳跃，即得矩阵值测度恒等式
-\begin{equation}\label{eq:measures}
-M=\cof D^2V=\sum_e a_e\,\tau\otimes\tau\,ds_{e^*},
-\qquad
-N=\cof D^2Q=\sum_e \ell_e\,n\otimes n\,ds_e.
-\end{equation}
-具体而言，$M$ 由 $V$ 得到（$D^2V$ 在 $e^*$ 上的密度为 $a_e\,n\otimes n$），$N$ 由 $Q$ 得到（$D^2Q$ 在 $e$ 上的密度为 $\ell_e\,\tau\otimes\tau$）；由于 $V,Q$ 均为连续的分片仿射函数，逐片分部积分可知 $M$ 与 $N$ 均无顶点原子。由分布偏导可交换性，对称矩阵值测度 $M$ 的每一行散度为零，这在顶点 $c$ 处等价于力平衡恒等式
-\[
-\sum_{e:\,c\in e^*} a_e\,\tau_{\mathrm{out}}=0,
-\]
-其中 $\tau_{\mathrm{out}}$ 为边 $e^*$ 从顶点 $c$ 出发的单位切向量。
-
-最后建立迹测度的局部质量估计：对任意 $z\in\mathbb R^2$ 及任意固定半径 $L_0>0$，存在仅依赖于 $L_0$ 的常数 $C(L_0)$，使得
-\begin{equation}\label{eq:local-mass}
-\sum_{e:\,(e\cup e^*)\cap B(z,L_0)\ne\varnothing} a_e\ell_e \le C(L_0).
-\end{equation}
-事实上，对每条对偶边对 $(e,e^*)$，以 $e^*$ 为底、分别以 $p,q$ 为顶点的两个三角形总面积恰为 $a_e\ell_e/2$。这些三角形按各个 Voronoi 胞腔的中心作扇形剖分，内部两两不交；且凡满足 $(e\cup e^*)\cap B(z,L_0)\ne\varnothing$ 的边对，因 $a_e,\ell_e\le 2$ 与 $|w_1-w_2|\le 1$（$w_1\in e,w_2\in e^*$），其对应三角形全部落入同心球 $B(z,L_0+4)$ 内。面积比较即给出 \eqref{eq:local-mass}，它同时控制了测度 $M,N$ 在任意有界球内的总迹质量。
-
-\section{局部余量控制外接半径亏损}\label{sec:local}
-
-在每条定向 Voronoi 边 $e^*$ 上，由于 $u$ 为绝对连续函数且 $1$-Lipschitz，记其沿 $\tau$ 方向的几乎处处导数为 $z_e=\partial_\tau u$，则 $-1\le z_e\le 1$。定义方向偏差及两项非负测度：
-\[
-\theta_e=\left|\tau_x-\frac{1}{\sqrt2}\right|,\qquad
-\sigma=\sum_e a_e\bigl(\theta_e^2+1-z_e\bigr)\,ds_{e^*},\qquad
-\lambda=\sum_e a_e\bigl(\theta_e+1-z_e\bigr)\,ds_{e^*}.
-\]
-对竖直边（$\tau_x=0$），我们始终沿用第 \ref{sec:dual} 节固定下来的方向，因此 $\sigma$ 与 $\lambda$ 均定义良好。对于整数格点 $j\in\mathbb Z^2$，记 $B_j(L)$ 为以 $j$ 为心、半径 $L$ 的闭球，并令
-\[
-D_j=\sigma\bigl(B_j(30)\bigr).
-\]
-由局部质量界 \eqref{eq:local-mass} 与 Cauchy--Schwarz 不等式，
-\begin{equation}\label{eq:slack-bounds}
-D_j\le C,\qquad \lambda\bigl(B_j(30)\bigr)\le C\sqrt{D_j}.
-\end{equation}
-
-\begin{lemma}[局部引理]\label{lem:local}
-记 $|P_c|$ 为共圆多边形 $P_c$ 的二维面积。则对每个 $j\in\mathbb Z^2$，有
-\begin{equation}\label{eq:local-conclusion}
-\sum_{c\in B_j(3)} |P_c|\,(1-R_c^2)\le C\,D_j^{1/4}.
-\end{equation}
+\begin{lemma}\label{lem:two-ball}
+对每个 $i \in \mathbb{N}$ 置 $\epsilon_i := 2^{-i-5}$（从而 $\sum_{i=1}^\infty \epsilon_i = 1/32 < 1/16$），并置 $C_0 := 96$。对每个满足 $S_i \neq \varnothing$ 的 $i \in \mathbb{N}$，存在一族至多包含两个开球的球族 $\mathcal{B}_i$ 覆盖 $S_i$；当 $|\mathcal{B}_i| = 2$ 时两球闭包两两不相交；且各球半径之和至多为 $C_0(a_i + \epsilon_i)$（允许 $a_i = 0$）。
 \end{lemma}
 
 \begin{proof}
-引入由
+固定 $i \in \mathbb{N}$ 满足 $S_i \neq \varnothing$。对任意 $x \in S_i$，记 $r := |x - p_i| \le 1$。对一切 $k \neq i$ 都有 $|x - p_k| > 1$，故由三角不等式得 $|p_k - p_i| \ge |p_k - x| - |x - p_i| > 1 - r$。因此，每个 $z \in \overline{B}(p_i, (1 - r)/2)$ 均满足
 \[
-s=\frac{x+y}{\sqrt2},\qquad t=\frac{x-y}{\sqrt2}
+|z - p_k| \ge |p_k - p_i| - |z - p_i| > \frac{1 - r}{2} \ge |z - p_i|,
 \]
-定义的标准正交坐标（其坐标变换矩阵为正交对称阵，行列式为 $-1$），相应的单位基向量为 $\mathbf e_s=(1,1)/\sqrt2$ 与 $\mathbf e_t=(1,-1)/\sqrt2$（见图 \ref{fig:dual-frame}）。记 $\tau_s=(\tau_x+\tau_y)/\sqrt2$ 与 $\tau_t=(\tau_x-\tau_y)/\sqrt2$。因 $\tau_x\ge 0$，选取 $\{\mathbf e_s,\mathbf e_t\}$ 中纵分量与 $\tau_y$ 同号者，由
-\[
-\bigl||\tau_y|-1/\sqrt2\bigr|=\frac{|\tau_x^2-1/2|}{|\tau_y|+1/\sqrt2}\le \bigl(1+\sqrt2\bigr)\theta_e
-\]
-知 $\tau$ 与之距离至多 $C\theta_e$，且直接有
-\[
-|\tau_s\tau_t|=|\tau_x^2-1/2|=|\tau_x-1/\sqrt2|\,|\tau_x+1/\sqrt2|\le \bigl(1+1/\sqrt2\bigr)\theta_e\le 2\theta_e.
-\]
-我们断言，对每个 $i\in\{s,t\}$ 以及任意 $z_0\in[-1,1]$，均有
-\begin{equation}\label{eq:st-bounds}
-|\tau_i^2-\tau_i z_0|\le 4\bigl(\theta_e+1-z_0\bigr).
-\end{equation}
-（顺便指出，记混合二阶分布导数为 $V_{st}=(D^2V)_{st}$，由 \eqref{eq:measures} 知 $M_{st}=-V_{st}$，上述 $|\tau_s\tau_t|\le 2\theta_e$ 亦给出全变差界 $|M_{st}|=|V_{st}|\le 2\lambda$。）证明 \eqref{eq:st-bounds}：令 $\alpha=(\tau_x+|\tau_y|)/\sqrt2$、$\beta=(\tau_x-|\tau_y|)/\sqrt2$，则 $\{\tau_s,\tau_t\}=\{\alpha,\beta\}$，且由 $\tau_x\ge 0$ 与 $\tau_x^2+\tau_y^2=1$ 知 $1/\sqrt2\le \alpha\le 1$、$|\beta|\le 1/\sqrt2$ 及 $\alpha^2+\beta^2=1$。于是
-\[
-|\alpha^2-\alpha|=\alpha(1-\alpha)\le \alpha(1-\alpha^2)=\alpha\beta^2=|\alpha\beta|\,|\beta|\le |\alpha\beta|\le 2\theta_e.
-\]
-至于 $\beta$，有 $|\beta|=|\alpha\beta|/\alpha\le\sqrt2\,|\alpha\beta|$：若 $\beta\ge 0$，则 $|\beta^2-\beta|=\beta(1-\beta)\le\beta\le 2\sqrt2\,\theta_e\le 4\theta_e$；若 $\beta<0$，则 $\tau_x<|\tau_y|$ 蕴含 $\tau_x<1/\sqrt2$，从而 $|\alpha\beta|=(1/\sqrt2+\tau_x)\theta_e\le\sqrt2\,\theta_e$，进而 $|\beta^2-\beta|=|\beta|(1+|\beta|)\le\sqrt2\,(1+1/\sqrt2)|\alpha\beta|\le(2+\sqrt2)\theta_e\le 4\theta_e$。因此总有 $|\tau_i^2-\tau_i|\le 4\theta_e$，结合 $|\tau_i|\le 1$ 与 $1-z_0\ge 0$ 即得 $|\tau_i^2-\tau_i z_0|\le |\tau_i^2-\tau_i|+|\tau_i|(1-z_0)\le 4(\theta_e+1-z_0)$。
+这表明 $\overline{B}(p_i, (1 - r)/2) \subseteq V_i$。
 
-对任意定向 Voronoi 边 $e^*$ 及其上的任意闭子段 $J\subset e^*$（与 $e^*$ 同向定向），记 $\Delta_J u$ 为 $u$ 从 $J$ 的起点到终点的增量。由 $u$ 沿 $e^*$ 的绝对连续性，$\lambda$ 与 $\sigma$ 在 $J$ 上的限制分别为
-\[
-\lambda_e(J)=\int_J a_e(\theta_e+1-z_e)\,ds_{e^*}=a_e\bigl[(1+\theta_e)|J|-\Delta_J u\bigr],
-\]
-\[
-\sigma_e(J)=\int_J a_e(\theta_e^2+1-z_e)\,ds_{e^*}=a_e\bigl[(1+\theta_e^2)|J|-\Delta_J u\bigr].
-\]
-两者均非负、在相邻子段上精确可加、关于子段包含单调，且满足 $\sigma_e(J)\le\lambda_e(J)$。又因 $\Delta_J u\le |J|$，有 $a_e\theta_e|J|\le\lambda_e(J)$，从而
-\begin{equation}\label{eq:cross-edge-wt}
-a_e|\tau_s\tau_t|\,|J|\le 2a_e\theta_e|J|\le 2\lambda_e(J).
-\end{equation}
+\emph{情形 1：} 每个 $x \in S_i$ 都满足 $|x - p_i| < 1/2$。任取 $x \in S_i$ 得 $(1 - r)/2 > 1/4$，故 $a_i \ge \pi/16 > 1/48$。
 
-固定尺度参数 $0<r\le 1/100$。在 $(s,t)$ 平面上以格点 $2r\mathbb Z^2$ 为中心作边长为 $2r$ 的闭网格方格。考察至少包含一个满足 $c\in B_j(3)$ 且 $1-R_c>20r$ 的 Voronoi 顶点 $c$ 的方格 $I$，并以 $kI$ 表示与 $I$ 同心、边长为 $2kr$ 的闭方格。通过平移与正交变换不失一般性地设 $I=[-r,r]^2$（若原中心为 $o$、从新坐标到原坐标的正交变换为 $U$，则以 $V(o+Uw)-o\cdot Uw-|o|^2/2$ 代替 $V(w)$，以 $u(o+Uw)$ 代替 $u(w)$，这不改变面积与二阶测度）。
-
-$8I$ 中任一点到上述顶点 $c$ 的距离至多 $9\sqrt2\,r<20r<1-R_c$，故 $8I$ 含于 $c$ 的所有最近闭单位圆盘之内，特别地 $8I\subset X$，从而 $u$ 在整个 $8I$ 上关于欧氏距离是 $1$-Lipschitz 的。记
-\[
-\delta=\lambda(8I)=\sum_{e:\,e^*\cap 8I\ne\varnothing}\lambda_e(e^*\cap 8I).
-\]
-（下文第 \ref{sec:flow}--\ref{sec:absorb} 节仍保留宏观余量 $D_j=\sigma(B_j(30))$，这里仅借用局部剪裁边段恒等式。）凡满足 $e^*\cap 8I\ne\varnothing$ 的边均满足 $e^*\subset B_j(30)$（因 $r\le 1/100$ 且 $\ell_e\le 2$）。我们将证明
-\begin{equation}\label{eq:cell-area}
-\sum_{c\in I}|P_c|\le \frac{1050\,\delta}{r}.
-\end{equation}
-
-\subsection*{第一步：最近站点跨度与矩形构造}
-
-对任意 $w\in\mathbb R^2$，记 $\mathcal N(w)\subset S$ 为距 $w$ 最近的站点集合。定义 $I=[-r,r]^2$ 内各点最近站点在两个正交方向上的投影跨度：
-\[
-W_s=\sup\bigl\{(q_2-q_1)_s:\ q_i\in\mathcal N(w_i),\ w_i\in I\bigr\},
-\qquad
-W_t=\sup\bigl\{(q_2-q_1)_t:\ q_i\in\mathcal N(w_i),\ w_i\in I\bigr\}.
-\]
-我们断言
-\begin{equation}\label{eq:min-span}
-\min\{W_s,W_t\}\le \frac{350\,\delta}{r}.
-\end{equation}
-反设 $W_s>350\,\delta/r$ 与 $W_t>350\,\delta/r$ 同时成立。于是存在 $w_1=(s_1,t_1),w_2=(s_2,t_2)\in I$ 及最近站点 $q_1\in\mathcal N(w_1)$、$q_2\in\mathcal N(w_2)$，在必要时对调下标 $q_1\leftrightarrow q_2$ 后满足
-\begin{equation}\label{eq:wt-assume}
-(q_2-q_1)_t>\frac{350\,\delta}{r}.
-\end{equation}
-
-在选取截线前，记录 $(s,t)$ 框架下沿平行坐标轴直线的两条初等性质。第一，\emph{Voronoi 单调性}：若两点 $x,x'$ 具有相同的 $s$ 坐标且 $p\in\mathcal N(x)$、$p'\in\mathcal N(x')$，则将 $|x-p|^2\le|x-p'|^2$ 与 $|x'-p'|^2\le|x'-p|^2$ 相加即得 $(x'-x)\cdot(p'-p)\ge 0$，即 $(x'_t-x_t)(p'_t-p_t)\ge 0$。第二，\emph{越边跳跃上界}：设 $\mathcal E_0$ 为与 $8I$ 相交的有限条 Voronoi 边集合；称水平线 $\{t=t_0\}$ 处于\emph{一般位置}，是指 $t_0$ 避开 $\mathcal E_0$ 中所有边的端点 $t$ 坐标以及 $B_j(30)$ 内各 Voronoi 顶点的 $t$ 坐标。此时 $\{t=t_0\}$ 与其所遇每条边均横截相交于相对内部；且对 $\{t=t_0\}\cap 8I$ 上任意两点 $x_a=(s_a,t_0),x_b=(s_b,t_0)$ 及各自最近站点 $p_a\in\mathcal N(x_a),p_b\in\mathcal N(x_b)$，都有
-\begin{equation}\label{eq:crossing-jump}
-\bigl|(p_b-p_a)_t\bigr|\le \sum_{e\in C}\bigl|(q-p)_t\bigr|=\sum_{e\in C}a_e|\tau_s|,
-\end{equation}
-其中 $C$ 为 $\mathcal E_0$ 中穿过线段 $[x_a,x_b]$ 的有限边集合（此处用到 $|(q-p)_t|=a_e|n_t|=a_e|\tau_s|$）。一般位置竖直线 $\{s=s_0\}$ 有完全对称的界。注意 \eqref{eq:crossing-jump} 仅用到一维测度次可加性，无需对交点排序。
-
-对每条边 $e\in\mathcal E_0$，记其通量权重 $w_e=a_e|\tau_s|$。按如下方式选取矩形 $\mathcal R=[s_-,s_+]\times[t_-,t_+]\subset 8I$：
+\emph{情形 2：} 存在 $y \in S_i$ 使 $R_y := |y - p_i| \in [1/2, 1]$。置单位向量 $e := (y - p_i)/R_y$。对任意 $x \in S_i$（记 $r = |x - p_i| \le 1$）：
 \begin{itemize}
-  \item 在 $(-5r,-4r)$ 与 $(4r,5r)$ 中各取一条一般位置竖直线 $s=s_-$ 与 $s=s_+$。
-  \item 排除 $\mathcal E_0$ 中各边与 $\{s=s_-\}$ 或 $\{s=s_+\}$ 交点的有限个 $t$ 坐标（从而 $\mathcal R$ 的四个角点均不落在 Voronoi 骨架上）。由于 $e^*\cap 8I$ 在 $t$ 轴上的投影长度为 $|\tau_t|\,|e^*\cap 8I|$，Fubini 定理与 \eqref{eq:cross-edge-wt} 给出
-  \[
-  \int_{-3r}^{-r}\sum_{e\in C_{\mathrm{h}}(t)}w_e\,dt
-  \le \sum_{e\in\mathcal E_0}a_e|\tau_s\tau_t|\,|e^*\cap 8I|
-  \le 2\delta,
-  \]
-  其中 $C_{\mathrm{h}}(t)$ 为 $\mathcal E_0$ 中穿过水平线 $\{t\}\cap 8I$ 的边集合。因区间 $(-3r,-r)$ 长度为 $2r$，可选出避开角点 $t$ 坐标的一般位置 $t_-\in(-3r,-r)$，使穿过下边界 $(s_-,s_+)\times\{t_-\}$ 的边集 $C_{\mathrm{bot}}$ 满足 $\sum_{e\in C_{\mathrm{bot}}}w_e\le\delta/r$（事实上对整条 $\{t=t_-\}\cap 8I$ 亦成立）。对 $(r,3r)$ 作同样平均，选出避开角点 $t$ 坐标的一般位置 $t_+\in(r,3r)$，使穿过上边界的边集 $C_{\mathrm{top}}$ 满足 $\sum_{e\in C_{\mathrm{top}}}w_e\le\delta/r$。
+\item 圆盘 $\overline{B}(p_i, (1 - r)/2)$ 垂直于 $e$ 的直径（长为 $1 - r$）与顶点 $y \in S_i \subseteq V_i$（到该直径的高为 $R_y$）由凸性张成一个含于 $V_i$ 的三角形，给出 $a_i \ge (1 - r)R_y/2 \ge (1 - r)/4$，从而 $1 - r \le 4a_i$。
+\item 以 $p_i, x, y \in V_i$ 为顶点的三角形底长为 $R_y$、高为 $|\nu|$，其中 $\nu := \langle x - p_i, e^\perp \rangle$ 是垂直于 $e$ 的分量。于是 $a_i \ge R_y|\nu|/2 \ge |\nu|/4$，从而 $|\nu| \le 4a_i$。
 \end{itemize}
-记 $C_R$ 为 $\mathcal E_0$ 中穿过右边界 $\{s_+\}\times[t_-,t_+]$ 的边集合。
+写作 $x - p_i = \alpha e + \nu e^\perp$（其中 $\alpha^2 + \nu^2 = r^2 \le 1$），并选取 $s \in \{+1, -1\}$ 使 $s\alpha = |\alpha| \ge 0$。下面验证 $|x - (p_i + s e)| \le 12a_i$：
+\begin{itemize}
+\item 若 $a_i \ge 1/8$，则 $|x - (p_i + s e)| = \sqrt{1 + r^2 - 2|\alpha|} \le \sqrt{2} < 3/2 = 12 \cdot \frac{1}{8} \le 12a_i$。
+\item 若 $a_i < 1/8$，则 $r \ge 1 - 4a_i > 1/2$，故
+\[
+|x - (p_i + s e)| \le (1 - |\alpha|) + |\nu| = (1 - r) + \frac{\nu^2}{r + |\alpha|} + |\nu| \le 4a_i + \frac{16a_i^2}{1/2} + 4a_i = 8a_i + 32a_i^2 \le 12a_i.
+\]
+\end{itemize}
+（特别地，当 $a_i = 0$ 时，这迫使 $r = 1$ 且 $\nu = 0$，因此 $S_i \subseteq \{p_i + e, p_i - e\}$。）
+
+现在按如下方式定义 $\mathcal{B}_i$：
+\begin{itemize}
+\item 若 $a_i < 1/48$（仅在情形 2 中出现），置 $b_i := 16a_i + \epsilon_i > 12a_i$，并令 $\mathcal{B}_i := \{B(p_i + e, b_i),\, B(p_i - e, b_i)\}$。此时 $S_i \subseteq \bigcup \mathcal{B}_i$。由于两球心距离为 $2$ 而 $2b_i < 2(16/48 + 1/32) = 35/48 < 2$，两个闭球 $\overline{B}(p_i \pm e, b_i)$ 互不相交，且半径之和为 $2b_i \le 32(a_i + \epsilon_i) \le C_0(a_i + \epsilon_i)$。
+\item 若 $a_i \ge 1/48$，置 $\mathcal{B}_i := \{B(p_i, 2)\}$。因为 $S_i \subseteq D_i \subset B(p_i, 2)$，该球覆盖 $S_i$，且半径 $2 \le 96a_i < C_0(a_i + \epsilon_i)$。\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[窗口有限性]\label{cor:window-finite}
+对任意有界集 $W \subset \mathbb{R}^2$ 与任意 $\rho > 0$，仅有有限个指标 $i \in \mathbb{N}$ 使得 $S_i$ 包含一个位于 $W$ 内、直径至少为 $\rho$ 的连通子集。
+\end{corollary}
+
+\begin{proof}
+由引理~\ref{lem:window-area} 与 $\sum_{i=1}^\infty \epsilon_i < 1/16$，有
+\[
+\sum_{i : S_i \cap W \neq \varnothing} (a_i + \epsilon_i) \le |W^{+2}| + \frac{1}{16} < \infty.
+\]
+设 $K \subseteq S_i \cap W$ 连通且 $\operatorname{diam}(K) \ge \rho$，则 $S_i \cap W \neq \varnothing$。要么 $a_i \ge 1/48$（仅对有限个 $i$ 成立），要么 $a_i < 1/48$，此时 $\mathcal{B}_i$ 中两球闭包不相交；由连通性，$K$ 必含于 $\mathcal{B}_i$ 的某一个球内，给出 $\rho \le \operatorname{diam}(K) \le 2b_i \le 32(a_i + \epsilon_i)$，这同样仅对有限个 $i$ 成立。
+\end{proof}
+
+下面在 $\mathcal{B}_i$ 的每个球内构造有限凸帽，并展示如何借助外接正方形边界上的最近点投影将曲线绕过凸帽。这一方法完全初等，避免调用凸集周长的单调性，并直接产生沿 $\partial H$ 行走的 $1$-Lipschitz 绕行曲线。
+
+固定指标 $i \in \mathbb{N}$（满足 $S_i \neq \varnothing$）以及包含 $i$ 的有限比较集 $J \subset \mathbb{N}$。对每个开球 $B = B(c, b) \in \mathcal{B}_i$（$b > 0$），定义开凸帽
+\[
+H := B(c, b) \cap \bigcap_{k \in J \setminus \{i\}} \{z \in \mathbb{R}^2 : |z - p_i| < |z - p_k|\}.
+\]
+空帽予以舍弃。（若 $J \setminus \{i\}$ 中两个不同指标 $k_1, k_2$ 圆心重合，相应的开半平面只是在有限交中重复出现。）
+
+\begin{lemma}[凸帽性质与投影绕行]\label{lem:cap-detour}
+设 $i \in \mathbb{N}$ 满足 $S_i \neq \varnothing$，且 $J \subset \mathbb{N}$ 为包含 $i$ 的有限集合。
+\begin{enumerate}
+\item 指标 $i$ 的非空凸帽覆盖 $S_i$。对指标 $i$ 的每个非空凸帽 $H$（来自球 $B = B(c, b) \in \mathcal{B}_i$），均有 $\operatorname{int}(\overline{H}) = H$、$\partial\overline{H} = \partial H$、对一切 $k \in J \setminus \{i\}$ 有 $\overline{H} \cap S_k = \varnothing$，以及 $\partial H \cap S_i = \varnothing$。此外，由同一比较集 $J$ 构造的任意两个不同非空凸帽 $H_1, H_2$（无论属于同一指标还是 $J$ 中不同指标）均满足 $\overline{H_2} \cap H_1 = \varnothing$。
+\item 设 $H$ 是由 $B(c, b) \in \mathcal{B}_i$ 生成的指标 $i$ 的非空凸帽。对任意两点 $q_-, q_+ \in \partial H$，存在一条从 $q_-$ 到 $q_+$ 的 $1$-Lipschitz 曲线 $\sigma : [0, d_{\mathrm{arc}}] \to \mathbb{R}^2$，满足 $\sigma([0, d_{\mathrm{arc}}]) \subseteq \partial H$ 且 $d_{\mathrm{arc}} \le 4b$（至多为外接正方形 $Q_B := c + [-b, b]^2$ 周长的一半；即便不选较短弧也有 $d_{\mathrm{arc}} \le 8b$）。
+\item 设 $P \in H$ 容许一个见证指标 $k_P \in J \setminus \{i\}$ 满足 $P \in D_{k_P}$。则直线段 $[P, p_{k_P}]$ 与 $\partial H$ 交于唯一一点 $q_- \in \partial H$，满足 $[P, q_-] \subseteq \overline{H} \cap D_{k_P} \subseteq D_i \cap D_{k_P} \subseteq X$（从而与所有 $S_j$（$j \in \mathbb{N}$）均不相交）且 $|q_- - P| \le 2b$。特别地，对任意 $P, Q \in \overline{H}$（只要其位于 $H$ 内就拥有上述见证指标），存在一条从 $P$ 到 $Q$ 的 $1$-Lipschitz 绕行曲线 $\tau : [0, d_{\mathrm{det}}] \to \mathbb{R}^2$，满足 $\tau([0, d_{\mathrm{det}}]) \subseteq \partial H \cup X \subseteq \mathbb{R}^2 \setminus \bigcup_{j \in J} S_j$ 且 $\len(\tau) \le d_{\mathrm{det}} \le 2b + 4b + 2b = 8b$（见图~\ref{fig:cap-detour}）。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) 每个 $z \in S_i$ 位于某个 $B \in \mathcal{B}_i$ 内，且对一切 $k \neq i$ 满足 $|z - p_i| \le 1 < |z - p_k|$，故 $z \in H$。作为有限个开凸集之非空交，$H$ 是有界非空开凸集。显然 $H \subseteq \operatorname{int}(\overline{H})$。反之，设 $y \in \operatorname{int}(\overline{H})$；取 $x_0 \in H$ 与 $r > 0$ 使 $B(x_0, r) \subseteq H$。取充分小的 $t > 0$ 使 $z := y + t(y - x_0) \in \overline{H}$，于是 $y = \frac{t}{1+t}x_0 + \frac{1}{1+t}z$。再取 $z' \in H$ 使 $|z' - z| < tr$，令 $x' := x_0 - \frac{1}{t}(z' - z)$，则 $|x' - x_0| < r$ 故 $x' \in H$，由凸性知 $y = \frac{t}{1+t}x' + \frac{1}{1+t}z' \in H$。从而 $\operatorname{int}(\overline{H}) = H$ 且 $\partial\overline{H} = \overline{H} \setminus \operatorname{int}(\overline{H}) = \overline{H} \setminus H = \partial H$。
+
+对 $k \in J \setminus \{i\}$，每个 $z \in \overline{H}$ 满足 $|z - p_i| \le |z - p_k|$，这与 $z \in S_k$（要求 $|z - p_k| \le 1 < |z - p_i|$）不相容。若 $z \in \partial H \cap S_i$，则 $z \in \overline{B} \cap S_i$；因 $\mathcal{B}_i$ 中不同球的闭包不相交，故 $z \in B$，又对所有 $k \in J \setminus \{i\}$ 有 $|z - p_i| < |z - p_k|$，从而 $z \in H$，与 $H \cap \partial H = \varnothing$ 矛盾。对于由 $J$ 形成的两个不同凸帽 $H_1, H_2$：若它们属于同一指标 $i$，其母球闭包不相交，故 $\overline{H_2} \cap \overline{H_1} = \varnothing$；若它们属于不同指标 $i_1 \neq i_2 \in J$，则在 $H_1$ 上有 $|z - p_{i_1}| < |z - p_{i_2}|$ 而在 $\overline{H_2}$ 上有 $|z - p_{i_2}| \le |z - p_{i_1}|$，故 $\overline{H_2} \cap H_1 = \varnothing$。
+
+(2) 设 $Q_B := c + [-b, b]^2$ 为外接于 $B(c, b)$ 的闭轴对齐正方形（周长 $8b$），并记 $\pi : \mathbb{R}^2 \to \overline{H}$ 为到非空紧凸集 $\overline{H}$ 上的最近点投影。$\pi(x)$ 由变分不等式
+\[
+\langle x - \pi(x),\, y - \pi(x) \rangle \le 0 \qquad \forall\, y \in \overline{H}
+\]
+唯一刻画。将其分别应用于 $(x_1, \pi(x_2))$ 与 $(x_2, \pi(x_1))$ 并相加，得 $|\pi(x_1) - \pi(x_2)|^2 \le \langle x_1 - x_2, \pi(x_1) - \pi(x_2) \rangle$，因此 $\pi$ 是 $1$-Lipschitz 的。
+
+下面验证 $\pi(\partial Q_B) = \partial H$。首先，对任意 $x \in \partial Q_B$，有 $x \notin B(c, b)$ 从而 $x \notin H$。若 $\pi(x) \in H$，则 $x \neq \pi(x)$，由 $H$ 的开性存在 $\lambda \in (0, 1)$ 使 $y := \pi(x) + \lambda(x - \pi(x)) \in H \subseteq \overline{H}$，于是 $|x - y| = (1 - \lambda)|x - \pi(x)| < |x - \pi(x)|$，矛盾。故 $\pi(x) \in \overline{H} \setminus H = \partial H$（包括至多四个切点 $x \in \partial Q_B \cap \partial H$ 处 $\pi(x) = x$ 的情形）。反之，设 $q \in \partial H = \partial\overline{H}$。因 $q \notin \operatorname{int}(\overline{H})$，由支撑超平面定理存在非零向量 $\nu \in \mathbb{R}^2$ 使得对一切 $y \in \overline{H}$ 有 $\langle \nu, y - q \rangle \le 0$。由于 $q \in \overline{H} \subseteq \overline{B}(c, b) \subseteq Q_B$ 且 $Q_B$ 紧，故 $t_* := \max\{t \ge 0 : q + t\nu \in Q_B\} \ge 0$ 有限，且 $x := q + t_*\nu \in \partial Q_B$。无论 $t_* = 0$（相切）还是 $t_* > 0$，对所有 $y \in \overline{H}$ 都有 $\langle x - q, y - q \rangle = t_*\langle \nu, y - q \rangle \le 0$，由唯一性得 $\pi(x) = q$。
+
+现在给定 $q_-, q_+ \in \partial H$，选取 $x_-, x_+ \in \partial Q_B$ 使 $\pi(x_\pm) = q_\pm$。将 $\partial Q_B$ 上从 $x_-$ 到 $x_+$ 的较短边界弧按弧长参数化为 $\alpha : [0, d_{\mathrm{arc}}] \to \partial Q_B$，其中 $d_{\mathrm{arc}} \le 4b$。令 $\sigma := \pi \circ \alpha$，即得从 $q_-$ 到 $q_+$ 且像包含于 $\partial H$ 内的 $1$-Lipschitz 曲线。
+
+(3) 若 $P \in H$ 且对某个 $k_P \in J \setminus \{i\}$ 有 $P \in D_{k_P}$，则 $p_{k_P} \notin \overline{H}$（否则 $|p_{k_P} - p_i| \le 0$，与 $S_i \neq \varnothing$ 矛盾）。因 $H$ 为开凸集，集合 $\{t \in [0, 1] : (1 - t)P + t p_{k_P} \in H\}$ 为半开区间 $[0, t_*)$（其中 $t_* \in (0, 1)$），故线段 $[P, p_{k_P}]$ 在唯一一点 $q_- := (1 - t_*)P + t_* p_{k_P} \in \partial H$ 处离开 $H$，且 $[P, q_-] \subseteq \overline{H} \cap D_{k_P}$。每个 $z \in [P, q_-]$ 满足 $|z - p_i| \le |z - p_{k_P}| \le 1$，故 $[P, q_-] \subseteq D_i \cap D_{k_P} \subseteq X$，且 $|q_- - P| \le \operatorname{diam}(B(c, b)) = 2b$。（若 $P \in \partial H$，直接取 $q_- := P$，离开用时为零，此时退化单点段 $[P, q_-] = \{P\}$ 位于 $\partial H$ 内。）两种情形下均有 $[P, q_-] \subseteq \partial H \cup X$ 且 $|q_- - P| \le 2b$。对称地处理 $Q$ 可得 $q_+ \in \partial H$，满足 $[q_+, Q] \subseteq \partial H \cup X$（且当 $Q \in H$ 时有 $[q_+, Q] \subseteq X$）以及 $|Q - q_+| \le 2b$。按用时依次拼接 $[P, q_-]$ 的弧长参数化、由~(2) 所得的 $1$-Lipschitz 边界绕行曲线 $\sigma : [0, d_{\mathrm{arc}}] \to \partial H$（注意最近点投影 $\pi$ 可以缩短弧长，故 $\len(\sigma) \le d_{\mathrm{arc}} \le 4b$）以及 $[q_+, Q]$ 的弧长参数化，即得从 $P$ 到 $Q$ 的 $1$-Lipschitz 曲线 $\tau : [0, d_{\mathrm{det}}] \to \mathbb{R}^2$，其像位于 $\partial H \cup X \subseteq \mathbb{R}^2 \setminus \bigcup_{j \in J} S_j$ 内，总用时 $d_{\mathrm{det}} = |q_- - P| + d_{\mathrm{arc}} + |Q - q_+| \le 2b + 4b + 2b = 8b$，且 $\len(\tau) \le d_{\mathrm{det}} \le 8b$。
+\end{proof}
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[scale=0.62,>=Stealth]
-  % Outer safe square 8I = [-8r, 8r]^2 (let r = 1 unit for drawing clarity)
-  \fill[gray!6] (-8,-8) rectangle (8,8);
-  \draw[thick,black!45] (-8,-8) rectangle (8,8);
-  \node[below right,font=\footnotesize,black!70] at (-7.8,7.8) {$8I\subset X$};
+\begin{tikzpicture}[scale=1.15,>=Stealth]
+  \def\b{2.1}
+  % 外接正方形 Q_B
+  \draw[thick,black!75] (-\b,-\b) rectangle (\b,\b);
+  \node[below right,font=\footnotesize,black!80] at (-\b,-\b-0.02) {外接正方形 $Q_B$};
 
-  % Main rectangle R = [s_-, s_+] x [t_-, t_+]
-  \fill[blue!6,fill opacity=0.7] (-4.5,-2.1) rectangle (4.6,2.3);
-  \draw[thick,blue!65!black] (-4.5,-2.1) rectangle (4.6,2.3);
-  \node[above left,font=\scriptsize,blue!70!black] at (-2.55,2.35) {$\mathcal R=[s_-,s_+]\times[t_-,t_+]$};
+  % 开球 B(c,b)
+  \draw[dashed,black!55] (0,0) circle (\b);
+  \node[font=\footnotesize,black!65,fill=white,inner sep=1pt] at (0,-1.78) {开球 $B(c,b)$};
 
-  % Swapped rectangle R' = [s_-', s_+'] x [t_-', t_+']
-  \draw[thick,dashed,teal!70!black] (-2.4,-4.6) rectangle (2.2,4.5);
-  \node[below,font=\scriptsize,teal!75!black,fill=gray!6,inner sep=1pt] at (-0.1,-4.85) {$\mathcal R'=[s_-',s_+']\times[t_-',t_+']$};
+  % 凸帽 H
+  \begin{scope}
+    \clip (0,0) circle (\b);
+    \clip (-0.85,-2.5) rectangle (2.5,2.5);
+    \clip (-2.5,-2.5) -- (2.5,-2.5) -- (2.5,0.2) -- (-2.5,2.1) -- cycle;
+    \fill[black!10] (-\b,-\b) rectangle (\b,\b);
+  \end{scope}
+  \begin{scope}
+    \clip (0,0) circle (\b);
+    \draw[thick,black] (-0.85,-2.2) -- (-0.85,2.2);
+    \draw[thick,black] (-1.2,1.606) -- (2.2,0.314);
+  \end{scope}
+  \node[font=\small] at (0.62,-0.32) {凸帽 $H$};
+  \node[font=\footnotesize] at (0.85,-1.28) {$\partial H$};
 
-  % Inner square I = [-1, 1]^2
-  \fill[orange!14] (-1,-1) rectangle (1,1);
-  \draw[thick,orange!70!black] (-1,-1) rectangle (1,1);
-  \node[font=\footnotesize,orange!75!black] at (-0.25,-0.25) {$I$};
+  % 圆心 c
+  \fill[black] (0,0) circle (1.3pt) node[below left,font=\footnotesize] {$c$};
 
-  % Selected low-deficit lines: t = t_R = 1.4, s = s_T = 0.8
-  \draw[thick,blue!70!black] (-4.5,1.4) -- (4.6,1.4);
-  \draw[thick,teal!70!black] (0.8,-4.6) -- (0.8,4.5);
+  % 端点 P 与见证点 p_{k_P}
+  \coordinate (P) at (-0.30,0.40);
+  \coordinate (pK) at (-2.70,0.95);
+  \coordinate (qm) at (-0.85,0.526);
+  \draw[thick,densely dotted,blue!75!black] (qm) -- (pK);
+  \draw[very thick,blue!75!black] (P) -- (qm);
+  \fill[blue!75!black] (P) circle (1.8pt) node[right,font=\footnotesize,yshift=-1pt] {$P$};
+  \fill[black] (pK) circle (1.6pt) node[above,font=\footnotesize] {见证点 $p_{k_P}$};
 
-  % Red L-shaped path: (s_T, t_R - r) -> (s_T, t_R) -> (s_T + r, t_R)
-  \draw[->,very thick,red!78!black] (0.8,0.4) -- (0.8,1.4);
-  \draw[->,very thick,red!78!black] (0.8,1.4) -- (1.8,1.4);
-  % Blue dashed Euclidean diagonal
-  \draw[dashed,very thick,blue!80!black] (0.8,0.4) -- (1.8,1.4);
+  % 原像 x_-, x_+ 与绕行弧 alpha（精确最近点投影）
+  \coordinate (xm) at (-\b,0.526);
+  \coordinate (qp) at (2.0682,0.3641);
+  \coordinate (xp) at (\b,0.40);
+  \draw[very thick,red!70!black] (xm) -- (-\b,\b) -- (\b,\b) -- (xp);
+  \node[above,font=\footnotesize,red!70!black] at (0,\b+0.02) {绕行弧 $\alpha \subset \partial Q_B$};
 
-  % Key points & labels with generous clearance (no overlaps, off lines)
-  \fill[red!78!black] (0.8,0.4) circle (3.0pt);
-  \fill[red!78!black] (0.8,1.4) circle (3.0pt);
-  \fill[red!78!black] (1.8,1.4) circle (3.0pt);
-  \node[above right,font=\scriptsize,red!80!black,fill=blue!4,inner sep=1pt] at (1.92,1.52) {$(s_T+r,t_R)$};
-  \node[below right,font=\scriptsize,red!80!black,fill=blue!4,inner sep=1pt] at (1.02,0.16) {$(s_T,t_R-r)$};
-  \node[above left,font=\scriptsize,blue!80!black,fill=blue!4,inner sep=1pt] at (0.64,1.55) {$\sqrt2\,r$};
+  % 精确正交/法锥最近点投影箭头
+  \draw[->,thin,gray!80!black,dashed] (xm) -- (qm);
+  \draw[->,thin,gray!80!black,dashed] (-\b,\b) -- (-0.85,1.473);
+  \draw[->,thin,gray!80!black,dashed] (0,\b) -- (-0.3154,1.2699);
+  \draw[->,thin,gray!80!black,dashed] (\b,\b) -- (1.5196,0.5726);
+  \draw[->,thin,gray!80!black,dashed] (xp) -- (qp);
 
-  % Increment direction & coordinate range labels (all cleanly inside 8I)
-  \node[right,font=\scriptsize,blue!75!black] at (4.72,1.4) {$t=t_R$};
-  \node[below right,font=\scriptsize,blue!75!black] at (4.72,1.12) {$\in(t_-,t_+)$};
-  \node[above,font=\scriptsize,teal!75!black] at (0.8,4.62) {$s=s_T\in(s_-',s_+')$};
-  \node[below,font=\scriptsize,black!70] at (-4.5,-2.22) {$s_-\in(-5r,-4r)$};
-  \node[below,font=\scriptsize,black!70] at (4.6,-2.22) {$s_+\in(4r,5r)$};
-  \node[left,font=\scriptsize,black!70] at (-2.55,4.5) {$t_+'\in(4r,5r)$};
-  \node[left,font=\scriptsize,black!70] at (-2.55,-4.6) {$t_-'\in(-5r,-4r)$};
-  \node[below,font=\scriptsize,red!75!black,fill=blue!4,inner sep=0.6pt] at (1.30,1.26) {$r$};
-  \node[left,font=\scriptsize,red!75!black,fill=orange!10,inner sep=0.6pt] at (0.60,0.88) {$r$};
+  % 投影路径 sigma
+  \draw[very thick,teal!75!black] (qm) -- (-0.85,1.473) -- (qp);
+  \node[above,font=\footnotesize,teal!75!black,fill=white,inner sep=1pt] at (0.68,1.18) {投影 $\sigma = \pi \circ \alpha$};
+
+  % 标记点 xm, qm, qp, xp
+  \fill[red!70!black] (xm) circle (1.8pt) node[left,font=\footnotesize] {$x_-$};
+  \fill[teal!75!black] (qm) circle (1.8pt) node[below left,font=\footnotesize,xshift=-1pt,yshift=-1pt] {$q_-$};
+  \fill[teal!75!black] (qp) circle (1.8pt) node[below right,font=\footnotesize,xshift=1pt] {$q_+$};
+  \fill[red!70!black] (xp) circle (1.8pt) node[right,font=\footnotesize] {$x_+$};
 \end{tikzpicture}
-\caption{安全方格 $8I\subset X$ 内的有限矩形通量与正交反证示意图（坐标以 $r$ 为单位）。在主矩形 $\mathcal R=[s_-,s_+]\times[t_-,t_+]$ 内，右边界通量守恒选出低亏损水平线 $t=t_R$；在对调坐标后的矩形 $\mathcal R'=[s_-',s_+']\times[t_-',t_+']$ 内选出低亏损竖直线 $s=s_T$。由于 $[s_T,s_T+r]\subset[s_-,s_+]$ 且 $[t_R-r,t_R]\subset[t_-',t_+']$，沿红线折线路径 $(s_T,t_R-r)\to(s_T,t_R)\to(s_T+r,t_R)$ 的 $u$ 增量超过 $8r/5$，与蓝色虚线所示欧氏距离 $\sqrt2\,r$ 相矛盾。}
-\label{fig:crossing-lines}
+\caption{引理~\ref{lem:cap-detour} 中的绕行构造示意图。位于开球 $B(c, b)$ 内的开凸帽 $H$ 被外接正方形 $Q_B = c + [-b, b]^2$ 包围。端点 $P \in H$ 沿线段 $[P, p_{k_P}]$ 离开至唯一边界点 $q_- \in \partial H$，满足 $[P, q_-] \subseteq X$ 且长度至多为 $2b$。$q_-, q_+ \in \partial H$ 在 $1$-Lipschitz 最近点投影 $\pi : \mathbb{R}^2 \to \overline{H}$ 下的原像 $x_-, x_+ \in \partial Q_B$ 由较短边界弧 $\alpha \subset \partial Q_B$（长度 $\le 4b$）连接，其投影像 $\sigma = \pi \circ \alpha$ 保持在 $\partial H$ 上且长度至多为 $4b$。}
+\label{fig:cap-detour}
 \end{figure}
 
-\subsection*{第二步：右边界通量下界与低亏损提取}
+下面将单帽绕行拼接起来，证明每个有限禁用域 $Y_F$ 上的一致线性粗上界。
 
-考察沿水平线 $\{t=t_-\}$、$\{t=t_+\}$ 及右边界 $\{s=s_+\}$ 的最近站点 $t$ 坐标变化。为此在四个端点处分别取最近站点：
-\[
-p_{\mathrm{b1}}\in\mathcal N(s_1,t_-),\quad
-p_{\mathrm{t2}}\in\mathcal N(s_2,t_+),\quad
-p_{\mathrm{rb}}\in\mathcal N(s_+,t_-),\quad
-p_{\mathrm{rt}}\in\mathcal N(s_+,t_+).
-\]
-因 $t_-<t_1\le r<t_+$ 与 $t_2\le r<t_+$，沿竖直线 $\{s=s_1\}$ 与 $\{s=s_2\}$ 的 Voronoi 单调性分别给出 $(p_{\mathrm{b1}})_t\le (q_1)_t$ 与 $(q_2)_t\le (p_{\mathrm{t2}})_t$，从而由 \eqref{eq:wt-assume} 得 $(p_{\mathrm{t2}}-p_{\mathrm{b1}})_t>350\,\delta/r$。再对底边段与顶边段应用越边跳跃上界 \eqref{eq:crossing-jump}（这里仅用跳跃幅度上界，无需单调性），得
-\[
-\bigl|(p_{\mathrm{rb}}-p_{\mathrm{b1}})_t\bigr|\le\frac{\delta}{r},
-\qquad
-\bigl|(p_{\mathrm{rt}}-p_{\mathrm{t2}})_t\bigr|\le\frac{\delta}{r}.
-\]
-由三角不等式有 $(p_{\mathrm{rt}}-p_{\mathrm{rb}})_t>(350-2)\delta/r=348\,\delta/r$。沿右边界 $\{s_+\}\times[t_-,t_+]$ 再次应用 \eqref{eq:crossing-jump}，即得右边界通量下界
-\begin{equation}\label{eq:right-flux-lb}
-\sum_{e\in C_R}w_e\ge (p_{\mathrm{rt}}-p_{\mathrm{rb}})_t>\frac{348\,\delta}{r}.
+\begin{proposition}[一致粗上界]\label{prop:coarse}
+置 $C_2 := 8C_0 = 768$ 与 $C_1 := 10000$。对平面 $\mathbb{R}^2$ 的任意可数闭单位圆盘覆盖 $\mathcal{F}$、任意有限指标集 $F \subset \mathbb{N}$ 以及任意 $P, Q \in Y_F$，都有
+\begin{equation}\label{eq:coarse-bound}
+d_{Y_F}(P, Q) \le C_1\bigl(|P - Q| + 1\bigr).
 \end{equation}
+\end{proposition}
 
-接下来在矩形 $\mathcal R$ 上定义局部亏损函数
+\begin{proof}
+给定 $P, Q \in Y_F$，通过向 $F$ 添加如下指标构造有限比较集 $J \supseteq F$：对每个端点 $P, Q$，若其位于 $X$ 内，则加入覆盖该点的两个不同指标；若其位于某个 $k \notin F$ 对应的 $S_k$ 内，则加入该唯一指标 $k$（后一种情形下对所有 $i \in F$ 有 $|P - p_k| \le 1 < |P - p_i|$，故 $P$ 不可能位于任何 $i \in F$ 的凸帽内）。
+
+从直线段 $\gamma_0 : [0, 1] \to [P, Q]$ 出发。用固定比较集 $J$ 构造所有满足 $i \in F$ 且 $S_i \cap [P, Q] \neq \varnothing$ 的指标 $i$ 的非空凸帽（跳过空 $S_i$），并将其枚举为 $H_1, \dots, H_m$。对 $r = 1, \dots, m$ 依次归纳：若 $\gamma_{r-1}([0, 1]) \cap H_r = \varnothing$，令 $\gamma_r := \gamma_{r-1}$；否则定义
 \[
-L_s(s,t):=(s-s_-)-u(s,t)+u(s_-,t).
+t_- := \inf\{t \in [0, 1] : \gamma_{r-1}(t) \in H_r\}, \qquad t_+ := \sup\{t \in [0, 1] : \gamma_{r-1}(t) \in H_r\}.
 \]
-由 $u$ 在 $8I$ 上的 $1$-Lipschitz 性及 $0\le s-s_-<10r$，对所有 $(s,t)\in\mathcal R$ 均有 $0\le L_s(s,t)\le 2(s-s_-)\le 20r$，且左边界上 $L_s(s_-,t)\equiv 0$。对任意剪裁子段 $J=e^*\cap\mathcal R$，利用 $|\Delta_J u(s_-,\cdot)|\le |\Delta_J t|=|\tau_t|\,|J|$ 以及 \eqref{eq:st-bounds} 与 \eqref{eq:cross-edge-wt}，得
+因 $H_r$ 开且 $\gamma_{r-1}$ 连续，有 $\gamma_{r-1}(t_-), \gamma_{r-1}(t_+) \in \overline{H_r}$，且若区间 $[0, 1]$ 的任一端点落入 $H_r$ 内，由 $J$ 的构造知其在 $J \setminus \{i\}$ 中必有见证指标。应用引理~\ref{lem:cap-detour}(3)，用从 $\gamma_{r-1}(t_-)$ 到 $\gamma_{r-1}(t_+)$ 的 $1$-Lipschitz 绕行曲线 $\tau_r$ 替换 $\gamma_{r-1}|_{[t_-, t_+]}$，其像位于 $\partial H_r \cup X \subseteq \mathbb{R}^2 \setminus \bigcup_{j \in F} S_j$ 内且满足 $\len(\tau_r) \le 8b_r$（其中 $b_r$ 是 $H_r$ 母球的半径）；将拼接后的整条路径重新参数化回 $[0, 1]$（保持其像与欧氏长度不变），即得 $\gamma_r : [0, 1] \to \mathbb{R}^2$。
+
+由引理~\ref{lem:cap-detour}(1)，每个新增片段位于 $\partial H_r \cup X$ 内，因此绝不会重新进入此前已清理的任意凸帽对应的 $H_s \setminus X$（$s < r$，因为 $\overline{H_r} \cap H_s = \varnothing$，且 $H_s \cap X$ 不含任何 $j \in F$ 的 $S_j$ 中的点）。经过全部 $m$ 步后，曲线 $\gamma_m$ 避开了所有 $i \in F$ 且 $S_i \cap [P, Q] \neq \varnothing$ 的全部凸帽（可能仅在 $X$ 中的点处相交），而被保留下来的 $[P, Q]$ 上的点本来就不在任何 $S_i$（$i \in F$）中。故 $\gamma_m([0, 1]) \subseteq Y_F$。
+
+最后，由引理~\ref{lem:window-area} 与~\ref{lem:two-ball}，并注意到 $|[P, Q]^{+2}| = 4|P - Q| + 4\pi$ 及 $4\pi + \frac{1}{16} < 13$，得
+\begin{align*}
+\len(\gamma_m)
+&\le |P - Q| + \sum_{r=1}^m 8b_r
+ \le |P - Q| + 8C_0 \sum_{i : S_i \cap [P, Q] \neq \varnothing} (a_i + \epsilon_i) \\
+&\le |P - Q| + C_2\Bigl(4|P - Q| + 4\pi + \frac{1}{16}\Bigr)
+ \le (1 + 4C_2)|P - Q| + 13C_2
+ \le 10000\bigl(|P - Q| + 1\bigr),
+\end{align*}
+这是因为 $1 + 4C_2 = 3073 < 10000$ 且 $13C_2 = 9984 < 10000$。
+\end{proof}
+
+本节后续将沿用三个工具：窗口有限性（推论~\ref{cor:window-finite}）、凸帽绕行引理（引理~\ref{lem:cap-detour}）以及一致粗上界（命题~\ref{prop:coarse}）。
+
+
+\section{公共时间区间尾部手术与禁用区零停留时间}\label{sec:surgery}
+
+固定 $A, B \in X$，置 $M := \sup_{n \ge 1} d_{Y_n}(A, B)$。由命题~\ref{prop:coarse} 有 $M \le C_1(|A - B| + 1) < \infty$。（第~\ref{sec:surgery}--\ref{sec:separation} 节对定理~\ref{thm:limit} 的证明仅用到 $M < \infty$，与第~\ref{sec:aux-dual}--\ref{sec:absorb} 节完全独立。）固定任意 $\delta \in (0, 1)$，并置
 \[
-a_e|\tau_s|\,|\Delta_J L_s|
-\le a_e\bigl|\tau_s^2|J|-\tau_s\Delta_J u\bigr|+a_e|\tau_s\tau_t|\,|J|
-\le 4\lambda_e(J)+2\lambda_e(J)=6\lambda_e(J).
+L := M + 2\delta > 0, \qquad W := \overline{B}(A, L).
 \]
-因此对所有与 $\mathcal R$ 相交的边求和，$\sum_{e\in\mathcal E_0}a_e\tau_s\,\Delta_{e^*\cap\mathcal R}L_s\le 6\sum_{e\in\mathcal E_0}\lambda_e(e^*\cap\mathcal R)\le 6\delta$。另一方面，将每项差分写成终点值减起点值并按端点重组：
+本节的目标是对 $Y_N$ 中的初始曲线沿所有指标 $i > N$ 依次修改，在同一个公共时间区间 $[0, L]$ 上生成一列 $1$-Lipschitz 曲线 $\gamma_n : [0, L] \to Y_n$，使其存在一致收敛子列 $\gamma_{n_k} \to \gamma : [0, L] \to W$，且极限曲线 $\gamma$ 停留在 $S = \mathbb{R}^2 \setminus X$ 中的一维 Lebesgue 时间为零。
+
+由引理~\ref{lem:window-area} 与~\ref{lem:two-ball} 知 $\sum_{i : S_i \cap W \neq \varnothing} (a_i + \epsilon_i) < \infty$。选取足够大的 $N \in \mathbb{N}$，使得 $\{1, \dots, N\}$ 包含覆盖 $A$ 的两个不同见证指标与覆盖 $B$ 的两个不同见证指标，且尾部预算满足
+\[
+T_N := C_2 \sum_{k > N,\; S_k \cap W \neq \varnothing} (a_k + \epsilon_k) < \delta,
+\]
+其中 $C_2 = 8C_0$ 取自命题~\ref{prop:coarse}。对每个 $m \ge N$，记
+\[
+T_m := C_2 \sum_{k > m,\; S_k \cap W \neq \varnothing} (a_k + \epsilon_k) \longrightarrow 0 \quad (m \to \infty).
+\]
+
+我们在归纳中维护一对 $(\gamma, L_{\mathrm{act}})$，称为域 $Y$ 中的\emph{活跃时间 $1$-Lipschitz 曲线}，其定义为：
+\begin{enumerate}
+\item $\gamma : [0, L] \to \mathbb{R}^2$ 在 $[0, L]$ 上是 $1$-Lipschitz 的，且 $\gamma([0, L]) \subseteq Y$；
+\item $0 \le L_{\mathrm{act}} \le L$，$\gamma(0) = A$，且对一切 $t \in [L_{\mathrm{act}}, L]$ 有 $\gamma(t) = B$。
+\end{enumerate}
+注意条件~(1) 与 $\gamma(0) = A$ 自动迫使 $|\gamma(t) - A| \le t \le L$，因此无需额外检验窗口条件便有 $\gamma([0, L]) \subseteq W = \overline{B}(A, L)$。
+
+\begin{lemma}[公共区间上的单步手术]\label{lem:single-step}
+设 $i > N$，$(\gamma, L_{\mathrm{act}})$ 是 $Y_{i-1}$ 中的一条活跃时间 $1$-Lipschitz 曲线，并假设 $L_{\mathrm{act}} + \Delta_i \le L$，其中当 $S_i \neq \varnothing$ 时 $\Delta_i := C_2(a_i + \epsilon_i)$，当 $S_i = \varnothing$ 时 $\Delta_i := 0$。则存在 $Y_i$ 中的一条活跃时间 $1$-Lipschitz 曲线 $(\tilde{\gamma}, \tilde{L}_{\mathrm{act}})$，满足：
+\begin{enumerate}
+\item 若 $S_i = \varnothing$ 或 $\gamma([0, L]) \cap S_i = \varnothing$，则 $(\tilde{\gamma}, \tilde{L}_{\mathrm{act}}) = (\gamma, L_{\mathrm{act}})$；
+\item 在所有情形下都有 $\tilde{L}_{\mathrm{act}} \le L_{\mathrm{act}} + \Delta_i$（且当 $\gamma([0, L]) \cap S_i = \varnothing$ 时 $\tilde{L}_{\mathrm{act}} = L_{\mathrm{act}}$）；
+\item 对任意包含 $B$ 的闭集 $K \subset \mathbb{R}^2$，
+\[
+\bigl|\{t \in [0, L] : \tilde{\gamma}(t) \notin K\}\bigr| \le \bigl|\{t \in [0, L] : \gamma(t) \notin K\}\bigr| + \Delta_i.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+若 $S_i = \varnothing$ 或 $\gamma([0, L]) \cap S_i = \varnothing$，则已有 $\gamma([0, L]) \subseteq Y_i$，直接取 $(\tilde{\gamma}, \tilde{L}_{\mathrm{act}}) := (\gamma, L_{\mathrm{act}})$。
+
+现假设 $S_i \neq \varnothing$ 且 $\gamma([0, L]) \cap S_i \neq \varnothing$。以比较集 $J := \{1, \dots, i\}$ 构造指标 $i$ 的（至多两个）非空凸帽，并对每个凸帽 $H$（母球半径记为 $b$）依次执行下面的单帽手术。各球半径之和满足 $\sum b \le C_0(a_i + \epsilon_i)$，因此单帽预算 $\Delta := 8b$ 之和至多为 $8C_0(a_i + \epsilon_i) = \Delta_i$。
+
+固定这样一个凸帽 $H$。若 $\gamma([0, L_{\mathrm{act}}]) \cap H = \varnothing$，保持 $(\gamma, L_{\mathrm{act}})$ 不变（仅触碰 $\partial H$ 而不进入 $H$ 不会触发手术）。否则，在\emph{活跃区间} $[0, L_{\mathrm{act}}]$ 上定义首次进入时间与最后离开时间：
+\[
+t_- := \inf\{t \in [0, L_{\mathrm{act}}] : \gamma(t) \in H\}, \qquad t_+ := \sup\{t \in [0, L_{\mathrm{act}}] : \gamma(t) \in H\}.
+\]
+在 $[0, L_{\mathrm{act}}]$（而非整个 $[0, L]$）上定义 $t_-, t_+$ 可避免在 $B \in H$ 时把等待尾段 $[L_{\mathrm{act}}, L]$ 计入其中。注意 $0 \le t_- \le t_+ \le L_{\mathrm{act}}$，且 $\gamma(t_-), \gamma(t_+) \in \overline{H}$。因为 $i > N$，集合 $\{1, \dots, i - 1\} = J \setminus \{i\}$ 包含覆盖 $A$ 的两个不同见证指标与覆盖 $B$ 的两个不同见证指标。由引理~\ref{lem:cap-detour}(3)，存在一条从 $\gamma(t_-)$ 到 $\gamma(t_+)$ 的 $1$-Lipschitz 绕行曲线 $\tau : [0, d_{\mathrm{det}}] \to \mathbb{R}^2$，满足 $\tau([0, d_{\mathrm{det}}]) \subseteq \partial H \cup X \subseteq \mathbb{R}^2 \setminus \bigcup_{j=1}^i S_j$ 且 $d_{\mathrm{det}} \le 8b = \Delta$。
+
+置新的活跃时长
+\[
+\tilde{L}_{\mathrm{act}} := t_- + d_{\mathrm{det}} + (L_{\mathrm{act}} - t_+) = L_{\mathrm{act}} + d_{\mathrm{det}} - (t_+ - t_-) \le L_{\mathrm{act}} + \Delta \le L,
+\]
+并分段定义 $\tilde{\gamma} : [0, L] \to \mathbb{R}^2$：
+\[
+\tilde{\gamma}(t) := \begin{cases}
+\gamma(t), & 0 \le t \le t_-, \\
+\tau(t - t_-), & t_- \le t \le t_- + d_{\mathrm{det}}, \\
+\gamma(t - d_{\mathrm{det}} + t_+ - t_-), & t_- + d_{\mathrm{det}} \le t \le \tilde{L}_{\mathrm{act}}, \\
+B, & \tilde{L}_{\mathrm{act}} \le t \le L.
+\end{cases}
+\]
+核验所有边界与退化情形：
 \begin{itemize}
-  \item 在 $\mathcal R$ 内部的每个 Voronoi 顶点 $c$ 处，由第 \ref{sec:dual} 节的力平衡恒等式 $\sum_{e:\,c\in e^*}a_e\langle\tau_{\mathrm{out}},\mathbf e_s\rangle=0$ 无条件相消；
-  \item 在左边界 $\{s=s_-\}$ 上，$L_s\equiv 0$，贡献为零；
-  \item 在右边界 $\{s=s_+\}$ 上，每条穿边 $e\in C_R$（记其唯一交点为 $(s_+,t_e)$）以外出方向贡献 $+a_e|\tau_s|L_s(s_+,t_e)=w_e L_s(s_+,t_e)\ge 0$；
-  \item 在上、下边界 $\{t=t_\pm\}$ 上，每条穿边的绝对贡献至多 $20r\,w_e$。
+\item 若 $B \notin H$，则 $\gamma(t_+) \in \partial H$ 且 $t_+ \le L_{\mathrm{act}}$（当 $B \notin \overline{H}$ 时必有严格不等式 $t_+ < L_{\mathrm{act}}$，而当 $B \in \partial H$ 时可取等号 $t_+ = L_{\mathrm{act}}$，此时第三段同样退化为单点 $\{B\}$）；若 $B \in H$，则 $t_+ = L_{\mathrm{act}}$、$\gamma(t_+) = B$，第三段退化为单点，$\tau$ 退至 $B$ 后即接续等待段 $[\tilde{L}_{\mathrm{act}}, L]$。
+\item 若整条活跃曲线都被删去（$t_- = 0$ 且 $t_+ = L_{\mathrm{act}}$，其中包含 $A = B \in H, L_{\mathrm{act}} = 0$ 的退化情形），则第一与第三段均退化为单点，$\tau$ 在时长 $d_{\mathrm{det}} \le \Delta$ 内连接 $A$ 与 $B$，且 $\tilde{\gamma} \equiv B$ 于 $[d_{\mathrm{det}}, L]$。
+\item 在每一种情形下，相邻分段在拼接时刻 $t_-$、$t_- + d_{\mathrm{det}}$ 与 $\tilde{L}_{\mathrm{act}}$（因 $\gamma(L_{\mathrm{act}}) = B$）处连续衔接，且每段均为 $1$-Lipschitz；因此 $\tilde{\gamma}$ 在 $[0, L]$ 上是 $1$-Lipschitz 的，满足 $\tilde{\gamma}(0) = A$ 及 $\tilde{\gamma}|_{[\tilde{L}_{\mathrm{act}}, L]} \equiv B$。
 \end{itemize}
-因 $\mathcal R$ 的四个角点均不在任何边上，上述四侧已囊括全部剪裁端点。移项整理即得
+对任意包含 $B$ 的闭集 $K \subset \mathbb{R}^2$，等待段 $[\tilde{L}_{\mathrm{act}}, L]$ 对 $\{t : \tilde{\gamma}(t) \notin K\}$ 的测度贡献为 $0$；前段与时移后的后段分别对应 $\gamma$ 在本质不相交的集合 $[0, t_-]$ 与 $[t_+, L_{\mathrm{act}}]$ 上的原像（由一维 Lebesgue 测度的平移不变性）；新插入的绕行段贡献至多 $d_{\mathrm{det}} \le \Delta$。从而
+\[
+\bigl|\{t \in [0, L] : \tilde{\gamma}(t) \notin K\}\bigr| \le \bigl|\{t \in [0, L] : \gamma(t) \notin K\}\bigr| + \Delta.
+\]
+由引理~\ref{lem:cap-detour}(1)，指标 $i$ 的所有非空凸帽（至多两个，记为 $H_1, H_2$）覆盖 $S_i$。依次对它们实施上述操作后，第二次绕行绝不重新进入 $H_1 \setminus X$（因 $\overline{H_2} \cap H_1 = \varnothing$），所有新增点位于 $\partial H_1 \cup \partial H_2 \cup X \subseteq Y_i$ 内，而所有保留点（包括可能落在凸帽内的端点或位于 $B \in X$ 处的末端等待段）均位于 $(Y_{i-1} \setminus (H_1 \cup H_2)) \cup X \subseteq Y_i$ 内。将 $\Delta$ 对各凸帽求和即得结论~(2) 与~(3)。
+\end{proof}
+
+\begin{proposition}[零禁用时间的极限曲线]\label{prop:limit-null}
+存在一条 $1$-Lipschitz 曲线 $\gamma : [0, L] \to W$（满足 $\gamma(0) = A$ 与 $\gamma(L) = B$）、一列 $Y_n$ 中的活跃时间 $1$-Lipschitz 曲线 $(\gamma_n, L_n)$（$n \ge N$）以及一个子列 $n_k \to \infty$，使得 $\gamma_{n_k} \to \gamma$ 在 $[0, L]$ 上一致收敛，且
+\[
+\bigl|\{t \in [0, L] : \gamma(t) \in S\}\bigr| = 0.
+\]
+\end{proposition}
+
+\begin{proof}
+因 $d_{Y_N}(A, B) \le M < M + \delta$，选取 $Y_N$ 中连接 $A$ 与 $B$ 的一条可求长曲线，其长度 $\ell_N \le M + \delta$。将其在 $[0, \ell_N]$ 上按弧长参数化，并在 $[\ell_N, L]$ 上常值延拓为 $B$（若 $\ell_N = 0$ 即 $A = B$，则置 $\gamma_N \equiv A$ 且 $L_N := 0$）。于是 $(\gamma_N, L_N)$ 是 $Y_N$ 中的活跃时间 $1$-Lipschitz 曲线，满足 $L_N \le M + \delta$。
+
+对 $n = N + 1, N + 2, \dots$ 归纳：若 $S_n = \varnothing$ 或 $S_n \cap W = \varnothing$，因 $\gamma_{n-1}([0, L]) \subseteq W$，直接令 $(\gamma_n, L_n) := (\gamma_{n-1}, L_{n-1})$，不增加时间。否则 $S_n \cap W \neq \varnothing$，由归纳假设
+\[
+L_{n-1} \le M + \delta + C_2 \sum_{N < k \le n-1,\; S_k \cap W \neq \varnothing} (a_k + \epsilon_k)
+\]
+可知 $L_{n-1} + C_2(a_n + \epsilon_n) \le M + \delta + T_N < M + 2\delta = L$。于是可应用引理~\ref{lem:single-step}，得到 $Y_n$ 中的活跃时间 $1$-Lipschitz 曲线 $(\gamma_n, L_n)$，并保持关于 $L_n$ 的归纳上界。
+
+现在所有 $\gamma_n$（$n \ge N$）都是从 $[0, L]$ 映入紧球 $W = \overline{B}(A, L)$ 的 $1$-Lipschitz 映射。由 Arzel\`a--Ascoli 定理，存在子列 $n_k \to \infty$ 与 $1$-Lipschitz 曲线 $\gamma : [0, L] \to W$，使得 $\gamma_{n_k} \to \gamma$ 在 $[0, L]$ 上一致收敛。特别地，$\gamma(0) = A$ 且 $\gamma(L) = B$。
+
+为证 $|\{t \in [0, L] : \gamma(t) \in S\}| = 0$，固定任意 $m \ge N$，置 $K_m := \gamma_m([0, L])$。则 $K_m$ 紧（从而闭），$B = \gamma_m(L) \in K_m$，且对一切 $i \le m$ 有 $K_m \cap S_i = \varnothing$。显然 $|\{t \in [0, L] : \gamma_m(t) \notin K_m\}| = 0$。对 $k = m + 1, \dots, n$ 反复应用引理~\ref{lem:single-step}(3)（注意到满足 $S_k \cap W = \varnothing$ 的步不触发手术、增量为 $0$），对每个 $n \ge m$ 得到
+\[
+\bigl|\{t \in [0, L] : \gamma_n(t) \notin K_m\}\bigr| \le C_2 \sum_{m < k \le n,\; S_k \cap W \neq \varnothing} (a_k + \epsilon_k) \le T_m.
+\]
+因 $K_m$ 闭，$\mathbb{R}^2 \setminus K_m$ 开。若 $\gamma(t) \notin K_m$，则对一切充分大的 $k$ 均有 $\gamma_{n_k}(t) \notin K_m$，故逐点有
+\[
+\mathbf{1}_{\{\gamma(t) \notin K_m\}} \le \liminf_{k \to \infty} \mathbf{1}_{\{\gamma_{n_k}(t) \notin K_m\}}.
+\]
+每个集合 $\{t \in [0, L] : \gamma_{n_k}(t) \notin K_m\}$ 在 $[0, L]$ 中相对开，从而 Borel 可测。由 Fatou 引理（舍去有限个 $n_k < m$ 的项），
+\[
+\bigl|\{t \in [0, L] : \gamma(t) \notin K_m\}\bigr| \le \liminf_{k \to \infty} \bigl|\{t \in [0, L] : \gamma_{n_k}(t) \notin K_m\}\bigr| \le T_m.
+\]
+现固定任意 $i \in \mathbb{N}$。对一切 $m \ge \max(i, N)$，因 $K_m \cap S_i = \varnothing$ 且 $S_i = D_i \setminus \bigcup_{k \neq i} D_k$ 为 Borel 集，有 $\{t \in [0, L] : \gamma(t) \in S_i\} \subseteq \{t \in [0, L] : \gamma(t) \notin K_m\}$，故 $|\{t \in [0, L] : \gamma(t) \in S_i\}| \le T_m$。令 $m \to \infty$ 得 $|\{t \in [0, L] : \gamma(t) \in S_i\}| = 0$。对 $i \in \mathbb{N}$ 取可数并即得 $|\{t \in [0, L] : \gamma(t) \in S\}| = 0$。
+\end{proof}
+
+在此强调一个关键提醒：命题~\ref{prop:limit-null} 仅断言坏时刻集合 $\{t \in [0, L] : \gamma(t) \in S\}$ 的一维 Lebesgue 测度为零，而\emph{并不}蕴含 $\gamma([0, L]) \subseteq X$。第~\ref{sec:cones} 节与第~\ref{sec:separation} 节并不试图直接把 $\gamma$ 上的坏点消掉，而是利用 $\gamma$ 排除长度缺口 $d_X(A, B) > M$，从而证明内在距离等式（定理~\ref{thm:limit}）。
+
+
+\section{截断距离的相对连续性与聚值集的零测性}\label{sec:cones}
+
+为了把第~\ref{sec:surgery} 节中极限曲线 $\gamma$ 上的零测坏集转化为拓扑分离矛盾，我们需要由 $X$ 内部的内在距离在 $\mathbb{R}^2$ 上构造一个连续函数。由于 $d_X(A, \cdot)$ 在某些点处可能为无穷且 $X$ 未必闭，我们在任意有限截断值 $T > 0$ 处将其截断：
+\[
+u_T(z) := \min\bigl\{T,\, d_X(A, z)\bigr\}, \qquad z \in X.
+\]
+每当 $x, y \in X$ 可由闭线段 $[x, y] \subseteq X$ 连接时，就有 $|u_T(x) - u_T(y)| \le |x - y|$（若 $d_X(A, x) < \infty$，则 $d_X(A, y) \le d_X(A, x) + |x - y| < \infty$，对称情形同理；若两者均为 $+\infty$，则 $u_T(x) = T = u_T(y)$）。
+
+本节的主要障碍在于：点 $z \in X$ 可能被两个对径相切的圆盘夹住，使得无法在 $X$ 内直接用直线段作比较。我们把点分入可数多个一致锥类中——在每个锥类上 $u_T$ 都全局 Lipschitz——然后证明 $X$ 中任意收敛于 $z \in \mathbb{R}^2$ 的点列（在忽略 $u_T$ 的可忽略变化后）均可归约到同一个固定锥类中的点列。
+
+固定单位圆周 $\mathbb{S}^1$ 的一个可数稠密子集 $\mathcal{D} \subset \mathbb{S}^1$。对每一对 $(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))$，定义一致锥类
+\[
+G(v, c) := \bigl\{x \in X : B(x + tv, ct) \subseteq X \text{ 对一切 } 0 < t < c\bigr\}.
+\]
+我们先验证 $u_T$ 在每个 $G(v, c)$ 上全局 Lipschitz。事实上，设 $x, y \in G(v, c)$ 且 $h := |x - y| > 0$。若 $h \ge c^2/2$，则 $|u_T(x) - u_T(y)| \le T \le (2T/c^2)h$。若 $0 < h < c^2/2$，置 $t := 2h/c \in (0, c)$ 及 $w := x + tv$。对每个 $s \in (0, 1]$，有 $0 < st \le t < c$，故 $x + (st)v \in B(x + (st)v, c(st)) \subseteq X$；同时点 $z_s := (1 - s)y + sw = y + (st)v + s(x - y)$ 满足 $|z_s - (y + (st)v)| = sh < s(2h) = c(st)$，从而 $z_s \in B(y + (st)v, c(st)) \subseteq X$。结合 $x, y \in X$，两条闭线段 $[x, w]$ 与 $[y, w]$ 均含于 $X$，于是
+\[
+|u_T(x) - u_T(y)| \le |x - w| + |w - y| \le t + (t + h) = \Bigl(\frac{4}{c} + 1\Bigr)h.
+\]
+因此 $u_T|_{G(v, c)}$ 以 $L_{v, c} := \max\{4/c + 1,\, 2T/c^2\}$ 为全局 Lipschitz 常数，从而唯一延拓为 $L_{v, c}$-Lipschitz 函数 $\tilde{u}_{v, c} : \overline{G(v, c)} \to [0, T]$。
+
+\begin{lemma}[向固定锥类的序列归约]\label{lem:lens}
+对每个 $z \in \mathbb{R}^2$ 及每列满足 $x_n \to z$ 的 $x_n \in X$，存在一个子列（仍记为 $x_n$）、固定的一对 $(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))$ 以及点列 $b_n \in G(v, c)$，使得 $b_n \to z$ 且 $|u_T(b_n) - u_T(x_n)| \to 0$。
+\end{lemma}
+
+\begin{proof}
+对每个 $n$，选取不同的见证指标 $i_n \neq j_n$ 使 $x_n \in D_{i_n} \cap D_{j_n}$。因 $|p_{i_n} - x_n| \le 1$ 且 $|p_{j_n} - x_n| \le 1$，取子列使 $p_{i_n} \to p$ 且 $p_{j_n} \to q$，其中 $|p - z| \le 1$、$|q - z| \le 1$。
+
+\emph{情形 1：$p - z$ 与 $q - z$ 不是相反的单位向量。}
+令 $I_{\mathrm{act}} := \{r \in \{p, q\} : |r - z| = 1\}$。无论 $|I_{\mathrm{act}}| = 0, 1$ 还是 $2$，向量集 $\{r - z : r \in I_{\mathrm{act}}\}$ 都位于 $\mathbb{S}^1$ 的某个开半球内。由 $\mathcal{D}$ 的稠密性，选取 $v \in \mathcal{D}$ 与 $\eta > 0$，使得对所有 $r \in I_{\mathrm{act}}$ 有 $v \cdot (r - z) \ge \eta$。
+\begin{itemize}
+\item 对活跃见证（不妨设为 $|p - z| = 1$），因 $x_n - p_{i_n} \to -(p - z)$，对一切充分大的 $n$ 有 $v \cdot (x_n - p_{i_n}) \le -3\eta/4$。选取有理数 $c \in (0, \min\{1, \eta/4\})$，则对一切 $|h| < c$ 与 $0 < t < c$，
+\begin{align*}
+|x_n + t(v + h) - p_{i_n}|^2
+&= |x_n - p_{i_n}|^2 + 2t(v + h) \cdot (x_n - p_{i_n}) + t^2|v + h|^2 \\
+&\le 1 + t\!\left(-\frac{3\eta}{2} + 2c + c(1 + c)^2\right) < 1.
+\end{align*}
+\item 对非活跃见证（设 $\sigma := 1 - |p - z| > 0$），对充分大的 $n$ 有 $|x_n - p_{i_n}| \le 1 - \sigma/2$；选取有理数 $c < \sigma/4$，得 $|x_n + t(v + h) - p_{i_n}| \le 1 - \sigma/2 + 2c < 1$。
+\end{itemize}
+取两个见证中较小的有理数 $c$，则对一切 $0 < t < c$ 及一切充分大的 $n$，均有 $B(x_n + tv, ct) \subseteq B(p_{i_n}, 1) \cap B(p_{j_n}, 1) \subseteq D_{i_n} \cap D_{j_n} \subseteq X$。令 $b_n := x_n$ 即得 $b_n \in G(v, c)$ 且 $|u_T(b_n) - u_T(x_n)| = 0$。
+
+\emph{情形 2：对某个 $e \in \mathbb{S}^1$ 有 $p - z = e$ 且 $q - z = -e$（对径相切透镜）。}
+此时 $\overline{B}(p, 1) \cap \overline{B}(q, 1) = \{z\}$，故 $\operatorname{diam}(D_{i_n} \cap D_{j_n}) \to 0$。对充分大的 $n$，有 $d_n := |p_{i_n} - p_{j_n}| \in (0, 2]$（因 $d_n \to 2$ 且 $x_n \in D_{i_n} \cap D_{j_n}$），所以单位圆周 $\partial D_{i_n}$ 与 $\partial D_{j_n}$ 相交于 $1$ 或 $2$ 点。取 $b_n \in \partial D_{i_n} \cap \partial D_{j_n} \subseteq D_{i_n} \cap D_{j_n} \subseteq X$。由凸性知 $[x_n, b_n] \subseteq D_{i_n} \cap D_{j_n} \subseteq X$ 且 $|b_n - x_n| \le \operatorname{diam}(D_{i_n} \cap D_{j_n}) \to 0$，因此 $b_n \to z$ 且 $|u_T(b_n) - u_T(x_n)| \le |b_n - x_n| \to 0$。
+
+固定一个充分大的 $n$，考察单位外法向量 $u_1 := b_n - p_{i_n}$ 与 $u_2 := b_n - p_{j_n}$。若 $d_n < 2$，则 $u_1 + u_2 \neq 0$ 与 $u_1, u_2$ 的内积均严格为正；若 $d_n = 2$，则 $u_1 = -u_2$，取单位向量 $w_n \perp u_1$ 对一切 $s > 0$ 都有 $|b_n + s w_n - p_{i_n}|^2 = |b_n + s w_n - p_{j_n}|^2 = 1 + s^2 > 1$。无论哪种情形，都存在一列位于 $\mathbb{R}^2 \setminus (D_{i_n} \cup D_{j_n})$ 中的点 $y_{n, m} \to b_n$。因 $\mathcal{F}$ 覆盖 $\mathbb{R}^2$，每个 $y_{n, m}$ 属于某个满足 $k_{n, m} \notin \{i_n, j_n\}$ 的圆盘 $D_{k_{n, m}}$。对 $m$ 抽取收敛子列得到极限圆心 $q'_n := \lim_m p_{k_{n, m}}$，满足 $|q'_n - b_n| \le 1$。注意闭圆盘 $\overline{B}(q'_n, 1)$ 未必是 $\mathcal{F}$ 的成员；去掉两个见证指标 $\{i_n, j_n\}$ 后，论证仅保证如下\emph{开}球的逐点覆盖（其中第三个覆盖指标 $k$ 可随点改变）：
+\[
+B(q'_n, 1) \subseteq \bigcup_{k \notin \{i_n, j_n\}} D_k.
+\]
+事实上，对任意 $w \in B(q'_n, 1)$，置 $\varepsilon := 1 - |w - q'_n| > 0$；对充分大的 $m$ 有 $|p_{k_{n, m}} - q'_n| < \varepsilon$，从而 $w \in D_{k_{n, m}}$ 且 $k_{n, m} \notin \{i_n, j_n\}$（不论该并集局部有限还是无穷）。
+
+再对 $n$ 抽取子列使 $q'_n \to q'$（于是 $|q' - z| \le 1$）。由于 $q' - z$ 不可能同时与 $e = p - z$ 和 $-e = q - z$ 相反，挑选两条见证圆心序列之一（不失一般性设 $p_{i_n} \to p$），使 $p - z$ 与 $q' - z$ 不是相反的单位向量。对 $b_n \to z$ 及圆心序列 $p_{i_n} \to p$、$q'_n \to q'$ 应用情形 1 的开球包含论证（该论证仅用到 $|b_n - p_{i_n}| \le 1$、$|b_n - q'_n| \le 1$ 以及收敛性 $b_n \to z$、$p_{i_n} \to p$、$q'_n \to q'$，并不要求 $\overline{B}(q'_n, 1)$ 是 $\mathcal{F}$ 的成员），得到固定的 $(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))$，使得对一切充分大的 $n$ 与一切 $0 < t < c$，
+\[
+B(b_n + tv, ct) \subseteq B(p_{i_n}, 1) \cap B(q'_n, 1) \subseteq D_{i_n} \cap \bigcup_{k \notin \{i_n, j_n\}} D_k \subseteq X,
+\]
+因为该交集中的每个点都同时被指标 $i_n$ 以及某个 $k \notin \{i_n, j_n\}$（从而 $k \neq i_n$）所覆盖。结合 $b_n \in X$，便有对一切充分大的 $n$ 均成立 $b_n \in G(v, c)$。
+\end{proof}
+
+\begin{proposition}[$u_T$ 的相对连续性]\label{prop:uT-cont}
+对每个 $T > 0$，截断内在距离 $u_T$ 在 $X$ 上（关于由 $\mathbb{R}^2$ 诱导的子空间拓扑）相对连续。
+\end{proposition}
+
+\begin{proof}
+设 $z \in X$ 且 $x_n \in X$ 满足 $x_n \to z$。对 $\{x_n\}$ 的任意子列，引理~\ref{lem:lens} 给出进一步的子列（仍记为 $x_n$）、固定的一对 $(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))$ 以及点列 $b_n \in G(v, c)$，满足 $b_n \to z$ 且 $|u_T(b_n) - u_T(x_n)| \to 0$。对任意固定的 $t \in (0, c)$ 及任意 $w \in B(z + tv, ct)$，因 $b_n \to z$，对充分大的 $n$ 有 $w \in B(b_n + tv, ct) \subseteq X$；故对一切 $0 < t < c$ 均有 $B(z + tv, ct) \subseteq X$。结合 $z \in X$，得 $z \in G(v, c)$。因此 $|u_T(b_n) - u_T(z)| \le L_{v, c}|b_n - z| \to 0$，从而 $u_T(x_n) \to u_T(z)$。由子列判别法知 $u_T$ 在 $X$ 上相对连续。
+\end{proof}
+
+对任意子集 $Z \subseteq \mathbb{R}^2$，定义 $u_T$ 在 $Z$ 上沿 $X$ 的全部\emph{聚值}集合：
+\[
+C_{u_T}(Z) := \bigl\{r \in [0, T] : \exists\, z \in Z \text{ 及 } x_n \in X \text{ 使得 } x_n \to z \text{ 且 } u_T(x_n) \to r\bigr\}.
+\]
+注意对应于不同锥类的 Lipschitz 延拓 $\tilde{u}_{v, c}$ 在点 $z \in Z \setminus X$ 处可能取不同值；不过外测度 $\mathcal{H}^1$ 的可数次可加性足以同时处理全部聚值。
+
+\begin{lemma}[聚值集的零测性]\label{lem:good-bad-measure}
+若 $Z \subseteq \mathbb{R}^2$ 满足 $\mathcal{H}^1(Z) = 0$，则 $\mathcal{H}^1(C_{u_T}(Z)) = 0$。
+\end{lemma}
+
+\begin{proof}
+设 $r \in C_{u_T}(Z)$，取 $z \in Z$ 与 $x_n \in X$ 满足 $x_n \to z$ 且 $u_T(x_n) \to r$。由引理~\ref{lem:lens}，抽取子列后存在固定的 $(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))$ 与点列 $b_n \in G(v, c)$，使得 $b_n \to z$ 且 $|u_T(b_n) - u_T(x_n)| \to 0$。于是 $z \in Z \cap \overline{G(v, c)}$ 且 $r = \lim_n u_T(b_n) = \tilde{u}_{v, c}(z)$。因此
+\[
+C_{u_T}(Z) \subseteq \bigcup_{(v, c) \in \mathcal{D} \times (\mathbb{Q} \cap (0, 1))} \tilde{u}_{v, c}\bigl(Z \cap \overline{G(v, c)}\bigr).
+\]
+对每一对 $(v, c)$，$\tilde{u}_{v, c}$ 是 $L_{v, c}$-Lipschitz 的，故 $\mathcal{H}^1\bigl(\tilde{u}_{v, c}(Z \cap \overline{G(v, c)})\bigr) \le L_{v, c}\,\mathcal{H}^1(Z) = 0$。由 $\mathcal{H}^1$ 的可数次可加性即得 $\mathcal{H}^1(C_{u_T}(Z)) = 0$。
+\end{proof}
+
+\begin{proposition}[缺失水平值的存在性]\label{prop:missing-level}
+设 $\gamma : [0, L] \to W$ 为命题~\ref{prop:limit-null} 给出的 $1$-Lipschitz 极限曲线（其中 $L = M + 2\delta$），并记 $\Gamma := \gamma([0, L])$。若 $u_T(B) > M + 2\delta$，则存在 $t \in (0, u_T(B))$ 使得
+\begin{equation}\label{eq:missing-level}
+\Gamma \cap \overline{\{x \in X : u_T(x) = t\}} = \varnothing,
+\end{equation}
+其中闭包在 $\mathbb{R}^2$ 中取。
+\end{proposition}
+
+\begin{proof}
+将可数族紧凸透镜 $\{D_i \cap D_j\}_{i < j}$ 枚举为 $\{L_m\}_{m=1}^\infty$，并把 $X$ 划分为两两不相交的 Borel 集：$E_1 := L_1$ 及 $E_m := L_m \setminus \bigcup_{r < m} L_r$（$m \ge 2$）。将该划分拉回公共时间区间 $[0, L]$：
+\[
+I_m := \gamma^{-1}(E_m) \cap [0, L], \qquad I_X := \{t \in [0, L] : \gamma(t) \in X\} = \bigsqcup_{m=1}^\infty I_m.
+\]
+每个 $I_m$ 均为 Borel 可测集。因为 $\gamma$ 在 $[0, L]$ 上是 $1$-Lipschitz 的，且 $u_T|_{L_m}$ 关于欧氏距离是 $1$-Lipschitz 的，所以复合映射 $u_T \circ \gamma|_{I_m}$ 在 $I_m$ 上是 $1$-Lipschitz 的。由 $\mathcal{H}^1$ 的可数次可加性以及一维 Lebesgue 测度在两两不相交 Borel 集 $I_m$ 上的可数可加性，
+\[
+\mathcal{H}^1\bigl(u_T(\Gamma \cap X)\bigr) \le \sum_{m=1}^\infty \mathcal{H}^1\bigl(u_T(\gamma(I_m))\bigr) \le \sum_{m=1}^\infty |I_m| = |I_X| \le L = M + 2\delta.
+\]
+对坏时刻集合 $I_S := \{t \in [0, L] : \gamma(t) \in S\}$，命题~\ref{prop:limit-null} 给出 $|I_S| = 0$；又因 $\gamma$ 为 $1$-Lipschitz，有 $\mathcal{H}^1(\Gamma \cap S) = \mathcal{H}^1(\gamma(I_S)) \le |I_S| = 0$。于是引理~\ref{lem:good-bad-measure} 给出 $\mathcal{H}^1(C_{u_T}(\Gamma \cap S)) = 0$。
+
+因此，
+\[
+\mathcal{H}^1\bigl(u_T(\Gamma \cap X) \cup C_{u_T}(\Gamma \cap S)\bigr) \le M + 2\delta < u_T(B) = \mathcal{H}^1\bigl((0, u_T(B))\bigr),
+\]
+故存在 $t \in (0, u_T(B))$ 不属于 $u_T(\Gamma \cap X) \cup C_{u_T}(\Gamma \cap S)$。验证~\eqref{eq:missing-level}：反设 $z \in \Gamma \cap \overline{\{x \in X : u_T(x) = t\}}$，取 $x_n \in X$ 满足 $x_n \to z$ 且 $u_T(x_n) = t$。若 $z \in \Gamma \cap X$，则相对连续性（命题~\ref{prop:uT-cont}）迫使 $u_T(z) = t$，与 $t \notin u_T(\Gamma \cap X)$ 矛盾；若 $z \in \Gamma \cap S$，则 $t \in C_{u_T}(\Gamma \cap S)$，与 $t \notin C_{u_T}(\Gamma \cap S)$ 矛盾。
+\end{proof}
+
+从本节向第~\ref{sec:separation} 节传递两个要素：$u_T$ 在 $X$ 上的相对连续性（命题~\ref{prop:uT-cont}），以及在反证假设 $u_T(B) > M + 2\delta$ 下满足~\eqref{eq:missing-level} 的缺失水平值 $t \in (0, u_T(B))$。
+
+
+\section{平面分离与距离极限等式的证明}\label{sec:separation}
+
+我们现在证明差距假设 $u_T(B) > M + 2\delta$ 不可能成立，从而完成定理~\ref{thm:limit} 的证明。具体而言，我们区分闭水平集 $L_t = \overline{\{x \in X : u_T(x) = t\}}$ 与下文分离函数 $f$ 在平面上的零集 $f^{-1}(0)$：充分晚的近似曲线 $\gamma_{n_k}$ 与 $L_t$ 不交，却必须横过 $f^{-1}(0)$，因此所有交点只能属于 $S$。由此便可在某个固定有界窗口 $Q$ 内构造出属于任意高指标单覆盖片 $S_{i_k}$ 且直径一致为正的 $S$ 的连通子集，从而与推论~\ref{cor:window-finite} 矛盾。关键拓扑工具是 Sierpi\'nski 连续统划分定理~\cite{Sierpinski1918}，下面给出一个简短的自包含证明。
+
+\begin{lemma}[Sierpi\'nski 连续统划分定理~\cite{Sierpinski1918}]\label{lem:sierpinski}
+连续统（非空紧连通子集）$K \subset \mathbb{R}^2$ 不能被划分为一列两两不相交、且至少有两个非空的闭子集 $\{F_i\}_{i=1}^\infty$。
+\end{lemma}
+
+\begin{proof}
+反设 $K = \bigsqcup_{i=1}^\infty F_i$，每个 $F_i$ 在 $K$ 中闭且至少有两个非空。我们递归地构造 $K$ 内的一列递减连续统 $P_0 \supseteq P_1 \supseteq \dots$，每个均至少与两个集合 $F_j$ 相交，且对一切 $n \ge 1$ 满足 $P_n \cap F_n = \varnothing$。置 $P_0 := K$。设 $P_{n-1}$ 已构作：若 $P_{n-1} \cap F_n = \varnothing$，令 $P_n := P_{n-1}$；否则选取 $j \neq n$ 使 $P_{n-1} \cap F_j \neq \varnothing$，并取一点 $x_0 \in P_{n-1} \cap F_j$。因 $P_{n-1} \cap F_n$ 与 $P_{n-1} \cap F_j$ 是不相交的非空紧集，连续函数 $g(x) := \dist(x, P_{n-1} \cap F_n)$ 在 $P_{n-1} \cap F_j$ 上取到严格正的最小值 $m > 0$。\par 令 $a := m/2$，取 $P_n$ 为紧集 $E := \{x \in P_{n-1} : g(x) \ge a\}$ 中包含 $x_0$ 的连通分支。则 $P_n$ 是与 $F_n$ 不相交的连续统。此外，$P_n$ 必与 $\{x \in P_{n-1} : g(x) = a\}$ 相交：否则，由于在紧 Hausdorff 空间中 $x_0$ 在 $E$ 中的连通分支等于所有包含 $x_0$ 的 $E$ 中既开又闭子集之交，由紧性存在 $E$ 中的既开又闭子集 $U$ 满足 $x_0 \in U \subseteq \{x \in P_{n-1} : g(x) > a\}$；于是 $U$ 在 $P_{n-1}$ 中既闭（因 $E$ 闭）又开（因 $\{g > a\}$ 在 $P_{n-1}$ 中开），且因 $P_{n-1} \cap F_n \neq \varnothing$ 而 $U \neq P_{n-1}$，与 $P_{n-1}$ 的连通性矛盾。任取 $w \in P_n \cap \{g = a\}$，则 $w \notin F_n$（因 $a > 0$）且 $w \notin F_j$（因在 $P_{n-1} \cap F_j$ 上 $g \ge m > a$），故 $P_n$ 仍至少与两个集合 $F_i$ 相交。
+
+由紧性知 $\bigcap_{n=1}^\infty P_n$ 非空。任取 $y \in \bigcap_{n=1}^\infty P_n \subseteq K$，则 $y$ 不属于任何 $F_n$（$n \ge 1$），与 $K = \bigcup_{n=1}^\infty F_n$ 矛盾。
+\end{proof}
+
+在本节余下部分假设 $A, B \in X$、$M = \sup_{n \ge 1} d_{Y_n}(A, B) < \infty$、$T > 0$、$\delta \in (0, 1)$ 且 $u_T(B) > M + 2\delta$。（无论 $d_X(A, B) < \infty$ 还是 $d_X(A, B) = +\infty$——当 $d_X(A, B) = +\infty$ 时必有 $u_T(B) = T$——该假设均同等适用。）设 $\gamma_{n_k} : [0, L] \to Y_{n_k}$（$n_k \to \infty$）是命题~\ref{prop:limit-null} 中的一致收敛子列，极限曲线为 $\gamma : [0, L] \to W$，其像记为 $\Gamma := \gamma([0, L])$。由命题~\ref{prop:missing-level} 选取 $t \in (0, u_T(B))$ 使得 $\Gamma \cap L_t = \varnothing$，其中
+\[
+L_t := \overline{\{x \in X : u_T(x) = t\}} \qquad (\text{在 } \mathbb{R}^2 \text{ 中取闭包}).
+\]
+置
+\[
+U := \{x \in X : u_T(x) < t\}, \qquad V := \{x \in X : u_T(x) > t\}, \qquad f(z) := \dist(z, U) - \dist(z, V).
+\]
+因 $u_T(A) = 0 < t < u_T(B)$，故 $A \in U$、$B \in V$（均非空），且 $f$ 在 $\mathbb{R}^2$ 上为 $2$-Lipschitz 函数。由 $u_T$ 在 $X$ 上的相对连续性（命题~\ref{prop:uT-cont}），存在 $r_A > 0$ 使 $X \cap B(A, r_A) \subseteq U$，故 $\dist(A, V) \ge r_A > 0$ 从而 $f(A) = -\dist(A, V) < 0$；对称地有 $f(B) = \dist(B, U) > 0$。此外，$f^{-1}(0) \cap X \subseteq \{x \in X : u_T(x) = t\}$：若 $x \in X$ 满足 $u_T(x) < t$，相对连续性给出 $\dist(x, V) > 0 = \dist(x, U)$ 故 $f(x) < 0$；对称地 $u_T(x) > t$ 给出 $f(x) > 0$。
+
+当 $L_t \neq \varnothing$ 时置 $d_0 := \dist(\Gamma, L_t) > 0$；当 $L_t = \varnothing$ 时置 $d_0 := 1$。选取闭正方形 $Q = [-R_Q, R_Q]^2$ 使 $W = \overline{B}(A, L)$ 严格位于其内部，满足
+\[
+\dist\Bigl(\Gamma \cup \bigcup_{k \ge 1} \gamma_{n_k}([0, L]),\, \partial Q\Bigr) \ge 1,
+\]
+并置 $Q' := [-R_Q - 1, R_Q + 1]^2$ 以及
+\[
+\rho := \min\Bigl\{\frac{d_0}{2},\, \frac{1}{2}\Bigr\} > 0.
+\]
+选取 $K_0 \in \mathbb{N}$ 使对一切 $k \ge K_0$ 都有 $\sup_{s \in [0, L]} |\gamma_{n_k}(s) - \gamma(s)| < d_0/2$。则对每个 $k \ge K_0$ 及每个 $z_k \in \gamma_{n_k}([0, L])$，有 $\overline{B}(z_k, \rho) \subset \operatorname{int}(Q)$（从而与 $\partial Q$ 不相交），且每个 $w \in \overline{B}(z_k, \rho)$ 满足 $\dist(w, \Gamma) < \rho + d_0/2 \le d_0$，故 $w \notin L_t$（$L_t = \varnothing$ 时显然成立）。结合 $f^{-1}(0) \cap X \subseteq L_t$，得到
+\begin{equation}\label{eq:S-local}
+\bigl((f^{-1}(0) \cap Q) \cup \partial Q\bigr) \cap \overline{B}(z_k, \rho) \subseteq S \qquad \forall\, k \ge K_0,\; \forall\, z_k \in \gamma_{n_k}([0, L]).
+\end{equation}
+
+\begin{lemma}[六边形格网 Jordan 分离]\label{lem:hex-sep}
+存在一列位于 $Q'$ 内的简单闭折线（Jordan 曲线）$C_l \subset Q'$（$l \ge 1$），每条均在 $\mathbb{R}^2$ 中分离 $A$ 与 $B$，以及一个非空连续统 $C \subset (f^{-1}(0) \cap Q) \cup \partial Q$，使得当 $l \to \infty$ 时 $C_l \to C$（按 Hausdorff 度量 $d_H$ 收敛）且 $C$ 在 $\mathbb{R}^2$ 中分离 $A$ 与 $B$。
+\end{lemma}
+
+\begin{proof}
+对每个 $l \in \mathbb{N}$，取平面 $\mathbb{R}^2$ 的一个闭正六边形平铺 $\mathcal{H}_l$，其六边形直径 $h_l > 0$ 满足 $h_l < 1/2$ 及 $2h_l < \min\{1/l,\, |f(A)|,\, f(B)\}$。置
+\[
+F_l^- := \bigcup\bigl\{H \in \mathcal{H}_l : H \cap Q \neq \varnothing \text{ 且 } \exists\, x \in H \text{ 使得 } f(x) \le 0\bigr\} \subset \operatorname{int}(Q').
+\]
+因 $f$ 为 $2$-Lipschitz 且 $2h_l < |f(A)|$，包含 $A$ 的每个六边形上处处 $f < 0$ 且均属于 $F_l^-$，故 $F_l^-$ 中包含 $A$ 的连通分支 $G_l$ 满足 $A \in \operatorname{int}(G_l)$。因 $2h_l < f(B)$，包含 $B$ 的每个六边形上处处 $f > 0$，故 $B \notin G_l$。特别地，$A \neq B$ 且 $A, B \notin \partial G_l$。
+
+$\partial G_l$ 的每条边 $e$ 将一个六边形 $H^- \subseteq G_l$ 与一个六边形 $H^+ \not\subseteq F_l^-$ 分隔开。因此对每个 $p \in e$，若 $H^+ \cap Q = \varnothing$，则因 $p \notin Q$ 而 $H^- \cap Q \neq \varnothing$ 有 $\dist(p, \partial Q) \le h_l$；若 $H^+ \cap Q \neq \varnothing$，则因 $H^+$ 上 $f > 0$ 而 $H^-$ 含有一点使 $f \le 0$，故既有 $\dist(p, Q) \le h_l$ 又有 $0 < f(p) \le 2h_l < 1/l$。
+
+由于 $\mathcal{H}_l$ 的每个顶点恰由三个六边形共有，边界图 $\partial G_l$ 的每个顶点度数均为 $2$（相邻三个六边形中恰有一个或两个属于 $G_l$）。因此 $\partial G_l$ 是有限条互不相交的简单闭折线（Jordan 曲线）之并：
+\[
+\partial G_l = \bigsqcup_{r=1}^{m_l} J_{l, r}.
+\]
+记 $\mathcal{V}_l$ 与 $\mathcal{E}_l$ 分别为 $\partial G_l$ 的有限顶点集与有限边集。因 $A \neq B$ 且 $A, B \notin \partial G_l$，过 $A, B$ 的直线 $\ell_{AB}$ 以及过 $A, v$ 和 $B, v$（$v \in \mathcal{V}_l$）的直线均有良定义。收集如下有限族禁用直线：
+\begin{itemize}
+\item 过 $A$ 与 $B$ 的直线 $\ell_{AB}$；
+\item 对每个顶点 $v \in \mathcal{V}_l$，直线 $Av$ 与 $Bv$；
+\item 对每条边 $e \in \mathcal{E}_l$，包含 $e$ 的支撑直线 $\ell(e)$。
+\end{itemize}
+因有限条直线之并无法覆盖 $\mathbb{R}^2$，选取所有禁用直线之外的一点 $P_l \in \mathbb{R}^2$，并记 $\pi_l : [0, 1] \to \mathbb{R}^2$ 为从 $A$ 到 $B$ 的两段折线 $[A, P_l] \cup [P_l, B]$ 的简单参数化。因 $P_l \notin \ell_{AB}$，$A, P_l, B$ 不共线，故 $[A, P_l] \cap [P_l, B] = \{P_l\}$；因对一切 $e \in \mathcal{E}_l$ 有 $P_l \notin \ell(e)$，故 $P_l \notin \partial G_l$ 且两段均不含于任何 $\ell(e)$；因 $P_l$ 避开一切直线 $Av, Bv$，$\pi_l$ 避开 $\mathcal{V}_l$ 中的每个顶点。从而 $\pi_l$ 在 $\pi_l^{-1}(\partial G_l)$ 上单射，且与 $\partial G_l$ 仅相交于有限个点，每个交点均位于某条唯一边 $e \in \mathcal{E}_l$ 的相对内部及两线段之一的相对内部，并从一侧横截穿过 $\ell(e)$ 至另一侧。
+
+在边 $e \in \mathcal{E}_l$ 的任一内点周围，小圆盘被 $\ell(e)$ 分为两个开半盘，一个位于 $\operatorname{int}(G_l)$ 内，另一个位于 $\mathbb{R}^2 \setminus G_l$ 内。因此每次横截穿越都会在 $\operatorname{int}(G_l)$ 与 $\mathbb{R}^2 \setminus G_l$ 之间切换归属。因 $A \in \operatorname{int}(G_l)$ 而 $B \notin G_l$，总穿越次数必为奇数：
+\[
+\bigl|\pi_l^{-1}(\partial G_l)\bigr| = \bigl|\pi_l([0, 1]) \cap \partial G_l\bigr| = \sum_{r=1}^{m_l} \bigl|\pi_l([0, 1]) \cap J_{l, r}\bigr| \equiv 1 \pmod{2}.
+\]
+故至少有一个 Jordan 曲线分支 $C_l := J_{l, r_l} \subset \partial G_l$ 与 $\pi_l$ 横截相交奇数次（避开 $C_l$ 的全部顶点）。由多边形 Jordan 曲线定理，每次横截穿越都切换 $\mathbb{R}^2 \setminus C_l$ 的连通分支，因此 $A$ 与 $B$ 位于 $\mathbb{R}^2 \setminus C_l$ 的不同分支中，即 $C_l \subset Q'$ 在 $\mathbb{R}^2$ 中分离 $A$ 与 $B$。
+
+由 Blaschke 选择定理，抽取子列（仍记为 $\{C_l\}$），$C_l$ 按 Hausdorff 度量收敛于某个非空紧集 $C \subset Q'$。连通紧集之极限仍连通，故 $C$ 为连续统。因 $h_l \to 0$、$f$ 连续且 $Q, \partial Q$ 闭，$C$ 的每个点都位于 $(f^{-1}(0) \cap Q) \cup \partial Q$ 内。最后，$C$ 在 $\mathbb{R}^2$ 中分离 $A$ 与 $B$：若 $A$ 与 $B$ 位于开集 $\mathbb{R}^2 \setminus C$ 的同一连通分支内，则可用连续曲线 $\alpha : [0, 1] \to \mathbb{R}^2 \setminus C$ 连接它们，该曲线满足 $\dist(\alpha([0, 1]), C) > 0$，从而对充分大的 $l$ 避开 $C_l$，与 $C_l$ 分离 $A, B$ 矛盾。
+\end{proof}
+
+\begin{lemma}[在 $S$ 中提取大子连续统]\label{lem:subcontinuum}
+设 $C$ 与 $\{C_l\}$ 如引理~\ref{lem:hex-sep} 所述。则 $\operatorname{diam}(C) > 0$。置
+\[
+\rho' := \min\Bigl\{\rho,\, \frac{\operatorname{diam}(C)}{3}\Bigr\} > 0,
+\]
+则对每个 $k \ge K_0$，存在一点 $z_k \in C \cap \gamma_{n_k}([0, L])$ 以及一个连续统 $K_k \subseteq C \cap \overline{B}(z_k, \rho') \subseteq S \cap \operatorname{int}(Q)$，满足 $z_k \in K_k$ 且 $\operatorname{diam}(K_k) \ge \rho'$。
+\end{lemma}
+
+\begin{proof}
+首先 $\operatorname{diam}(C) > 0$：若 $C = \{c\}$ 为单点集，则 $\mathbb{R}^2 \setminus \{c\}$ 道路连通（若 $c \notin [A, B]$ 直接取 $[A, B]$；若 $c \in [A, B]$ 则经 $\ell_{AB}$ 外一点取两段折线），与 $C$ 分离 $A, B$ 矛盾。
+
+于是 $\rho' > 0$ 良定义且与 $k$ 无关。由直径定义选取 $x, y \in C$ 使 $|x - y| > \frac{2}{3}\operatorname{diam}(C)$。固定任意 $k \ge K_0$。因 $\gamma_{n_k}$ 连接 $A$ 与 $B$ 且 $C$ 在 $\mathbb{R}^2$ 中分离 $A$ 与 $B$，存在 $z_k \in C \cap \gamma_{n_k}([0, L])$。因 $\rho' \le \rho$，由~\eqref{eq:S-local} 得
+\[
+\overline{B}(z_k, \rho') \subseteq \overline{B}(z_k, \rho) \subset \operatorname{int}(Q) \qquad \text{且} \qquad C \cap \overline{B}(z_k, \rho') \subseteq C \cap \overline{B}(z_k, \rho) \subseteq S.
+\]
+由三角不等式 $|x - z_k| + |y - z_k| \ge |x - y| > \frac{2}{3}\operatorname{diam}(C)$，选取达到 $\max\{|x - z_k|, |y - z_k|\}$ 的 $q_k \in \{x, y\} \subset C$，得 $|q_k - z_k| > \operatorname{diam}(C)/3 \ge \rho'$，即 $q_k \notin \overline{B}(z_k, \rho')$。
+
+无需假设 $C$ 弧连通，我们从逼近的 Jordan 曲线 $C_l$ 中提取 $K_k$。因 $d_H(C_l, C) \to 0$ 且每个 $C_l$ 紧，分别选取 $z_{k, l}, q_{k, l} \in C_l$ 使其到 $z_k, q_k$ 的距离最小；于是 $|z_{k, l} - z_k| \le d_H(C_l, C) \to 0$ 且 $|q_{k, l} - q_k| \le d_H(C_l, C) \to 0$。置 $\eta_k := |q_k - z_k| - \rho' > 0$，则每当 $d_H(C_l, C) < \min\{\rho', \eta_k\}$ 时便有 $z_{k, l} \in B(z_k, \rho')$ 及 $q_{k, l} \notin \overline{B}(z_k, \rho')$。因 $C_l$ 是 Jordan 曲线（从而道路连通），取连续路径 $\sigma_l : [0, 1] \to C_l$ 连接 $z_{k, l}$ 与 $q_{k, l}$，定义首次离开时间
+\[
+t_l := \inf\bigl\{s \in [0, 1] : |\sigma_l(s) - z_k| \ge \rho'\bigr\} \in (0, 1).
+\]
+则 $w_{k, l} := \sigma_l(t_l) \in C_l \cap \partial B(z_k, \rho')$，且 $K_{k, l} := \sigma_l([0, t_l])$ 为连续统，满足 $z_{k, l}, w_{k, l} \in K_{k, l} \subseteq C_l \cap \overline{B}(z_k, \rho')$。
+
+由 Blaschke 选择定理以及 $\partial B(z_k, \rho')$ 的紧性，对 $l$ 抽取子列，使得 $K_{k, l}$ 按 Hausdorff 度量收敛于某个非空紧集 $K_k \subseteq \overline{B}(z_k, \rho')$，且 $w_{k, l} \to w_k \in \partial B(z_k, \rho')$。
+\begin{itemize}
+\item \emph{包含关系：} 对任意 $p \in K_k$，取 $p_l \in K_{k, l} \subseteq C_l$ 使 $p_l \to p$，则 $\dist(p, C) \le |p - p_l| + d_H(C_l, C) \to 0$，故 $p \in C$（因 $C$ 闭）。因此 $K_k \subseteq C \cap \overline{B}(z_k, \rho') \subseteq S \cap \operatorname{int}(Q)$。
+\item \emph{连通性：} 若 $K_k = A_1 \sqcup A_2$ 为两个不相交非空紧集之并，则 $\varepsilon := \dist(A_1, A_2) > 0$；对充分大的 $l$ 使 $d_H(K_{k, l}, K_k) < \varepsilon/2$，$A_1$ 与 $A_2$ 的不相交开 $\varepsilon/2$-邻域将覆盖 $K_{k, l}$ 且均与 $K_{k, l}$ 相交，与 $K_{k, l}$ 的连通性矛盾。
+\item \emph{直径下界：} 因 $\dist(z_k, K_k) \le |z_k - z_{k, l}| + d_H(K_{k, l}, K_k) \to 0$ 且对 $w_k$ 同理，有 $z_k, w_k \in K_k$，从而 $\operatorname{diam}(K_k) \ge |w_k - z_k| = \rho'$。\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:limit} 的证明]
+固定 $A, B \in X$，置 $M := \sup_{n \ge 1} d_{Y_n}(A, B)$。因对一切 $n \ge 1$ 有 $X \subseteq Y_n$，故对一切 $n$ 有 $d_{Y_n}(A, B) \le d_X(A, B)$，从而 $M \le d_X(A, B)$。
+
+为证反向不等式，固定任意 $T > 0$ 与任意 $\delta \in (0, 1)$，反设 $u_T(B) > M + 2\delta$。由引理~\ref{lem:subcontinuum}，对每个 $k \ge K_0$ 得到一点 $z_k \in \gamma_{n_k}([0, L]) \subseteq Y_{n_k}$ 及连续统 $K_k \subseteq S \cap Q$，满足 $z_k \in K_k$ 且 $\operatorname{diam}(K_k) \ge \rho' > 0$。因 $\{D_i\}_{i=1}^\infty$ 覆盖 $\mathbb{R}^2$，集合 $F_{k, i} := K_k \cap D_i$（$i \in \mathbb{N}$）在 $K_k$ 中闭、覆盖 $K_k$ 且两两不相交（因当 $i \neq j$ 时 $F_{k, i} \cap F_{k, j} \subseteq K_k \cap X = \varnothing$）。由 Sierpi\'nski 连续统划分定理（引理~\ref{lem:sierpinski}），恰有一个 $F_{k, i_k}$ 非空，从而 $K_k \subseteq D_{i_k} \cap S = S_{i_k}$。
+
+因 $z_k \in K_k \subseteq S_{i_k}$ 且 $z_k \in Y_{n_k} = \mathbb{R}^2 \setminus \bigcup_{i=1}^{n_k} S_i$，必有 $i_k > n_k$。随着 $n_k \to \infty$，指标集 $\{i_k : k \ge K_0\}$ 为无穷集。然而每个 $S_{i_k}$ 都包含位于有界集 $Q$ 内且直径至少为 $\rho' > 0$ 的连通子集 $K_k$。对 $Q$ 与阈值 $\rho' > 0$ 应用推论~\ref{cor:window-finite} 即得矛盾。
+
+因此对每个 $T > 0$ 与每个 $\delta \in (0, 1)$ 均有 $\min\{T, d_X(A, B)\} = u_T(B) \le M + 2\delta$。固定 $T$ 并令 $\delta \downarrow 0$ 得 $\min\{T, d_X(A, B)\} \le M$；再令 $T \uparrow \infty$ 得 $d_X(A, B) \le M = \sup_{n \ge 1} d_{Y_n}(A, B)$。
+\end{proof}
+
+\section{缩尺辅助站点与对偶分片仿射势函数}\label{sec:aux-dual}
+
+要对任意可数覆盖 $\mathcal{F} = \{D_i\}_{i=1}^\infty$ 及任意有限指标集 $F \subset \mathbb{N}$ 建立定理~\ref{thm:finite-bound} 中一致的精确斜率界，我们面临一个具体障碍：覆盖族 $\mathcal{F}$ 未必局部有限，其圆心可能在有界区域内聚积，从而无法直接定义 Voronoi 剖分或局部有限的 Delaunay 镶嵌。然而，禁区 $\bigcup_{i \in F} S_i$ 仅涉及有限多个指标，且允许路径在 $Y_F = \mathbb{R}^2 \setminus \bigcup_{i \in F} S_i$ 的任意位置穿行，而不必局限在较小的二重覆盖区 $X$ 内。通过对细格点 $\eta\mathbb{Z}^2$ 的每个格点补入一个覆盖见证圆盘、合并重合圆心并作比例为 $R = 1 + \eta$ 的缩尺变换，我们得到局部有限的辅助站点集 $\mathcal{P}_\eta$：其 Voronoi 骨架完全落入缩尺区域 $Z = R^{-1} Y_F$，且外接半径足够小的 Voronoi 顶点在 $Z$ 内拥有二重覆盖邻域。本节构造 $\mathcal{P}_\eta$ 及其对偶分片仿射势函数，并建立第~\ref{sec:local}--\ref{sec:absorb} 节分析估计所需的局部边质量界。
+
+首先注意短距离情形已由命题~\ref{prop:coarse} 解决。对任意 $P, Q \in Y_F$，若 $d := |P - Q| \le 110$，则命题~\ref{prop:coarse} 给出
+\[
+d_{Y_F}(P, Q) \le C_1(1 + d) \le 111\,C_1.
+\]
+因此在证明定理~\ref{thm:finite-bound} 时，不妨假设 $d > 110$。通过 $\mathbb{R}^2$ 上的刚体运动（保持欧氏距离、闭单位圆盘覆盖、单覆盖片及内在距离不变），归约到
+\[
+P = (0, 0), \qquad Q = (d, 0), \qquad d > 110.
+\]
+
+固定小参数 $\eta \in (0, 1/10)$。由于 $\mathcal{F}$ 覆盖 $\mathbb{R}^2$，对每个格点 $q \in \eta\mathbb{Z}^2$ 选取一个见证指标 $i(q) \in \mathbb{N}$，使得 $q \in D_{i(q)}$。组成可数指标集
+\[
+J_\eta := F \cup \{i(q) : q \in \eta\mathbb{Z}^2\}.
+\]
+定义全局缩尺因子、收缩余量、缩尺端点距离及缩尺区域如下：
+\[
+R := 1 + \eta, \qquad \beta := \frac{\eta}{R} = 1 - \frac{1}{R} \in (0, \eta), \qquad \tilde{d} := \frac{d}{R} > 100, \qquad Z := R^{-1} Y_F.
+\]
+（注意 $\tilde{d} = d/(1+\eta) > 110/1.1 = 100$。）合并重合圆心后，在 $\mathbb{R}^2$ 中定义辅助站点集
+\[
+\mathcal{P}_\eta := R^{-1}\{p_i : i \in J_\eta\} \subset \mathbb{R}^2.
+\]
+于是 $\mathcal{P}_\eta$ 中的每个站点 $p$ 均为 $\mathbb{R}^2$ 中互不相同的点，且至少对应一个代表指标 $i_p \in J_\eta$ 使 $p = R^{-1} p_{i_p}$；不同站点 $p \ne q \in \mathcal{P}_\eta$ 自动具有不同的代表指标 $i_p \ne i_q$。
+
+在 $Z$ 上定义缩尺内在距离势函数
+\[
+u(z) := R^{-1} d_{Y_F}(0, Rz) = d_Z(0, z) \qquad (z \in Z).
+\]
+由命题~\ref{prop:coarse} 及 $R > 1$，缩尺内在距离仍以同一个常数 $C_1$ 满足粗路径界：对所有 $z_1, z_2 \in Z$，
+\begin{equation}\label{eq:rescaled-coarse}
+d_Z(z_1, z_2) = R^{-1} d_{Y_F}(Rz_1, Rz_2) \le \frac{C_1}{R}\bigl(1 + R|z_1 - z_2|\bigr) \le C_1\bigl(1 + |z_1 - z_2|\bigr).
+\end{equation}
+特别地，$u$ 在 $Z$ 上处处有限，且 $u(0) = 0$。
+
+\begin{lemma}\label{lem:aux-sites}
+辅助站点集 $\mathcal{P}_\eta$ 满足以下性质：
+\begin{enumerate}
+\item \emph{严格小于 $1$ 的覆盖半径。} 对任意 $z \in \mathbb{R}^2$，
+\[
+\operatorname{dist}(z, \mathcal{P}_\eta) \le \frac{1 + \eta/\sqrt{2}}{R} < 1.
+\]
+\item \emph{局部有限性。} $\mathbb{R}^2$ 的每个有界子集仅包含有限多个 $\mathcal{P}_\eta$ 中的站点。
+\item \emph{骨架包含性。} $\mathcal{P}_\eta$ 的 Voronoi 骨架 $\Gamma$（即同时属于至少两个 Voronoi 胞腔的点集）上的每个点 $z$ 都属于 $Z$。然而，$\Gamma$ 未必包含于 $R^{-1} X$。
+\item \emph{二重覆盖的顶点邻域。} 对 $\mathcal{P}_\eta$ 的任意外接半径为 $R_c := \operatorname{dist}(c, \mathcal{P}_\eta)$ 的 Voronoi 顶点 $c$，若 $1 - \beta - R_c > 0$，则开球 $B(c, 1 - \beta - R_c)$ 包含于 $R^{-1} X \subset Z$。因此，对任意 $z_1, z_2 \in B(c, 1 - \beta - R_c)$，直线段 $[z_1, z_2]$ 完全位于 $Z$ 内，且 $u$ 在 $B(c, 1 - \beta - R_c)$ 上关于欧氏距离是 $1$-Lipschitz 的。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+关于~(1)，任取 $z \in \mathbb{R}^2$。点 $Rz$ 到某个格点 $q \in \eta\mathbb{Z}^2$ 的距离不超过 $\eta/\sqrt{2}$，又因 $q \in D_{i(q)}$ 有 $|q - p_{i(q)}| \le 1$，故 $|Rz - p_{i(q)}| \le 1 + \eta/\sqrt{2}$，从而
+\[
+\bigl|z - R^{-1}p_{i(q)}\bigr| \le \frac{1 + \eta/\sqrt{2}}{1 + \eta} < 1.
+\]
+
+关于~(2)，设 $K \subset \mathbb{R}^2$ 为有界集。指标集 $F$ 至多贡献有限个站点。对任意 $q \in \eta\mathbb{Z}^2$，若其见证站点 $R^{-1} p_{i(q)} \in K$，则 $|R^{-1} q - R^{-1} p_{i(q)}| \le 1/R < 1$，故 $q$ 落入有界集 $R \cdot \{w \in \mathbb{R}^2 : \operatorname{dist}(w, K) \le 1\}$ 内，其中只含有限多个 $\eta\mathbb{Z}^2$ 的格点。因此 $\mathcal{P}_\eta \cap K$ 有限。
+
+关于~(3)，设 $z \in \Gamma$，则 $z$ 至少有两个不同的最近站点 $p, q \in \mathcal{P}_\eta$，其代表指标满足 $i_p \ne i_q$。反设 $z \notin Z$，即存在 $i \in F$ 使得 $Rz \in S_i$。因 $i \in F \subset J_\eta$，站点 $R^{-1} p_i$ 属于 $\mathcal{P}_\eta$ 且满足 $|z - R^{-1} p_i| = R^{-1} |Rz - p_i| \le 1/R$。由 $p, q$ 的最近性得
+\[
+|Rz - p_{i_p}| = |Rz - p_{i_q}| = R\,\operatorname{dist}(z, \mathcal{P}_\eta) \le 1,
+\]
+故 $Rz \in D_{i_p} \cap D_{i_q} \subset X$，与 $Rz \in S_i$ 矛盾。因此 $\Gamma \subset Z$。另一方面，当 $\operatorname{dist}(z, \mathcal{P}_\eta) > 1/R = 1 - \beta$ 时，$Rz$ 可能仅被指标不在 $F$ 中的圆盘单覆盖，故 $\Gamma$ 未必包含于 $R^{-1} X$。
+
+关于~(4)，注意 $1/R = 1 - \beta$ 是原闭单位圆盘经 $R^{-1}$ 缩尺后的半径。Voronoi 顶点 $c$ 至少有两个（实际上至少三个）不同的最近站点 $p, q \in \mathcal{P}_\eta$，其代表指标满足 $i_p \ne i_q$。若 $1 - \beta - R_c > 0$，则对任意 $w \in B(c, 1 - \beta - R_c)$ 有
+\[
+|w - p| \le |w - c| + |c - p| < (1 - \beta - R_c) + R_c = 1 - \beta = \frac{1}{R},
+\]
+同理 $|w - q| < 1/R$。于是 $Rw \in D_{i_p} \cap D_{i_q} \subset X$，证得 $B(c, 1 - \beta - R_c) \subset R^{-1} X \subset Z$。由开球的凸性，连接 $B(c, 1 - \beta - R_c)$ 中任意两点 $z_1, z_2$ 的直线段 $[z_1, z_2]$ 完全位于 $Z$ 内；这条直线捷径给出 $d_Z(z_1, z_2) \le |z_1 - z_2|$，再由三角不等式知 $|u(z_1) - u(z_2)| \le |z_1 - z_2|$。
+\end{proof}
+
+\noindent\emph{关于直线捷径使用位置的说明。} 引理~\ref{lem:aux-sites}(4) 正是我们利用 $u$ 定义在整个 $Z$ 而非仅在骨架 $\Gamma$ 上的关键所在：在第~\ref{sec:local} 节中，只要 Voronoi 顶点 $c$ 满足 $1 - R_c > 20r + \beta$，整个放大方格 $8I$ 就包含在 $B(c, 1 - \beta - R_c) \subset R^{-1} X \subset Z$ 内，从而 $u$ 沿 $8I$ 内的水平、竖直及对角线段关于欧氏距离都是 $1$-Lipschitz 的。而在这些安全球之外的 Voronoi 边上，我们仅使用 $e^* \subset \Gamma \subset Z$ 所给出的 $u$ 沿 $e^*$ 弧长的 $1$-Lipschitz 性。
+
+\subsection*{对偶分片仿射势函数与支于边的测度}
+
+由引理~\ref{lem:aux-sites}(1)--(2)，$\mathcal{P}_\eta$ 局部有限且覆盖半径严格小于 $1$，因此可定义凸分片仿射函数
+\[
+V(z) := \max_{p \in \mathcal{P}_\eta}\Bigl\{p \cdot z - \frac{|p|^2}{2}\Bigr\} = \frac{|z|^2}{2} - \frac{\operatorname{dist}(z, \mathcal{P}_\eta)^2}{2}.
+\]
+在任意紧集附近仅有有限个仿射片达到最大值。对每个站点 $p \in \mathcal{P}_\eta$，其 Voronoi 胞腔 $V_p := \{z \in \mathbb{R}^2 : |z - p| = \operatorname{dist}(z, \mathcal{P}_\eta)\}$ 以 $p$ 为内点且含于闭单位圆盘 $\overline{B}(p, 1)$，故为紧凸多边形。
+
+对每个 Voronoi 顶点 $c$，记其外接半径为 $R_c := \operatorname{dist}(c, \mathcal{P}_\eta) < 1$，并记 $P_c := \partial V(c)$ 为 $V$ 在 $c$ 处凸分析意义下的次微分，即 $\mathcal{P}_\eta$ 中距 $c$ 最近的所有站点的凸包。我们保留任意高次的共圆多边形 $P_c$，不作三角剖分。考虑 Legendre--Fenchel 对偶
+\[
+Q(z) := \sup_{y \in \mathbb{R}^2}\{z \cdot y - V(y)\}.
+\]
+因 $V(y) - |y|^2/2$ 有界，上确界处处达到，且恰在 $z \in \partial V(y)$ 时取到。在每个共圆多边形 $P_c$ 上，
+\[
+Q(z) = c \cdot z + \frac{R_c^2 - |c|^2}{2},
+\qquad
+E(z) := Q(z) - \frac{|z|^2}{2} = \frac{R_c^2 - |z - c|^2}{2}.
+\]
+在每个站点 $p \in \mathcal{P}_\eta$ 处有 $Q(p) = |p|^2/2$（因为 $p \in P_c$ 蕴含 $|p - c| = R_c$），故 $Q$ 是二次函数 $|z|^2/2$ 在 Delaunay 镶嵌 $\{P_c\}$ 上的分片仿射插值，$E(z) = Q(z) - |z|^2/2$ 为其插值误差。因 $V$ 局部为有限个仿射片的极大值，Voronoi 顶点集合局部有限；结合 $P_c \subset \overline{B}(c, 1)$ 可知共圆多边形族 $\{P_c\}$ 局部有限。为验证 $\{P_c\}$ 铺满 $\mathbb{R}^2$ 且内点两两不交，取实现 $Q(z)$ 上确界的 $y$（故 $z \in \partial V(y)$）；若 $y$ 落在某个 Voronoi 胞腔或边的相对内部，取该面闭包中的任一 Voronoi 顶点 $c$，活跃最近站点集合只增不减，故 $z \in \partial V(y) \subseteq P_c$。反之，若两个不同多边形 $P_{c_1}$ 与 $P_{c_2}$ 的内部重叠，则在该非空开集上 $Q$ 的仿射梯度同时取两个不同值 $c_1 \neq c_2$，矛盾。在 $\operatorname{int} P_c$ 上有 $0 \le E(z) \le R_c^2/2 < 1/2$ 且 $\nabla E(z) = c - z$，故 $|\nabla E(z)| \le R_c < 1$。因任意线段仅与有限个紧凸多边形 $P_c$ 相交于闭子区间，$E$ 在全平面上全局 $1$-Lipschitz。定义分片常值外接半径函数 $\mathcal{R} : \mathbb{R}^2 \to [0, 1)$ 为
+\[
+\mathcal{R}(z) := \begin{cases}
+R_c, & z \in \operatorname{int} P_c, \\
+0, & z \in \bigcup_c \partial P_c.
+\end{cases}
+\]
+（注意 $\mathcal{R}$ 与全局缩尺因子 $R = 1 + \eta$ 严格区分，且边界赋值 $\mathcal{R} = 0$ 仅影响一个二维 Lebesgue 零测集。）
+
+记 $e = [p, q]$ 为一条 Delaunay 边（即某个共圆多边形 $P_c$ 的边），$e^* = V_p \cap V_q = [c_-, c_+]$ 为其对应的正长度对偶 Voronoi 边。端点 $c_-, c_+$ 对应的共圆多边形共用边 $e$：在 $e^*$ 的相对内部仅有 $p, q$ 为最近站点，而在端点处会出现其余最近站点；反之，沿 $P_c$ 某条边的外法向微移 $c$ 时，恰好保留该边两端点为最近站点。
+
+后文中，整格点中心 $j \in \mathbb{Z}^2$、宏观单位方格及流动带均采用标准 $(x, y)$ 坐标，而第~\ref{sec:local} 与第~\ref{sec:weak} 节中的局部标架分量及小方格采用第~\ref{sec:local} 节定义的正交 $(s, t)$ 坐标。
+
+记 $a_e := |e| = |q - p|$ 与 $\ell_e := |e^*| = |c_+ - c_-|$。沿 $e^*$ 选定单位切向量 $\tau_e = (c_+ - c_-)/\ell_e$，使其满足 $\tau_{e,x} \ge 0$。对于竖直边（$\tau_{e,x} = 0$），任取 $\tau_e = (0, \pm 1)$ 之一并在全文中保持固定。标记 $e$ 的两端点 $p, q$，使从 $p$ 指向 $q$ 的单位向量 $n_e$ 为 $\tau_e$ 逆时针旋转 $90^\circ$ 所得：
+\[
+n_e = \frac{q - p}{a_e} = (-\tau_{e,y}, \tau_{e,x}).
+\]
+当边 $e$ 明确时简记 $a = a_e$、$\ell = \ell_e$、$\tau = \tau_e$ 与 $n = n_e$。因处处有 $\operatorname{dist}(z, \mathcal{P}_\eta) < 1$，故 $a_e, \ell_e \le 2$，且对任意 $z \in e$ 和 $y \in e^*$ 有 $|z - y| \le 1$（由凸性及 $|p - y|, |q - y| \le 1$）。一般情形下仅保证 $e$ 与 $e^*$ 所在直线互相垂直，两条闭线段本身未必相交。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.18,>=Stealth]
+  \begin{scope}[scale=3.0]
+    \coordinate (cm) at (0,-0.4667);
+    \coordinate (cp) at (0.6,0.3333);
+    \coordinate (mid) at (0.3,-0.0667);
+    \coordinate (p) at (0.7,-0.3667);
+    \coordinate (q) at (-0.1,0.2333);
+
+    \fill[orange!11] (cm) -- (cp) -- (q) -- cycle;
+    \fill[blue!11] (cm) -- (cp) -- (p) -- cycle;
+    \draw[orange!60!black,thin,dashed] (cm) -- (q) -- (cp);
+    \draw[blue!60!black,thin,dashed] (cm) -- (p) -- (cp);
+
+    \draw[thick,blue!70!black] (p) -- (q) node[pos=0.78,above right,xshift=1pt] {$e$};
+    \draw[thick,red!70!black] (cm) -- (cp) node[pos=0.18,right,xshift=2pt] {$e^*$};
+
+    \draw[gray!80!black,thin] ($(mid)+(0.044,0.0587)$) -- ($(mid)+(-0.0147,0.1027)$) -- ($(mid)+(-0.0587,0.044)$);
+
+    \draw[->,very thick,red!75!black] (mid) -- ($(mid)+(0.20,0.2667)$) node[right,xshift=2pt,yshift=-2pt] {$\tau$};
+    \draw[->,very thick,blue!75!black] (mid) -- ($(mid)+(-0.2667,0.20)$) node[below left,xshift=-1pt,yshift=-1pt] {$n$};
+
+    \fill[blue!70!black] (p) circle (0.75pt) node[below right,xshift=2pt] {$p$};
+    \fill[blue!70!black] (q) circle (0.75pt) node[above left,xshift=-2pt] {$q$};
+    \fill[red!70!black] (cm) circle (0.75pt) node[below left,xshift=-2pt] {$c_-$};
+    \fill[red!70!black] (cp) circle (0.75pt) node[above right,xshift=2pt] {$c_+$};
+
+    \node[orange!70!black,font=\footnotesize] at (0.10,-0.02) {$\subset V_q$};
+    \node[blue!65!black,font=\footnotesize] at (0.44,-0.32) {$\subset V_p$};
+  \end{scope}
+
+  \begin{scope}[shift={(4.9,-0.20)},scale=0.95]
+    \draw[->,gray!70] (-1.05,0) -- (1.30,0) node[right,black] {$x$};
+    \draw[->,gray!70] (0,-1.05) -- (0,1.30) node[above,black] {$y$};
+    \draw[->,thick,teal!80!black] (0,0) -- (0.78,0.78) node[above right] {$\mathbf{e}_s$};
+    \draw[->,thick,teal!80!black] (0,0) -- (0.78,-0.78) node[below right] {$\mathbf{e}_t$};
+    \draw[gray,thin] (0.45,0) arc (0:45:0.45);
+    \node[font=\footnotesize] at (0.70,0.23) {$45^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{左图：长为 $a_e$ 的 Delaunay 边 $e = [p,q]$ 及其长为 $\ell_e$ 的对偶 Voronoi 边 $e^* = V_p \cap V_q = [c_-, c_+]$ 示意图（满足 $a_e, \ell_e \le 2$ 及 $|p - c_\pm|, |q - c_\pm| \le 1$）。一般情形下仅保证两者的支撑直线垂直。沿 $+\tau$ 方向（$\tau_x > 0$），$n = (-\tau_y,\tau_x)$ 由 $p$ 指向 $q$，使 $V_q$ 位于左侧而 $V_p$ 位于右侧。以 $e^*$ 为公共底、分别以 $p$ 和 $q$ 为顶点的两个阴影三角形依次包含于 $V_p$ 和 $V_q$，其总面积为 $a_e \ell_e / 2$。右图：第~\ref{sec:local} 与第~\ref{sec:weak} 节使用的正交标架 $(\mathbf{e}_s, \mathbf{e}_t)$（变换行列式为 $-1$）。}
+\label{fig:dual-edge}
+\end{figure}
+
+以 $ds_e$ 和 $ds_{e^*}$ 分别记 $e$ 和 $e^*$ 上的一维弧长测度。利用二维线性余子式算子 $\operatorname{cof}\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \begin{pmatrix} d & -c \\ -b & a \end{pmatrix}$，沿 $+\tau$ 方向穿过 $e$ 时 $\nabla Q$ 跳跃 $c_+ - c_- = +\ell_e \tau$，沿 $+n$ 方向穿过 $e^*$ 时 $\nabla V$ 跳跃 $q - p = +a_e n$。因此 $V$ 与 $Q$ 的余子式 Hessian 是支于边上的矩阵值测度
+\begin{equation}\label{eq:measures}
+\mathcal{M} := \operatorname{cof} D^2 V = \sum_e a_e\,\tau_e \otimes \tau_e\,ds_{e^*},
+\qquad
+\mathcal{N} := \operatorname{cof} D^2 Q = \sum_e \ell_e\,n_e \otimes n_e\,ds_e.
+\end{equation}
+分片分部积分在顶点处不产生边界项，故 $\mathcal{M}$ 与 $\mathcal{N}$ 均无顶点原子。由于分布偏导数可交换，$\mathcal{M}$ 的每一行无散；等价地，在任意度数的 Voronoi 顶点 $c$ 处均有
+\begin{equation}\label{eq:vertex-balance-raw}
+\sum_{e^* \ni c} a_e\,\tau_{\mathrm{out}} = 0,
+\end{equation}
+其中 $\tau_{\mathrm{out}}$ 为沿 $e^*$ 离开 $c$ 的单位切向量。
+
+\begin{lemma}\label{lem:local-mass}
+对任意固定半径 $L_0 > 0$ 及任意 $z \in \mathbb{R}^2$，
+\begin{equation}\label{eq:local-mass}
+\sum_{e:\,(e \cup e^*) \cap B(z, L_0) \ne \varnothing} a_e \ell_e \le C(L_0),
+\end{equation}
+其中 $C(L_0) := 2\pi(L_0 + 4)^2$ 仅依赖于 $L_0$（与 $\mathcal{F}$、$F$、$\eta$ 及 $z$ 无关）。
+\end{lemma}
+
+\begin{proof}
+对每条边 $e = [p, q]$ 及其对偶边 $e^* = V_p \cap V_q$，由于 Voronoi 胞腔凸，以 $e^*$ 为公共底、分别以 $p$ 和 $q$ 为顶点的两个三角形分别包含在 $V_p$ 和 $V_q$ 中（图~\ref{fig:dual-edge}）。因 $p$ 与 $q$ 到 $e^*$ 所在直线的距离之和等于 $a_e$，这两个三角形的总面积为 $a_e \ell_e / 2$。按各站点 $p$ 分组形成径向扇面后，所有三角形内点两两不交。只要 $(e \cup e^*) \cap B(z, L_0) \ne \varnothing$，由 $a_e, \ell_e \le 2$ 及对 $w \in e, y \in e^*$ 有 $|w - y| \le 1$ 可知，这两个三角形的每一点距 $z$ 均不超过 $L_0 + 4$（即含于 $B(z, L_0 + 4)$）。对面积求和得
+\[
+\frac{1}{2}\sum_{e:\,(e \cup e^*) \cap B(z, L_0) \ne \varnothing} a_e \ell_e \le \bigl|B(z, L_0 + 4)\bigr| = \pi(L_0 + 4)^2,
+\]
+即证~\eqref{eq:local-mass}。特别地，\eqref{eq:local-mass} 同时控制了 $\mathcal{M}$ 与 $\mathcal{N}$ 的局部迹质量。
+\end{proof}
+
+\subsection*{整边能量与截段盈余能量}
+
+在每条有向 Voronoi 边 $e^* \subset \Gamma \subset Z$ 上，缩尺内在距离 $u$ 关于弧长是 $1$-Lipschitz 的，从而沿 $e^*$ 绝对连续。记 $z_e := \partial_{\tau_e} u \in [-1, 1]$ 为其沿 $e^*$ 的几乎处处导数。定义角度偏差
+\[
+\theta_e := \bigl|\tau_{e,x} - 1/\sqrt{2}\bigr|.
+\]
+对任意与 $e^*$ 定向一致的闭子线段 $J \subset e^*$，记 $\Delta_J u$ 为 $u$ 从 $J$ 的起点到终点的增量，并定义\emph{截段}盈余能量
+\[
+\sigma_e(J) := \int_J a_e(\theta_e^2 + 1 - z_e)\,ds_{e^*} = a_e\bigl[(1 + \theta_e^2)|J| - \Delta_J u\bigr],
+\]
+\[
+\lambda_e(J) := \int_J a_e(\theta_e + 1 - z_e)\,ds_{e^*} = a_e\bigl[(1 + \theta_e)|J| - \Delta_J u\bigr].
+\]
+记 $\sigma := \sum_e a_e(\theta_e^2 + 1 - z_e)\,ds_{e^*}$ 与 $\lambda := \sum_e a_e(\theta_e + 1 - z_e)\,ds_{e^*}$ 为 $\Gamma$ 上对应的非负支于边测度。\emph{整边}能量 $\sigma_e(e^*)$ 与 $\lambda_e(e^*)$ 度量整条 Voronoi 边上的总盈余，而\emph{截段}能量 $\sigma_e(J)$ 与 $\lambda_e(J)$ 则便于精确限制在局部矩形交集 $J = e^* \cap \mathcal{Q}_{\mathrm{rect}}$（第~\ref{sec:local} 节）与固定圆盘交集 $J = e^* \cap B_j(30)$（第~\ref{sec:flow} 与第~\ref{sec:absorb} 节）上。$\sigma_e$ 与 $\lambda_e$ 均非负，在有序子区间上可加，在集合包含意义下递增，且满足 $\sigma_e(J) \le \lambda_e(J)$。
+
+对 $j \in \mathbb{Z}^2$ 及 $L > 0$，记 $B_j(L)$ 为以 $j$ 为圆心、半径为 $L$ 的闭欧氏圆盘，并定义局部盈余能量
+\[
+D_j := \sigma(B_j(30)) = \sum_{e:\,e^* \cap B_j(30) \ne \varnothing} \sigma_e\bigl(e^* \cap B_j(30)\bigr).
+\]
+由引理~\ref{lem:local-mass} 与 Cauchy--Schwarz 不等式，存在绝对常数 $C > 0$，使对所有 $j \in \mathbb{Z}^2$ 均有
+\begin{equation}\label{eq:Dj-bounds}
+D_j \le C, \qquad \lambda(B_j(30)) \le C\sqrt{D_j}.
+\end{equation}
+综上，本节提供了局部有限站点集 $\mathcal{P}_\eta$、二重覆盖球性质（引理~\ref{lem:aux-sites}）、满足顶点平衡~\eqref{eq:vertex-balance-raw} 的边测度 $\mathcal{M}, \mathcal{N}$、一致局部质量界~\eqref{eq:local-mass} 以及满足~\eqref{eq:Dj-bounds} 的局部盈余能量 $D_j$。下一节证明 $D_j$ 与收缩余量 $\beta$ 共同控制 $j$ 附近按面积加权的外接半径亏量。
+
+\section{局部盈余控制外接半径亏量}\label{sec:local}
+
+下一步的目标是将较小的局部盈余 $D_j$ 转化为外接半径 $R_c$ 明显小于 $1$ 的共圆多边形 $P_c$ 的面积上界。与全局二重覆盖 Voronoi 骨架的情形相比，这里仅当 $1 - R_c > \beta$ 时才能保证顶点 $c$ 周围存在完全落入 $Z$ 的开球（引理~\ref{lem:aux-sites}(4)）。因此我们在筛选边长为 $2r$ 的小方格 $I$ 时施加平移后的阈值 $1 - R_c > 20r + \beta$；由此产生的正比于 $\beta$ 的误差项将在固定 $d$ 并令 $\eta \downarrow 0$ 时趋于零。
+
+首先在正交坐标
+\[
+s = \frac{x + y}{\sqrt{2}}, \qquad t = \frac{x - y}{\sqrt{2}}
+\]
+下记录两个初等不等式；该坐标变换的行列式为 $-1$，基向量为 $\mathbf{e}_s = (1/\sqrt{2}, 1/\sqrt{2})$ 与 $\mathbf{e}_t = (1/\sqrt{2}, -1/\sqrt{2})$。记 $\tau_s = (\tau_x + \tau_y)/\sqrt{2}$ 与 $\tau_t = (\tau_x - \tau_y)/\sqrt{2}$。因 $\tau_x \ge 0$，有
+\[
+|\tau_s \tau_t| = |\tau_x^2 - 1/2| = |\tau_x - 1/\sqrt{2}|\,|\tau_x + 1/\sqrt{2}| \le \bigl(1 + 1/\sqrt{2}\bigr)\theta_e \le 2\theta_e.
+\]
+又因在任意子线段 $J \subset e^*$ 上 $\Delta_J u \le |J|$，故 $a_e \theta_e |J| \le \lambda_e(J)$，从而
+\begin{equation}\label{eq:cross-edge-wt}
+a_e |\tau_s \tau_t|\,|J| \le 2 a_e \theta_e |J| \le 2\lambda_e(J).
+\end{equation}
+我们还断言：对每个 $i \in \{s, t\}$ 及每个 $z_0 \in [-1, 1]$，
+\begin{equation}\label{eq:Mst-bound}
+|\tau_i^2 - \tau_i z_0| \le 4(\theta_e + 1 - z_0).
+\end{equation}
+事实上，令 $\tilde{a} = (\tau_x + |\tau_y|)/\sqrt{2}$ 与 $\tilde{b} = (\tau_x - |\tau_y|)/\sqrt{2}$，则 $\{\tau_s, \tau_t\} = \{\tilde{a}, \tilde{b}\}$。由 $\tau_x \ge 0$ 及 $\tau_x^2 + \tau_y^2 = 1$ 得 $1/\sqrt{2} \le \tilde{a} \le 1$、$|\tilde{b}| \le 1/\sqrt{2}$ 及 $\tilde{a}^2 + \tilde{b}^2 = 1$。因此
+\[
+|\tilde{a}^2 - \tilde{a}| = \tilde{a}(1 - \tilde{a}) \le \tilde{a}(1 - \tilde{a}^2) = \tilde{a}\tilde{b}^2 = |\tilde{a}\tilde{b}|\,|\tilde{b}| \le |\tilde{a}\tilde{b}| \le 2\theta_e.
+\]
+对于 $\tilde{b}$，有 $|\tilde{b}| = |\tilde{a}\tilde{b}|/\tilde{a} \le \sqrt{2}\,|\tilde{a}\tilde{b}|$。若 $\tilde{b} \ge 0$，则 $|\tilde{b}^2 - \tilde{b}| = \tilde{b}(1 - \tilde{b}) \le \tilde{b} \le 2\sqrt{2}\,\theta_e \le 4\theta_e$。若 $\tilde{b} < 0$，则 $\tau_x < |\tau_y|$ 蕴含 $\tau_x < 1/\sqrt{2}$，故 $|\tilde{a}\tilde{b}| = (1/\sqrt{2} + \tau_x)\theta_e \le \sqrt{2}\,\theta_e$，从而 $|\tilde{b}^2 - \tilde{b}| = |\tilde{b}|(1 + |\tilde{b}|) \le \sqrt{2}(1 + 1/\sqrt{2})|\tilde{a}\tilde{b}| \le (2 + \sqrt{2})\theta_e \le 4\theta_e$。总之均有 $|\tau_i^2 - \tau_i| \le 4\theta_e$，进而 $|\tau_i^2 - \tau_i z_0| \le |\tau_i^2 - \tau_i| + |\tau_i|(1 - z_0) \le 4(\theta_e + 1 - z_0)$，证得~\eqref{eq:Mst-bound}。
+
+另注意：对任意边 $e$，在 $\{\mathbf{e}_s, \mathbf{e}_t\}$ 中取 $y$ 分量与 $\tau_y$ 同号的基向量（$\tau_y = 0$ 时任选其一），其与 $\tau$ 的距离不超过 $C\theta_e$，因为
+\begin{equation}\label{eq:angle-to-frame}
+\bigl||\tau_y| - 1/\sqrt{2}\bigr| = \frac{|\tau_x^2 - 1/2|}{|\tau_y| + 1/\sqrt{2}} = \frac{\tau_x + 1/\sqrt{2}}{|\tau_y| + 1/\sqrt{2}}\,\theta_e \le (1 + \sqrt{2})\theta_e.
+\end{equation}
+
+固定 $r \in (0, 1/100]$，用中心位于格点 $2r\mathbb{Z}^2$、边长为 $2r$ 的闭方格铺满 $(s, t)$ 平面。对任意此类方格 $I$ 及 $k > 0$，记 $kI$ 为以 $I$ 的中心按比例 $k$ 同心放大的闭方格。考虑那些至少包含一个满足
+\[
+1 - R_c > 20r + \beta
+\]
+的 Voronoi 顶点 $c \in B_j(3)$ 的方格 $I$。方格 $8I$ 中每一点到 $c$ 的距离至多为 $9\sqrt{2}\,r < 20r < 1 - \beta - R_c$。由引理~\ref{lem:aux-sites}(4)，整个方格 $8I$ 含于 $B(c, 1 - \beta - R_c) \subset R^{-1} X \subset Z$；借助 $8I \subset Z$ 内的直线捷径，势函数 $u$ 在整个 $8I$ 上关于欧氏距离是 $1$-Lipschitz 的。记
+\[
+\delta := \lambda(8I) = \sum_{e:\,e^* \cap 8I \ne \varnothing} \lambda_e(e^* \cap 8I).
+\]
+因 $r \le 1/100$ 且 $\ell_e \le 2$，凡满足 $e^* \cap 8I \ne \varnothing$ 的边 $e$ 均满足 $e^* \subset B_j(30)$。
+
+\begin{lemma}\label{lem:rect-flux}
+设 $I$ 为上述入选方格；对任意 $w \in \mathbb{R}^2$，记 $\mathcal{N}(w) \subset \mathcal{P}_\eta$ 为距 $w$ 最近的站点集合。定义两个方向上的投影跨度
+\[
+W_s := \sup\{(q_2 - q_1)_s : q_i \in \mathcal{N}(w_i),\ w_i \in I\},
+\qquad
+W_t := \sup\{(q_2 - q_1)_t : q_i \in \mathcal{N}(w_i),\ w_i \in I\}.
+\]
+则 $\min\{W_s, W_t\} \le 350\delta/r$，从而
+\begin{equation}\label{eq:square-area}
+\sum_{c \in I} |P_c| \le \frac{1050\,\delta}{r},
+\end{equation}
+其中 $|P_c|$ 表示 $P_c$ 的二维 Lebesgue 测度。
+\end{lemma}
+
+\begin{proof}
+通过一次平移和一次正交变换归约到 $I = [-r, r]^2$：若 $o$ 为 $I$ 的原中心，$U$ 为新坐标到原坐标的正交映射，则将 $V(w)$ 替换为 $V(o + Uw) - o \cdot Uw - |o|^2/2$，并将 $u(w)$ 替换为 $u(o + Uw)$。该变换保持面积、边长及二阶测度不变，同时将安全方格置于 $8I = [-8r, 8r]^2 \subset Z$。
+
+反设 $W_s > 350\delta/r$ 与 $W_t > 350\delta/r$ 同时成立。特别地，存在 $w_1 = (s_1, t_1), w_2 = (s_2, t_2) \in I$ 及最近站点 $q_1 \in \mathcal{N}(w_1)$、$q_2 \in \mathcal{N}(w_2)$，使得
+\begin{equation}\label{eq:wt-assume}
+(q_2 - q_1)_t > \frac{350\,\delta}{r}.
+\end{equation}
+我们使用 $(s, t)$ 坐标下沿坐标轴平行直线的两条初等性质：
+\begin{itemize}
+\item \emph{Voronoi 单调性。} 若 $x, x' \in \mathbb{R}^2$ 具有相同的 $s$ 坐标且 $p \in \mathcal{N}(x)$、$p' \in \mathcal{N}(x')$，则将 $|x - p|^2 \le |x - p'|^2$ 与 $|x' - p'|^2 \le |x' - p|^2$ 相加得 $(x'_t - x_t)(p'_t - p_t) \ge 0$。
+\item \emph{穿越跳跃界。} 记 $\mathcal{E}_{8I}$ 为满足 $e^* \cap 8I \ne \varnothing$ 的有限边指标集。称水平直线 $\{t = t_0\}$ 处于\emph{一般位置}（相对于 $\mathcal{E}_{8I}$），若它避开所有 Voronoi 边 $e^*$（$e \in \mathcal{E}_{8I}$）的端点以及 $B_j(30)$ 内所有 Voronoi 顶点的 $t$ 坐标。此时 $\{t = t_0\}$ 与每条与之相交的 Voronoi 边 $e^*$（$e \in \mathcal{E}_{8I}$）均在其相对内部横截相交。对任意 $x_a = (s_a, t_0), x_b = (s_b, t_0) \in 8I$ 及最近站点 $p_a \in \mathcal{N}(x_a)$、$p_b \in \mathcal{N}(x_b)$，三角不等式给出
+\begin{equation}\label{eq:crossing-jump}
+\bigl|(p_b - p_a)_t\bigr| \le \sum_{e \in C} \bigl|(q - p)_t\bigr| = \sum_{e \in C} a_e |\tau_s|,
+\end{equation}
+其中 $C$ 为 $\mathcal{E}_{8I}$ 中满足 $e^*$ 横穿线段 $[x_a, x_b]$（即与闭线段 $[x_a, x_b]$ 相交，计入端点）的有限指标集（这里使用了 $|(q - p)_t| = a_e |n_t| = a_e |\tau_s|$）。对一般位置的竖直直线 $\{s = s_0\}$ 同样有类似估计。
+\end{itemize}
+
+对每个 $e \in \mathcal{E}_{8I}$，定义其通量权重 $w_e := a_e |\tau_s|$。按如下方式在 $8I$ 内构造局部矩形 $\mathcal{Q}_{\mathrm{rect}} = [s_-, s_+] \times [t_-, t_+] \subset 8I$：
+\begin{itemize}
+\item 选取一般位置的竖直直线 $s_- \in (-5r, -4r)$ 和 $s_+ \in (4r, 5r)$。
+\item 剔除所有 Voronoi 边 $e^*$（$e \in \mathcal{E}_{8I}$）与 $\{s = s_-\}$ 或 $\{s = s_+\}$ 相交的有限个 $t$ 坐标，使 $\mathcal{Q}_{\mathrm{rect}}$ 的四个角点均不落在 Voronoi 骨架上。由于 $e^* \cap 8I$ 在 $t$ 轴上的投影长度为 $|\tau_t|\,|e^* \cap 8I|$，Fubini 定理与~\eqref{eq:cross-edge-wt} 给出
+\[
+\int_{-3r}^{-r} \sum_{e \in C_{\mathrm{h}}(t)} w_e\,dt
+\le \sum_{e \in \mathcal{E}_{8I}} a_e |\tau_s \tau_t|\,|e^* \cap 8I|
+\le 2\delta,
+\]
+其中 $C_{\mathrm{h}}(t)$ 为 $\mathcal{E}_{8I}$ 中满足 $e^*$ 与 $8I \cap (\mathbb{R} \times \{t\})$ 相交的指标集。因 $(-3r, -r)$ 长度为 $2r$，可避开上述角点坐标选取一般位置的 $t_- \in (-3r, -r)$，使得 $\sum_{e \in C_{\mathrm{bot}}} w_e \le \delta/r$，其中 $C_{\mathrm{bot}}$ 为 $\mathcal{E}_{8I}$ 中满足 $e^*$ 穿过 $(s_-, s_+) \times \{t_-\}$ 的指标集。同理在 $(r, 3r)$ 上平均可得一般位置的 $t_+ \in (r, 3r)$，避开角点坐标且满足 $\sum_{e \in C_{\mathrm{top}}} w_e \le \delta/r$。
+\end{itemize}
+记 $C_{\mathrm{right}}$ 为 $\mathcal{E}_{8I}$ 中满足 $e^*$ 穿过右侧竖边 $\{s_+\} \times [t_-, t_+]$ 的指标集。
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[scale=0.52,>=Stealth]
+  \fill[black!3] (-8,-8) rectangle (8,8);
+  \draw[thick,black!65] (-8,-8) rectangle (8,8);
+  \node[black!75,above left] at (7.8,-7.8) {$8I \subset Z$};
+
+  \fill[blue!6] (-4.4,-2.2) rectangle (4.5,2.3);
+  \draw[very thick,blue!70!black] (-4.4,-2.2) rectangle (4.5,2.3);
+  \node[blue!70!black,font=\footnotesize,above right] at (-4.3,2.35) {$\mathcal{Q}_{\mathrm{rect}} = [s_-,s_+]\times[t_-,t_+]$};
+
+  \draw[densely dotted,blue!50!black] (-4.4,-3.6) -- (-4.4,-2.2);
+  \draw[densely dotted,blue!50!black] (4.5,-3.6) -- (4.5,-2.2);
+  \node[blue!65!black,font=\scriptsize,below] at (-4.4,-3.6) {$s_- \in (-5r,-4r)$};
+  \node[blue!65!black,font=\scriptsize,below] at (4.5,-3.6) {$s_+ \in (4r,5r)$};
+
+  \draw[densely dotted,blue!50!black] (4.5,-2.2) -- (4.7,-2.2);
+  \draw[densely dotted,blue!50!black] (4.5,2.3) -- (4.7,2.3);
+  \node[blue!65!black,font=\scriptsize,right,inner sep=1.5pt] at (4.7,-2.2) {$t_-{\in}(-3r,-r)$};
+  \node[blue!65!black,font=\scriptsize,right,inner sep=1.5pt] at (4.7,2.3) {$t_+{\in}(r,3r)$};
+
+  \fill[black!14] (-1,-1) rectangle (1,1);
+  \draw[thick,black] (-1,-1) rectangle (1,1);
+  \node[font=\footnotesize] at (-0.5,-0.5) {$I$};
+
+  \draw[->,gray!60] (-8.7,0) -- (8.9,0) node[right,black] {$s$};
+  \draw[->,gray!60] (0,-8.7) -- (0,8.9) node[above,black] {$t$};
+
+  \draw[red!70!black,densely dashed,semithick] (-4.4,1.4) -- (4.5,1.4);
+  \draw[red!70!black,densely dashed,semithick] (1.5,-4.5) -- (1.5,4.6);
+
+  \draw[dash dot,thick,teal!70!black] (-2.3,-4.5) rectangle (2.1,4.6);
+  \node[teal!70!black,font=\scriptsize,above right,xshift=-4pt,yshift=2pt] at (-7.6,4.6) {$t_-'\in(-5r,-4r),\ t_+'\in(4r,5r)$};
+
+  \coordinate (p1) at (1.5, 0.4);
+  \coordinate (p2) at (1.5, 1.4);
+  \coordinate (p3) at (2.5, 1.4);
+
+  \draw[->,very thick,red!75!black] (p1) -- (p2);
+  \draw[->,very thick,red!75!black] (p2) -- (p3);
+  \draw[dashed,blue!75!black,thick] (p1) -- (p3);
+
+  \fill[red!75!black] (p1) circle (2.8pt);
+  \fill[red!75!black] (p2) circle (2.8pt);
+  \fill[red!75!black] (p3) circle (2.8pt);
+
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,below right,xshift=2pt,yshift=-3pt] at (p1) {$(s_T,t_R-r)$};
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,above left,xshift=-3pt,yshift=3pt] at (p2) {$(s_T,t_R)$};
+  \node[red!75!black,font=\scriptsize,fill=white,fill opacity=0.95,text opacity=1,inner sep=1.2pt,above,xshift=4pt,yshift=3pt] at (p3) {$(s_T+r,t_R)$};
+
+  \fill[blue!75!black] (4.5,1.4) circle (2.4pt);
+  \node[blue!75!black,font=\scriptsize,right,xshift=3pt] at (4.5,1.4) {$t_R$};
+  \fill[teal!70!black] (1.5,4.6) circle (2.4pt);
+  \node[teal!70!black,font=\scriptsize,above,yshift=2pt] at (1.5,4.6) {$s_T$};
+\end{tikzpicture}
+\caption{正交 $(s, t)$ 坐标下的局部矩形 $\mathcal{Q}_{\mathrm{rect}} = [s_-, s_+] \times [t_-, t_+] \subset 8I \subset Z$（按 $r = 1$ 缩放）及对调后的矩形（点划线）。低亏量扫描线（虚线） $t = t_R$ 与 $s = s_T$ 在 $8I$ 内拼出一条两段折线 $(s_T, t_R - r) \to (s_T, t_R) \to (s_T + r, t_R)$，其总 $u$ 增量超过 $8r/5 > \sqrt{2}\,r$，与引理~\ref{lem:aux-sites}(4) 给出的 $8I$ 上 $1$-Lipschitz 性质矛盾。}
+\label{fig:local-rect}
+\end{figure}
+
+选取最近站点 $p_{b1} \in \mathcal{N}(s_1, t_-)$ 与 $p_{t2} \in \mathcal{N}(s_2, t_+)$。因 $t_- < t_1 \le r < t_+$ 且 $t_2 \le r < t_+$，分别沿 $\{s = s_1\}$ 与 $\{s = s_2\}$ 使用 Voronoi 单调性得 $(p_{b1})_t \le (q_1)_t$ 及 $(q_2)_t \le (p_{t2})_t$，由~\eqref{eq:wt-assume} 知 $(p_{t2} - p_{b1})_t > 350\delta/r$。取最近站点 $p_{rb} \in \mathcal{N}(s_+, t_-)$ 与 $p_{rt} \in \mathcal{N}(s_+, t_+)$，沿底边和顶边应用~\eqref{eq:crossing-jump} 得 $|(p_{rb} - p_{b1})_t| \le \delta/r$ 与 $|(p_{rt} - p_{t2})_t| \le \delta/r$。由三角不等式 $(p_{rt} - p_{rb})_t > 348\delta/r$，再沿右侧竖边应用~\eqref{eq:crossing-jump} 即得
+\begin{equation}\label{eq:right-wt-lb}
+\sum_{e \in C_{\mathrm{right}}} w_e \ge (p_{rt} - p_{rb})_t > \frac{348\,\delta}{r}.
+\end{equation}
+
+在 $\mathcal{Q}_{\mathrm{rect}}$ 上定义亏量函数
+\[
+L_s(s, t) := (s - s_-) - u(s, t) + u(s_-, t).
+\]
+由于 $u$ 在 $8I$ 上是 $1$-Lipschitz 的（依托 $8I \subset Z$ 内的直线捷径）且 $\mathcal{Q}_{\mathrm{rect}}$ 上有 $0 \le s - s_- < 10r$，我们有 $0 \le L_s(s, t) \le 20r$ 及 $L_s(s_-, t) \equiv 0$。对任意截段 $J = e^* \cap \mathcal{Q}_{\mathrm{rect}}$，$1$-Lipschitz 性给出 $|\Delta_J u(s_-, \cdot)| \le |\Delta_J t| = |\tau_t|\,|J|$，故由~\eqref{eq:cross-edge-wt} 与~\eqref{eq:Mst-bound} 得
+\[
+a_e |\tau_s|\,|\Delta_J L_s|
+\le a_e\bigl|\tau_s^2 |J| - \tau_s \Delta_J u\bigr| + a_e |\tau_s \tau_t|\,|J|
+\le 4\lambda_e(J) + 2\lambda_e(J) = 6\lambda_e(J).
+\]
+注意到将 $\tau_e \mapsto -\tau_e$ 反向会同时反转 $\tau_s$ 与 $e^*$ 的定向，从而不改变 $a_e \tau_s\,\Delta_{e^* \cap \mathcal{Q}_{\mathrm{rect}}} L_s$，故仅为了计算下述求和，临时对每条与 $\mathcal{Q}_{\mathrm{rect}}$ 相交的 Voronoi 边 $e^*$（$e \in \mathcal{E}_{8I}$）取定向使 $\tau_s \ge 0$（而 $\theta_e$、$z_e$ 与 $\lambda_e$ 仍按原固定定向计算）。对所有此类指标将 $a_e \tau_s\,\Delta_{e^* \cap \mathcal{Q}_{\mathrm{rect}}} L_s$ 求和，上界不超过 $6\sum_{e \in \mathcal{E}_{8I}} \lambda_e(e^* \cap \mathcal{Q}_{\mathrm{rect}}) \le 6\delta$。按端点重新归组后，所有内部 Voronoi 顶点项由~\eqref{eq:vertex-balance-raw} 恒为零，左边界恒为零，右边界贡献 $\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e) \ge 0$（其中 $(s_+, t_e)$ 为交点），上下边界的绝对值至多贡献 $20r\bigl(\sum_{C_{\mathrm{top}}} w_e + \sum_{C_{\mathrm{bot}}} w_e\bigr) \le 40\delta$。移项得
 \begin{equation}\label{eq:right-flux-ub}
-\sum_{e\in C_R}w_e L_s(s_+,t_e)
-\le 6\delta+20r\left(\sum_{e\in C_{\mathrm{top}}}w_e+\sum_{e\in C_{\mathrm{bot}}}w_e\right)
-\le 6\delta+20r\left(\frac{\delta}{r}+\frac{\delta}{r}\right)
-=46\delta.
+\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e) \le 6\delta + 40\delta = 46\delta.
 \end{equation}
 
-现在从右边界提取低亏损交点。若 $\delta=0$，则 \eqref{eq:right-flux-lb} 给出 $\sum_{e\in C_R}w_e>0$ 而 \eqref{eq:right-flux-ub} 给出 $\sum_{e\in C_R}w_e L_s(s_+,t_e)=0$；由各项非负性，必存在 $e\in C_R$（$w_e>0$）满足 $L_s(s_+,t_e)=0<r/5$。若 $\delta>0$ 且所有 $e\in C_R$ 均满足 $L_s(s_+,t_e)\ge r/5$，则 \eqref{eq:right-flux-lb} 蕴含
+下面从右边界提取低亏量穿越点。若 $\delta = 0$，则~\eqref{eq:right-wt-lb} 给出 $\sum_{C_{\mathrm{right}}} w_e > 0$，而~\eqref{eq:right-flux-ub} 迫使 $\sum_{C_{\mathrm{right}}} w_e L_s(s_+, t_e) = 0$；因各项非负，必有某条满足 $w_e > 0$ 的边 $e \in C_{\mathrm{right}}$ 满足 $L_s(s_+, t_e) = 0 < r/5$。若 $\delta > 0$ 且每条边 $e \in C_{\mathrm{right}}$ 均满足 $L_s(s_+, t_e) \ge r/5$，则~\eqref{eq:right-wt-lb} 推出
 \[
-\sum_{e\in C_R}w_e L_s(s_+,t_e)\ge \frac{r}{5}\sum_{e\in C_R}w_e>\frac{348}{5}\,\delta=69.6\,\delta>46\delta,
+\sum_{e \in C_{\mathrm{right}}} w_e L_s(s_+, t_e) \ge \frac{r}{5}\sum_{e \in C_{\mathrm{right}}} w_e > \frac{348}{5}\,\delta = 69.6\,\delta > 46\delta,
 \]
-与 \eqref{eq:right-flux-ub} 矛盾。因此在两种情形下均存在 $t_R\in(t_-,t_+)$，使得
-\begin{equation}\label{eq:Ls-lt}
-(s_+-s_-)-\bigl(u(s_+,t_R)-u(s_-,t_R)\bigr)<\frac{r}{5}.
+与~\eqref{eq:right-flux-ub} 矛盾。两种情形下均存在 $t_R \in (t_-, t_+)$ 使得
+\[
+(s_+ - s_-) - \bigl(u(s_+, t_R) - u(s_-, t_R)\bigr) < \frac{r}{5}.
+\]
+对调 $s$ 与 $t$ 的角色重复上述论证（因 $W_s > 350\delta/r$），还存在 $s_-' \in (-3r, -r)$、$s_+' \in (r, 3r)$、$t_-' \in (-5r, -4r)$、$t_+' \in (4r, 5r)$ 及 $s_T \in (s_-', s_+')$，使得
+\[
+(t_+' - t_-') - \bigl(u(s_T, t_+') - u(s_T, t_-')\bigr) < \frac{r}{5}.
+\]
+参数范围保证两条长为 $r$ 的线段 $[s_T, s_T + r] \times \{t_R\}$ 与 $\{s_T\} \times [t_R - r, t_R]$ 分别位于各自的长线段以及 $[-4r, 4r]^2 \subset 8I$ 内（图~\ref{fig:local-rect}）。由 $u$ 在 $8I$ 上的 $1$-Lipschitz 性，缩小到子线段不会增大亏量，因此
+\[
+u(s_T + r, t_R) - u(s_T, t_R) > \frac{4r}{5},
+\qquad
+u(s_T, t_R) - u(s_T, t_R - r) > \frac{4r}{5}.
+\]
+两式相加得 $u(s_T + r, t_R) - u(s_T, t_R - r) > 8r/5 > \sqrt{2}\,r$，而 $(s_T, t_R - r)$ 与 $(s_T + r, t_R)$ 的欧氏距离为 $\sqrt{2}\,r$，与 $u$ 在 $8I$ 上的 $1$-Lipschitz 性矛盾。故 $\min\{W_s, W_t\} \le 350\delta/r$。
+
+最后，对每个顶点 $c \in I = [-r, r]^2$，$P_c$ 的所有顶点距 $I$ 均不超过 $1$，故 $\bigcup_{c \in I} P_c$ 的 $s$ 跨度与 $t$ 跨度各自不超过 $2 + 2r \le 3$，且至少其一不超过 $350\delta/r$。由凸性及各 $P_c$ 内点互不重叠，得 $\sum_{c \in I} |P_c| \le 3 \cdot 350\delta/r = 1050\delta/r$，证得~\eqref{eq:square-area}。
+\end{proof}
+
+\begin{proposition}\label{prop:local-area}
+存在绝对常数 $C_4 > 0$，使对每个 $j \in \mathbb{Z}^2$ 均有
+\begin{equation}\label{eq:local-area}
+\sum_{c \in B_j(3)} |P_c|\,(1 - R_c^2) \le C_4\bigl(D_j^{1/4} + \beta\bigr).
 \end{equation}
+\end{proposition}
 
-\subsection*{第三步：正交反证与外接矩形面积界}
-
-因假设 $W_s>350\,\delta/r$ 在对调 $s$ 与 $t$ 下完全对称，重复第一、二步即得 $s_-'\in(-3r,-r)$、$s_+'\in(r,3r)$、$t_-'\in(-5r,-4r)$、$t_+'\in(4r,5r)$ 及 $s_T\in(s_-',s_+')$，使得
-\begin{equation}\label{eq:Lt-lt}
-(t_+'-t_-')-\bigl(u(s_T,t_+')-u(s_T,t_-')\bigr)<\frac{r}{5}.
-\end{equation}
-由于 $s_T,t_R\in(-3r,3r)$，参数范围保证
+\begin{proof}
+由引理~\ref{lem:aux-sites}(1)，每个 Voronoi 顶点 $c$ 均满足 $1 - R_c^2 > 0$。对任意固定的 $r \in (0, 1/100]$，每个入选方格 $I$（包含某个满足 $1 - R_c > 20r + \beta$ 的顶点 $c \in B_j(3)$）均满足 $8I \subset B_j(30)$，且闭方格族 $\{8I\}$ 的重叠度至多为 $9^2 = 81$（因 $2r\mathbb{Z}^2$ 中与给定点某坐标距离不超过 $8r$ 的格点坐标至多有 $9$ 个）。对所有入选方格求和~\eqref{eq:square-area} 并应用~\eqref{eq:Dj-bounds} 得
 \[
-s_-<-4r<s_T<s_T+r<4r<s_+,\qquad
-t_-'<-4r<t_R-r<t_R<4r<t_+'.
-\]
-故两条长为 $r$ 的子线段 $[s_T,s_T+r]\times\{t_R\}$ 与 $\{s_T\}\times[t_R-r,t_R]$ 均完整落在各自的长线段及 $[-4r,4r]^2\subset 8I$ 内（图 \ref{fig:crossing-lines}）。由 $u$ 在 $8I$ 上的 $1$-Lipschitz 性，取子线段不会增大“长度减增量”的亏损，因此 \eqref{eq:Ls-lt} 与 \eqref{eq:Lt-lt} 给出
-\[
-u(s_T+r,t_R)-u(s_T,t_R)>\frac{4r}{5},\qquad
-u(s_T,t_R)-u(s_T,t_R-r)>\frac{4r}{5}.
-\]
-沿折线 $(s_T,t_R-r)\to(s_T,t_R)\to(s_T+r,t_R)$ 相加得
-\[
-u(s_T+r,t_R)-u(s_T,t_R-r)>\frac{8r}{5}>\sqrt2\,r,
-\]
-这与两端点欧氏距离 $\sqrt2\,r$ 及 $u$ 在 $8I$ 上的 $1$-Lipschitz 性矛盾。故 \eqref{eq:min-span} 得证。
-
-最后，对每个 Voronoi 顶点 $c\in I=[-r,r]^2$，$P_c$ 的每个顶点均为距 $c$ 最近的站点，与 $I$ 的欧氏距离至多为 $1$。因此 $\bigcup_{c\in I}P_c$ 在 $s,t$ 两方向的跨度各至多 $2+2r\le 3$，而由 \eqref{eq:min-span} 至少有一个方向跨度至多 $350\,\delta/r$。由凸性，所有 $c\in I$ 的 $P_c$ 均含于同一个面积至多 $3\cdot 350\,\delta/r=1050\,\delta/r$ 的轴对齐矩形内。由内点互不重叠，\eqref{eq:cell-area} 得证。
-
-\subsection*{第四步：对小方格求和并优化 \texorpdfstring{$r$}{r}}
-
-每个入选方格 $I$ 均满足 $8I\subset B_j(30)$，且闭方格族 $\{8I\}$ 的重叠次数至多 $9^2=81$（每个坐标方向上距给定点至多 $8r$ 的 $2r\mathbb Z$ 格点至多 $9$ 个）。对所有入选方格求和并利用 \eqref{eq:slack-bounds}，得
-\[
-\sum_{\substack{c\in B_j(3)\\ 1-R_c>20r}}|P_c|\,(1-R_c^2)
-\le \sum_{\text{入选 }I}\sum_{c\in I}|P_c|
-\le \frac{1050\cdot 81\,\lambda(B_j(30))}{r}
+\sum_{\substack{c \in B_j(3) \\ 1 - R_c > 20r + \beta}} |P_c|\,(1 - R_c^2)
+\le \sum_{\text{入选 } I} \sum_{c \in I} |P_c|
+\le \frac{1050 \cdot 81\,\lambda(B_j(30))}{r}
 \le \frac{C\sqrt{D_j}}{r}.
 \]
-其余未入选顶点 $c\in B_j(3)$ 均满足 $1-R_c^2=(1+R_c)(1-R_c)\le 40r$，其共圆多边形全部含于 $B_j(4)$ 且内点互不重叠，贡献至多 $Cr$。于是 \eqref{eq:local-conclusion} 左端不超过 $C(r+\sqrt{D_j}/r)$。若 $0<D_j^{1/4}\le 1/100$，取 $r=D_j^{1/4}$；若 $D_j=0$，令 $r\downarrow 0$；若 $D_j^{1/4}>1/100$，直接用总面积界 $|B_j(4)|\le CD_j^{1/4}$。引理 \ref{lem:local} 得证。
+对余下的顶点 $c \in B_j(3)$，有 $1 - R_c \le 20r + \beta$，从而 $1 - R_c^2 = (1 + R_c)(1 - R_c) \le 40r + 2\beta$。其对应的共圆多边形 $P_c$ 内点两两不交且全部含于 $B_j(4)$，故总贡献至多为 $|B_j(4)|(40r + 2\beta) \le C(r + \beta)$。合并两项得：对任意 $r \in (0, 1/100]$，
+\[
+\sum_{c \in B_j(3)} |P_c|\,(1 - R_c^2) \le C\Bigl(r + \frac{\sqrt{D_j}}{r} + \beta\Bigr).
+\]
+若 $0 < D_j^{1/4} \le 1/100$，取 $r = D_j^{1/4}$ 得 $C(D_j^{1/4} + \beta)$；若 $D_j = 0$，令 $r \downarrow 0$ 得 $C\beta$；若 $D_j^{1/4} > 1/100$，则直接用 $|B_j(4)| \le C D_j^{1/4} \le C(D_j^{1/4} + \beta)$ 控制左端。由此~\eqref{eq:local-area} 得证。
 \end{proof}
 
 \section{插值误差的弱估计}\label{sec:weak}
 
-\begin{lemma}[弱误差估计]\label{lem:weak}
-对任意 $\phi\in C_c^1(\mathbb R^2)$，都有
+本节将命题~\ref{prop:local-area} 中按面积加权的外接半径估计转化为中心化插值误差 $E - 1/3$ 的弱估计，其中 $1/3$ 是将散度恒等式~\eqref{eq:div-H} 中的 $\operatorname{div} H = -6(E - R_c^2/3)$ 在基准外接半径 $R_c = 1$ 处取值所得的参考值。不显式标明测度的平面积分均针对二维 Lebesgue 测度。
+
+首先明确记录第~\ref{sec:local} 节已用到、第~\ref{sec:flow} 节流量平衡还将用到的顶点守恒律。
+
+\begin{lemma}\label{lem:vertex-cons}
+设 $c$ 为 $\mathcal{P}_\eta$ 的任意 Voronoi 顶点（共圆度数 $\ge 3$，任意高次均可）。
+\begin{enumerate}
+\item 对沿关联 Voronoi 边 $e^*$ 离开 $c$ 的单位切向量 $\tau_{\mathrm{out}}$ 及边权 $a_e$，有 $\sum_{e^* \ni c} a_e\,\tau_{\mathrm{out}} = 0$。
+\item 对任意函数 $F : \mathbb{R}^2 \to \mathbb{R}$ 及每条 Voronoi 边 $e^* = V_p \cap V_q$ 上选定的方向 $\tau_e$，按第~\ref{sec:aux-dual} 节的定向约定排序 $(p, q)$，使 $(q - p)/a_e$ 为 $\tau_e$ 逆时针旋转 $90^\circ$ 所得（翻转 $\tau_e$ 时同步交换 $p$ 与 $q$），并定义有符号通量 $b_e := F(q) - F(p)$。若 $\tau_e$ 离开 $c$ 时取 $\varepsilon_{c, e} = +1$，指向 $c$ 时取 $\varepsilon_{c, e} = -1$，则 $\sum_{e^* \ni c} \varepsilon_{c, e} b_e = 0$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) 即平衡恒等式~\eqref{eq:vertex-balance-raw}：将凸多边形 $P_c$ 的顶点按逆时针顺序记为 $p_1, p_2, \dots, p_m$（并约定 $p_{m+1} := p_1$），则对偶于 $e_k = [p_k, p_{k+1}]$ 的 Voronoi 边 $e_k^*$ 上离开 $c$ 的单位切向量 $\tau_{\mathrm{out}}$ 为 $(p_{k+1} - p_k)/a_{e_k}$ 顺时针旋转 $90^\circ$ 所得，故 $\sum_{k=1}^m a_{e_k} \tau_{\mathrm{out}}$ 等于伸缩和 $\sum_{k=1}^m (p_{k+1} - p_k) = 0$ 的顺时针 $90^\circ$ 旋转。
+
+关于~(2)，将 $\tau_{\mathrm{out}}$ 逆时针旋转 $90^\circ$ 恰得 $(p_{k+1} - p_k)/a_{e_k}$。因此若 $\tau_{e_k} = \tau_{\mathrm{out}}$（即 $\varepsilon_{c, e_k} = +1$），则 $(p, q) = (p_k, p_{k+1})$ 且 $\varepsilon_{c, e_k} b_{e_k} = F(p_{k+1}) - F(p_k)$；若 $\tau_{e_k} = -\tau_{\mathrm{out}}$（即 $\varepsilon_{c, e_k} = -1$），则 $(p, q) = (p_{k+1}, p_k)$ 且 $\varepsilon_{c, e_k} b_{e_k} = -(F(p_k) - F(p_{k+1})) = F(p_{k+1}) - F(p_k)$。对 $k = 1, \dots, m$ 求和即得精确伸缩和 $\sum_{k=1}^m \varepsilon_{c, e_k} b_{e_k} = \sum_{k=1}^m (F(p_{k+1}) - F(p_k)) = 0$。
+\end{proof}
+
+\begin{proposition}\label{prop:weak}
+存在绝对常数 $C > 0$，使对任意 $\phi \in C_c^1(\mathbb{R}^2)$，
 \begin{equation}\label{eq:weak-est}
-\left|\int_{\mathbb R^2}\left(E-\frac{1}{3}\right)\phi\right|
-\le C\sum_{j\in\mathbb Z^2}\left(\sup_{B_j(4)}|\nabla\phi|+D_j^{1/4}\sup_{B_j(4)}|\phi|\right).
+\left|\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi\right|
+\le C \sum_{j \in \mathbb{Z}^2} \Bigl(\sup_{B_j(4)} |\nabla \phi| + D_j^{1/4} \sup_{B_j(4)} |\phi|\Bigr)
++ C\beta \sum_{j \in \mathbb{Z}^2} \sup_{B_j(4)} |\phi|.
 \end{equation}
-（未标注测度的平面积分均按二维 Lebesgue 面积测度计算。）
-\end{lemma}
+\end{proposition}
 
 \begin{proof}
-继续使用标准正交坐标 $(s,t)$。为将 $E-1/3$ 的面积积分转化为边跳跃积分与外接半径亏损，我们在每个共圆多边形 $P_c$ 内部记 $(\alpha,\beta)=\nabla E$，并构造有界分片三次向量场
+继续采用第~\ref{sec:local} 节的正交坐标 $(s, t)$。在每个共圆多边形 $P_c$ 的内部，记 $(g_1, g_2) := \nabla E(z) = c - z$（与收缩余量 $\beta = \eta/R$ 严格区分），定义有界向量场
 \[
-H=E\nabla E-\bigl(\alpha\beta^2,\beta\alpha^2\bigr).
+H := E\nabla E - (g_1 g_2^2,\, g_2 g_1^2).
 \]
-该选取同时服务于两个目标：其一，在片内其散度恰好给出中心化后的插值误差；其二，沿理想方向（$\mathbf e_s$ 或 $\mathbf e_t$）的法向跳跃在每条 Delaunay 边上的积分为零。具体地，因为片内 $D^2E=-I$ 且 $|\nabla E|^2=R_c^2-2E$，直接计算散度得
-\begin{equation}\label{eq:divH}
-\dive H=|\nabla E|^2+E(-2)-\bigl(\beta^2(-1)+\alpha^2(-1)\bigr)
-=2|\nabla E|^2-2E=-6\left(E-\frac{R_c^2}{3}\right).
+因 $\operatorname{int} P_c$ 上 $D^2 E = -I$ 且 $|\nabla E|^2 = R_c^2 - 2E$，直接计算得
+\begin{equation}\label{eq:div-H}
+\operatorname{div} H = |\nabla E|^2 - 2E + (g_2^2 + g_1^2) = 2|\nabla E|^2 - 2E = -6\Bigl(E - \frac{R_c^2}{3}\Bigr).
 \end{equation}
-
-考察任意一条 Delaunay 边 $e$。用从中点沿 $n$ 方向的有向距离 $l\in[-a/2,a/2]$ 参数化 $e$，并取单位法向量 $m=\tau$ 以其指向确定正负侧。两相邻外心位于 $e$ 的垂直平分线上，由次微分 $\partial V$ 的单调性可知两侧迹满足
+考虑任意长为 $a$ 的 Delaunay 边 $e = [p, q]$，用沿 $n$ 方向到中点 $\operatorname{mid}(e)$ 的带符号距离 $l \in [-a/2, a/2]$ 参数化。令 $m = \tau$ 为 $e$ 的单位法向量，使其正侧位于 $P_{c_+}$、负侧位于 $P_{c_-}$ 且 $c_+ - c_- = \ell m$。因两外心 $c_\pm$ 均在 $e$ 的垂直平分线上，$E$ 与 $\nabla E$ 在两侧的迹满足
 \[
-E=\frac{a^2}{8}-\frac{l^2}{2},\qquad
-(\nabla E)_\pm=-l\,n+h_\pm\,m,\qquad
-h_+-h_-=\ell,\quad |h_\pm|\le 1.
+E = \frac{a^2}{8} - \frac{l^2}{2}, \qquad (\nabla E)_\pm = -l n + h_\pm m, \qquad h_+ - h_- = \ell, \quad |h_\pm| \le 1.
 \]
-这里允许 $h_+$ 与 $h_-$ 同号。记法向跳跃 $J_e=(H_+-H_-)\cdot m$，则有
-\begin{equation}\label{eq:Je}
-|J_e|\le C\ell,\qquad \left|\int_e J_e\,ds_e\right|\le Ca\ell\theta_e.
+（允许 $h_+$ 与 $h_-$ 同号，即允许钝角多边形。）记 $J_e := (H_+ - H_-) \cdot m$ 为 $H$ 跨过 $e$ 的法向跳跃。我们断言
+\begin{equation}\label{eq:jump-est}
+|J_e| \le C\ell, \qquad \left|\int_e J_e\,ds_e\right| \le C a\ell\theta_e.
 \end{equation}
-确实，由于差分分子中含有公因子 $h_+-h_-=\ell$，商 $J_e/\ell$ 是关于变量 $l,a,h_+,h_-,n,m$ 的多项式。当 $m$ 为坐标单位向量且 $n$ 为与之垂直的单位向量时，三次项 $(\alpha\beta^2,\beta\alpha^2)\cdot m$ 退化为 $h l^2$，从而 $J_e/\ell=E-l^2=a^2/8-3l^2/2$，其在区间 $[-a/2,a/2]$ 上的积分为零（因 $l^2$ 的均值为 $a^2/12$）。一般情形下，将正交标架 $(n,m)$ 同步变换到最近的坐标标架，由第 \ref{sec:local} 节的方向估计，所需向量改变量不超过 $C\theta_e$；保持其余有界变量不动，多项式在紧集上 Lipschitz，故 \eqref{eq:Je} 成立。该论证对 $\ell\to 0$ 及钝角三角形情形均一致有效。
+确实，由于 $h_+ - h_- = \ell$ 可从 $H_+ - H_-$ 中公因子提取，$J_e/\ell$ 是 $(l, a, h_+, h_-, n, m)$ 的多项式，由各变量一致有界立得 $|J_e| \le C\ell$。当 $m$ 为 $(s, t)$ 坐标系的单位基向量且 $n \perp m$ 时，三次项 $(g_1 g_2^2, g_2 g_1^2) \cdot m$ 等于 $h_\pm l^2$，故 $J_e/\ell = E - l^2 = a^2/8 - \frac{3}{2}l^2$；因 $l^2$ 在 $[-a/2, a/2]$ 上的平均为 $a^2/12$，其积分为零。由~\eqref{eq:angle-to-frame}，将标架 $(n, m)$ 旋转到最近的 $(s, t)$ 坐标标架时单位向量变化至多 $C\theta_e$；因多项式 $J_e/\ell$ 在有界集上 Lipschitz，故得~\eqref{eq:jump-est} 第二式，且对 $\ell$ 及 $h_\pm$ 的符号一致。
 
-在每个 $P_c$ 内部记 $R(z)=R_c$。对 \eqref{eq:divH} 乘以 $\phi$ 后逐片分部积分，得
+将~\eqref{eq:div-H} 在每个多边形 $P_c$ 上对 $\phi \in C_c^1(\mathbb{R}^2)$ 分部积分并求和，得到弱恒等式
+\begin{equation}\label{eq:weak-id}
+6\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi
+= \int_{\mathbb{R}^2} H \cdot \nabla\phi
++ \sum_e \int_e J_e \phi\,ds_e
++ 2\int_{\mathbb{R}^2} \bigl(\mathcal{R}(z)^2 - 1\bigr)\phi(z)\,dz,
+\end{equation}
+其中 $1/3$ 为 $R_c = 1$ 时 $R_c^2/3$ 的参照值。右端第一项不超过 $C\int_{\mathbb{R}^2} |\nabla\phi| \le C\sum_j \sup_{B_j(4)} |\nabla\phi|$。在边求和中，将每条边 $e$ 上的 $\phi$ 替换为中点值 $\phi(\operatorname{mid}(e))$：由~\eqref{eq:jump-est}，替换误差至多为 $C\sum_e a_e \ell_e \sup_e |\nabla\phi|$。按 $\operatorname{mid}(e)$ 所在的半开单位方格 $j + [-1/2, 1/2)^2$ 分组（此时 $e \subset B_j(4)$）并应用引理~\ref{lem:local-mass}，可将此误差界为 $C\sum_j \sup_{B_j(4)} |\nabla\phi|$。对于剩余的中点项，凡 $\operatorname{mid}(e) \in j + [-1/2, 1/2)^2$ 的边均满足 $e^* \subset B_j(30)$，故~\eqref{eq:jump-est}、引理~\ref{lem:local-mass} 及 Cauchy--Schwarz 给出
 \[
-6\int_{\mathbb R^2}\left(E-\frac{1}{3}\right)\phi
-=\int_{\mathbb R^2} H\cdot\nabla\phi+\sum_e\int_e J_e\phi\,ds_e+2\int_{\mathbb R^2}(R^2-1)\phi.
+\sum_{e:\,\operatorname{mid}(e) \in j + [-1/2, 1/2)^2} a_e \ell_e \theta_e \le C\sqrt{D_j} \le C D_j^{1/4},
 \]
-逐项估计右端：
-\begin{enumerate}
-  \item 由 $H$ 一致有界，首项受控于 $C\int|\nabla\phi|\le C\sum_j\sup_{B_j(4)}|\nabla\phi|$。
-  \item 对边界项，在每条边 $e$ 上将 $\phi$ 替换为其边中点值 $\phi(\midpt(e))$。将边按 $\midpt(e)$ 所在的以 $j$ 为心的半开单位方格归类，并利用 \eqref{eq:local-mass}，替换误差满足
-  \[
-  C\sum_e a_e\ell_e\sup_e|\nabla\phi|\le C\sum_{j\in\mathbb Z^2}\sup_{B_j(4)}|\nabla\phi|.
-  \]
-  对中点值项，利用 \eqref{eq:Je}、\eqref{eq:local-mass} 与 Cauchy--Schwarz 不等式，并注意到若 $\midpt(e)$ 在 $j$ 对应的单位方格内则整条 $e^*$ 均落入 $B_j(30)$，得
-  \[
-  \sum_{e:\,\midpt(e)\text{ 在 }j\text{ 格}}a_e\ell_e\theta_e\le C\sqrt{D_j}.
-  \]
-  \item 对末项，按 $c$ 所在的单位方格归类并应用引理 \ref{lem:local}（注意到 $P_c\subset B_j(4)$），得
-  \[
-  \left|\int_{\mathbb R^2}(R^2-1)\phi\right|\le \sum_{j\in\mathbb Z^2}\sup_{B_j(4)}|\phi|\sum_{c\in j\text{ 格}}|P_c|(1-R_c^2)
-  \le C\sum_{j\in\mathbb Z^2}D_j^{1/4}\sup_{B_j(4)}|\phi|.
-  \]
-\end{enumerate}
-最后由 \eqref{eq:slack-bounds} 的一致上界 $D_j\le C$ 可将 $\sqrt{D_j}$ 进一步界为 $C D_j^{1/4}$，合并三项即得 \eqref{eq:weak-est}。
+这里使用了~\eqref{eq:Dj-bounds} 中的 $D_j \le C$。最后，对于~\eqref{eq:weak-id} 末项积分，按 $c$ 所在的单位方格 $j + [-1/2, 1/2)^2$ 对顶点分组；此时 $P_c \subset B_j(4)$ 且 $c \in B_j(3)$，命题~\ref{prop:local-area} 给出
+\[
+\sum_{c \in j + [-1/2, 1/2)^2} |P_c|\,(1 - R_c^2) \le C_4\bigl(D_j^{1/4} + \beta\bigr).
+\]
+合并三项估计并除以 $6$ 即得~\eqref{eq:weak-est}。
 \end{proof}
 
-\section{保留非负余量的变宽有符号流}\label{sec:flow}
+\section{可变宽度有符号流与非负盈余}\label{sec:flow}
 
-回到原始笛卡尔坐标 $(x,y)$，并回忆已设 $A=(0,0)$、$B=(d,0)$ 且 $d\ge 100$。取固定的光滑过渡函数 $0\le\zeta\le 1$，满足 $x\le 4$ 时 $\zeta(x)=0$、$x\ge 5$ 时 $\zeta(x)=1$。定义变宽剖面函数
-\[
-w(x)=\left(1+\zeta(x)\zeta(d-x)\,\frac{x(d-x)}{d}\right)^{2/5}.
-\]
-同时取固定过渡形状的光滑截断函数 $0\le\chi\le 1$，支于 $[-3,d+3]$，在 $[-2,d+2]$ 上恒为 $1$。记 $r_x=1+\max\bigl(0,\min(x,d-x)\bigr)$。直接求导可得
-\begin{equation}\label{eq:w-deriv}
-w\asymp r_x^{2/5},\qquad \bigl|w^{(k)}(x)\bigr|\le C_k\,\frac{w(x)}{r_x^k}\quad(1\le k\le 4).
+现在回到标准 $(x, y)$ 坐标，两端点为 $0 = (0, 0)$ 与 $(\tilde{d}, 0)$，其中 $\tilde{d} = d/R > 100$。为了在匹配精确主项系数 $\sqrt{2}$ 的同时使弱误差余项对任意大的 $\tilde{d}$ 一致可和，我们构造连续密度支集位于带状区域 $|y| \le w(x)$ 内（个别载流 Voronoi 边可能略微伸出条带）、且在远离两端处宽度按 $w(x) \asymp r_x^{2/5}$ 增长的无散有符号流（见图~\ref{fig:strip-flow}）。指数 $\alpha = 2/5$ 权衡了两项相互竞争的可和性要求：对剖面 $w(x) \asymp r_x^\alpha$，命题~\ref{prop:flow} 中的变差误差形如 $\sum r_k^{2\alpha - 2}$（$\alpha < 1/2$ 时收敛），而第~\ref{sec:absorb} 节的弱误差吸收余项形如 $\sum r_k^{-8\alpha/3}$（$\alpha > 3/8$ 时收敛）。因此任意 $\alpha \in (3/8, 1/2)$ 均可行，这里取定 $\alpha = 2/5$。
+
+由附录~\ref{app:profile} 中的引理~\ref{lem:profile-c6}，存在光滑 $C^6$ 宽度剖面 $w : \mathbb{R} \to [1, \infty)$，在 $x \le 4$ 及 $x \ge \tilde{d} - 4$ 时满足 $w(x) = 1$；同时存在光滑截断函数 $\chi \in C_c^6(\mathbb{R})$，满足 $0 \le \chi \le 1$、在 $[-2, \tilde{d} + 2]$ 上 $\chi = 1$、且 $\operatorname{supp}\chi \subset [-3, \tilde{d} + 3]$，使得对 $r_x := 1 + \max(0, \min(x, \tilde{d} - x))$ 有
+\begin{equation}\label{eq:w-bounds}
+w(x) \asymp r_x^{2/5}, \qquad |w^{(k)}(x)| \le C_k\,\frac{w(x)}{r_x^k} \quad (1 \le k \le 4),
 \end{equation}
-确实，在两端固定过渡区间内各阶导数一致有界；在中间区间 $[5,d-5]$ 内，$x(d-x)/d$ 与 $\min(x,d-x)$ 可比，其一阶导数一致有界，二阶导数满足 $2/d\le 2/r_x$（因 $r_x\le 1+d/2\le d$）。特别地，$w\ge 1$，$|w'|$ 一致有界，且 $\int_{\mathbb R}|w'(x)|^2\,dx\le C$。指数 $2/5$ 的选取源自后续两项一致求和的约束：若剖面宽度按 $r_x^\alpha$ 增长，则本节的变差代价要求 $\sum r_k^{2\alpha-2}$ 一致有界（即 $\alpha<1/2$），而第 \ref{sec:absorb} 节的 Young 吸收剩余项要求 $\sum r_k^{-8\alpha/3}$ 一致有界（即 $\alpha>3/8$），故取 $\alpha=2/5\in(3/8,1/2)$。
+特别是 $|w'|$ 一致有界且 $\int_{\mathbb{R}} |w'(x)|^2\,dx \le C$，所有常数均与 $\tilde{d}$、$\mathcal{F}$、$F$ 及 $\eta$ 无关。
 
-取 $C^5$ 概率密度 $g(\xi)=c_g(1-\xi^2)_+^6$（其中 $c_g>0$ 使 $\int_{\mathbb R}g=1$），记其分布函数 $G(\xi)=\int_{-\infty}^\xi g(t)\,dt$。定义
+令 $g(\xi) := c_g(1 - \xi^2)_+^6$（其中 $c_g > 0$ 使 $\int_{\mathbb{R}} g(\xi)\,d\xi = 1$），并令 $G(\xi) := \int_{-\infty}^\xi g(s)\,ds$。置
 \[
-\xi=\frac{y}{w(x)},\qquad \rho(x,y)=\frac{g(\xi)}{w(x)},\qquad v(x,y)=\bigl(-\xi w'(x),1\bigr),\qquad F(x,y)=G(\xi),
+\xi := \frac{y}{w(x)}, \qquad \rho(x, y) := \frac{g(\xi)}{w(x)}, \qquad v(x, y) := \bigl(-\xi w'(x),\, 1\bigr), \qquad \Phi(x, y) := G(\xi),
 \]
-则 $\nabla F=\rho v$。注意到 $\rho(z)>0$ 当且仅当 $|\xi|<1$。进一步定义紧支对称矩阵值张量场
+则 $\nabla \Phi = \rho v$。定义紧支对称 $C^5$ 张量场
 \begin{equation}\label{eq:tensor-T}
-T=\frac{\chi\rho}{\sqrt2}\left(\frac{I}{2}+v\otimes v\right),
+T := \frac{\chi\rho}{\sqrt{2}}\Bigl(\frac{I}{2} + v \otimes v\Bigr).
 \end{equation}
-它属于 $C_c^5$（至少为 $C_c^3$）。在每条定向 Voronoi 边 $e^*$ 上（竖直边沿用第 \ref{sec:dual} 节固定的方向），赋予有符号流量
+在每条有向 Voronoi 边 $e^* = V_p \cap V_q$ 上定义有符号通量
 \begin{equation}\label{eq:flux}
-b_e=F(q)-F(p)=\int_e \rho(z)\,b(z)\,ds_e(z),\qquad
-b(z)=n\cdot v(z)=\tau_x+\tau_y\,\xi\,w'(x).
+b_e := \Phi(q) - \Phi(p) = \int_e \rho(z)\,b(z)\,ds_e(z),
+\qquad
+b(z) := n_e \cdot v(z) = \tau_{e,x} + \tau_{e,y}\,\xi w'(x).
 \end{equation}
+注意对竖直边（$\tau_{e,x} = 0$），将 $\tau_e$ 反向为 $-\tau_e$ 会同时反转 $b_e$ 与 $z_e$ 的符号，保持乘积 $b_e z_e$ 不变。
 
-选取 $x_L\in(0,1)$ 与 $x_R\in(d-1,d)$，使两条竖直截线 $x=x_L$ 与 $x=x_R$ 均不经过任何 Voronoi 顶点（因而也不包含竖直边），并记开条带 $\Omega=(x_L,x_R)\times\mathbb R$。
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82,>=Stealth]
+  \fill[gray!14]
+    (0,-0.65) -- (1.4,-0.65)
+    .. controls (2.8,-0.65) and (4.2,-1.65) .. (6.5,-1.65)
+    .. controls (8.8,-1.65) and (10.2,-0.65) .. (11.6,-0.65)
+    -- (13.0,-0.65) -- (13.0,0.65) -- (11.6,0.65)
+    .. controls (10.2,0.65) and (8.8,1.65) .. (6.5,1.65)
+    .. controls (4.2,1.65) and (2.8,0.65) .. (1.4,0.65)
+    -- (0,0.65) -- cycle;
+  \draw[thick,black!80]
+    (0,0.65) -- (1.4,0.65)
+    .. controls (2.8,0.65) and (4.2,1.65) .. (6.5,1.65)
+    .. controls (8.8,1.65) and (10.2,0.65) .. (11.6,0.65)
+    -- (13.0,0.65);
+  \draw[thick,black!80]
+    (0,-0.65) -- (1.4,-0.65)
+    .. controls (2.8,-0.65) and (4.2,-1.65) .. (6.5,-1.65)
+    .. controls (8.8,-1.65) and (10.2,-0.65) .. (11.6,-0.65)
+    -- (13.0,-0.65);
 
-\subsection*{第一步：内在距离与截线守恒}
-与 $\Omega$ 相交且满足 $b_e\ne 0$ 的 Voronoi 边只有有限条，因为 $F$ 在支撑条带上方恒为 $1$、下方恒为 $0$，相关站点及边均位于某有界矩形内。由于 $n=(-\tau_y,\tau_x)$ 是 $\tau$ 逆时针旋转 $90^\circ$ 所得，沿 $\tau$ 前进时 $q$ 位于左侧、$p$ 位于右侧。于是对 $\Omega$ 内的每个 Voronoi 顶点，按出射方向求和时，左侧胞腔势减右侧胞腔势的各边贡献绕顶点望远镜相消，即流守恒（此处允许负流量 $b_e<0$ 存在）。
+  \draw[dashed,black!55] (1.4,-1.05) -- (1.4,1.05);
+  \draw[dashed,black!55] (11.6,-1.05) -- (11.6,1.05);
+  \node[font=\scriptsize,above] at (1.02,0.72) {$w=1$};
+  \node[font=\scriptsize,above] at (11.98,0.72) {$w=1$};
 
-对任意与竖直截线 $x=x_L$（或 $x=x_R$）相交的边 $e^*$，其两端站点处均有 $w=1$；且只要交点满足 $|y|>2$，两端站点纵坐标均同号且绝对值超过 $1$，从而 $b_e=F(q)-F(p)=0$。因此可取有界竖直截线段 $\{x_L\}\times[-Y_0,Y_0]$（及 $\{x_R\}\times[-Y_0,Y_0]$），其中 $Y_0>2$ 选得使上下端点均落在支撑外部且避开 Voronoi 骨架，此时起始与终止胞腔的势值 $F$ 分别为 $0$ 与 $1$。沿该有界截线段自下而上扫过时，它依次穿过有限个连续的 Voronoi 胞腔；在相邻胞腔之间每次越过公共边 $e^*$ 时，由 $\tau_x>0$ 知从 $V_p$ 进入 $V_q$，故每条越边均满足 $b_e=F(q)-F(p)\ge 0$。对这一有限连续胞腔序列的越边流量作望远镜求和，总流量恰为 $1-0=1$。由引理 \ref{lem:coarse}，左端这些满足 $b_e>0$ 的交点（必有 $|y|\le 2$）的 $u$ 值均为 $O(1)$，右端均为 $u(B)+O(1)$。在 $\Omega$ 内逐边对 $b_e z_e$ 积分并利用顶点流守恒消去全部内部顶点值，得到
+  \draw[very thick,black] (0.55,-1.35) -- (0.55,1.35);
+  \draw[very thick,black] (12.45,-1.35) -- (12.45,1.35);
+  \node[font=\scriptsize,below] at (0.55,-1.35) {$x_L$};
+  \node[font=\scriptsize,below] at (12.45,-1.35) {$x_R$};
+
+  \fill[black] (0.25,0) circle (2.2pt) node[below left,font=\scriptsize] {$0$};
+  \fill[black] (12.75,0) circle (2.2pt) node[below right,font=\scriptsize] {$\tilde{d}$};
+
+  \draw[->,gray!70] (-0.5,0) -- (13.6,0) node[right,black,font=\footnotesize] {$x$};
+
+  \draw[->,thick,black!75] (2.4,0.35) -- (4.0,0.60);
+  \draw[->,thick,black!75] (5.5,0.85) -- (7.5,0.85);
+  \draw[->,thick,black!75] (9.0,0.60) -- (10.6,0.35);
+  \draw[->,thick,black!75] (2.4,-0.35) -- (4.0,-0.60);
+  \draw[->,thick,black!75] (5.5,-0.85) -- (7.5,-0.85);
+  \draw[->,thick,black!75] (9.0,-0.60) -- (10.6,-0.35);
+  \node[font=\footnotesize] at (6.5,1.92) {$|y| \le w(x),\quad w(x) \asymp r_x^{2/5}$};
+
+  \draw[<->,black!70,thin] (-0.2,-2.15) -- (3.0,-2.15) node[midway,below,font=\scriptsize] {左端带 $[-7,30]$};
+  \draw[<->,black!70,thin] (10.0,-2.15) -- (13.2,-2.15) node[midway,below,font=\scriptsize] {右端带 $[\tilde{d}-31,\tilde{d}+7]$};
+  \draw[dotted,black!45] (3.0,-2.15) -- (3.0,-1.05);
+  \draw[dotted,black!45] (10.0,-2.15) -- (10.0,-1.05);
+  \node[font=\scriptsize,black!75] at (6.5,-2.15) {$\Omega = (x_L, x_R) \times \mathbb{R}$};
+\end{tikzpicture}
+\caption{$[0, \tilde{d}]$ 上的可变宽度流动带 $|y| \le w(x)$ 示意图。在包含竖直截线 $x_L \in (0, 1)$ 与 $x_R \in (\tilde{d} - 1, \tilde{d})$ 的两端区域 $x \le 4$ 及 $x \ge \tilde{d} - 4$ 上，条带具有单位半宽 $w(x) = 1$。箭头标示有符号流 $b_e$ 的正 $x$ 方向；下方标出左右边界指标带 $[-7, 30]$ 与 $[\tilde{d} - 31, \tilde{d} + 7]$（对实数 $\tilde{d} > 100$ 成立）。}
+\label{fig:strip-flow}
+\end{figure}
+
+选取 $x_L \in (0, 1)$ 和 $x_R \in (\tilde{d} - 1, \tilde{d})$，使竖直直线 $\{x = x_L\}$ 与 $\{x = x_R\}$ 不含任何 Voronoi 顶点（从而也不含竖直 Voronoi 边）。记 $\Omega := (x_L, x_R) \times \mathbb{R}$，并定义两个穿越边集
+\[
+\mathcal{E}_\Omega := \{e : e^* \cap \Omega \ne \varnothing\},
+\qquad
+\mathcal{E}_{\mathrm{flow}} := \{e \in \mathcal{E}_\Omega : b_e \ne 0\}.
+\]
+因 $\Omega$ 在 $y$ 方向无界，$\mathcal{E}_\Omega$ 仅是局部有限的（非有限集）。对任意 $e \in \mathcal{E}_\Omega$，取 $y_* \in e^* \cap \Omega$，由对所有 $z \in e$ 成立 $|z - y_*| \le 1$ 可知 $e \subset (-1, \tilde{d} + 1) \times \mathbb{R}$。由通量积分~\eqref{eq:flux}，若 $b_e \ne 0$ 则 $e$ 必与 $\{\rho > 0\}$ 相交；限制在横坐标范围 $(-1, \tilde{d} + 1)$ 内时，$\{\rho > 0\}$ 上的纵坐标由 $\sup_{[-1, \tilde{d}+1]} w < \infty$ 一致有界，故 $e$ 与一个固定有界矩形相交。结合 $\mathcal{P}_\eta$ 的局部有限性即得 $\mathcal{E}_{\mathrm{flow}}$ 为有限集。零净通量边 $e \in \mathcal{E}_\Omega \setminus \mathcal{E}_{\mathrm{flow}}$ 满足 $b_e = 0$，但仍可能与 $\{\rho > 0\}$ 相交，因此在下述能量比较中予以保留。
+
+\begin{lemma}\label{lem:cross-section}
+按上述方式选取 $x_L \in (0, 1)$ 与 $x_R \in (\tilde{d} - 1, \tilde{d})$ 后，有符号流满足
 \begin{equation}\label{eq:conservation}
-\sum_e b_e\int_{e^*\cap\Omega}z_e\,ds_{e^*}
-=\sum_{\text{右截面}}b_e u-\sum_{\text{左截面}}b_e u
-=u(B)+O(1).
+\sum_{e \in \mathcal{E}_\Omega} b_e \int_{e^* \cap \Omega} z_e\,ds_{e^*}
+= \sum_{\mathrm{right}} b_e u - \sum_{\mathrm{left}} b_e u
+= u(\tilde{d}, 0) + O(1),
 \end{equation}
-需要强调的是，\eqref{eq:conservation} 并未对 $b_e$ 取绝对值。另外，对竖直边（$\tau_x=0$），若将其反向，则流量 $b_e$ 与沿边导数 $z_e$ 同时变号，故乘积 $b_e z_e$ 保持不变；尽管 $1-z_e$ 与 $D_j$ 的取值可能因方向选择而改变，下面的余量不等式 \eqref{eq:slack-ineq} 与结论 \eqref{eq:flow-main} 对两种固定选择均以相同的绝对常数成立。
-
-\subsection*{第二步：保留非负余量}
-对任意 $-1\le z_0\le 1$ 及任意实数 $b$，由 $(b^2+1/2)/\sqrt2-bz_0\ge 0$（判别式为 $z_0^2-1\le 0$）可知非负性。更精确地，当 $\rho(z)>0$（即 $|\xi|<1$）且 $b=b(z)$ 如 \eqref{eq:flux} 所示时，有
-\begin{equation}\label{eq:slack-ineq}
-\frac{b^2+1/2}{\sqrt2}-b z_0\ge c_0\bigl(\theta_e^2+1-z_0\bigr)-C|w'|^2,
-\end{equation}
-其中可取绝对常数 $c_0=1/32$。事实上，记 $D=\theta_e^2+1-z_0$。在 $b=\tau_x$ 处，左端化为 $\theta_e^2/\sqrt2+\tau_x(1-z_0)$：当 $\tau_x\ge 1/4$ 时此式至少为 $D/4$；当 $0\le\tau_x<1/4$ 时因 $\theta_e\ge 1/\sqrt2-1/4>9/20$，从而 $\theta_e^2>1/5$，结合 $1-z_0\le 2<10\theta_e^2$ 得 $D=\theta_e^2+(1-z_0)<11\theta_e^2$，故 $\theta_e^2/\sqrt2>D/(11\sqrt2)>D/16$（因 $11\sqrt2<16$）。同时该处关于 $b$ 的一阶导数为 $\sqrt2\,\tau_x-z_0=\sqrt2(\tau_x-1/\sqrt2)+(1-z_0)$，其绝对值至多 $2\sqrt D$。利用 $|b-\tau_x|=|\tau_y\xi w'|\le |w'|$ 与二次展开（以及 Young 不等式 $2|w'|\sqrt D\le D/32+32|w'|^2$），立即得到 \eqref{eq:slack-ineq}。
-
-定义内部指标集与局部密度下界：
-\[
-\mathcal I=\bigl\{j\in\mathbb Z^2:\ B_j(30)\subset\Omega\bigr\},\qquad
-m_j=\inf_{B_j(32)}\rho\ge 0
-\]
-（注意 $m_j$ 允许为零）。
-
-\begin{lemma}[变宽流主估计]\label{lem:flow}
-存在绝对常数 $c_1>0$ 与 $C>0$，使得
-\begin{equation}\label{eq:flow-main}
-u(B)\le C+\int_{\mathbb R^2}T:dN-c_1\sum_{j\in\mathcal I}m_jD_j,
-\end{equation}
-其中 $T:dN=\tr(T\,dN)$ 为 Frobenius 内积。
+其中 $\mathrm{left}$ 与 $\mathrm{right}$ 求和分别遍历 $\mathcal{E}_\Omega$ 中穿越 $\{x = x_L\}$ 与 $\{x = x_R\}$ 的边，$u$ 在每条边的唯一交点处取值，$O(1)$ 由与 $\mathcal{F}$、$F$、$\eta$ 及 $\tilde{d}$ 无关的绝对常数界定。
 \end{lemma}
 
 \begin{proof}
-对于每条满足 $e^*\cap\Omega\ne\varnothing$ 的边，因 $x_L\in(0,1)$、$x_R\in(d-1,d)$ 且 $e$ 到 $e^*$ 距离不超过 $1$，整条 $e$ 上均有 $\chi=1$。由 \eqref{eq:measures} 与 \eqref{eq:tensor-T}，该边在 $\int T:dN$ 中的贡献恰为
-\[
-\int_{e^*}\int_e \rho(z)\,\frac{b(z)^2+1/2}{\sqrt2}\,ds_e(z)\,ds_{e^*}(y_*).
-\]
-由 \eqref{eq:flux} 与 \eqref{eq:conservation}，从 $\int T:dN$ 中减去 $\sum_e b_e\int_{e^*\cap\Omega}z_e\,ds_{e^*}$ 后，该边留下的差值正是将上式被积函数替换为
-\[
-\rho(z)\left(\frac{b(z)^2+1/2}{\sqrt2}-b(z)z_e(y_*)\mathbf 1_{\Omega}(y_*)\right).
-\]
-这里特别提醒通量求和与代价求和的范围区别：即使某条边的总流量 $b_e=0$，只要其对偶边 $e$ 与 $\rho>0$ 的区域相交，该边仍对张量主项与代价估计作出非零贡献（上式同样成立）。在 $\Omega$ 外此差非负；完全不与 $\Omega$ 相交的边也仅贡献非负的张量项。
+在 $\Omega$ 内部的每个 Voronoi 顶点处，有符号流 $b_e$ 均由引理~\ref{lem:vertex-cons}(2) 守恒。沿 $\{x = x_L\}$，每条穿越边的两个站点 $p, q$ 均满足 $w = 1$（因 $x_L < 1$ 且 $p, q$ 距交点至多 $1$，从而位于 $x \le 2 < 4$，故此处 $\rho$ 的支集高度为 $1$）。因此只要交点满足 $|y| > 2$，就有 $b_e = 0$。取 $y_0 \in (2, 4)$ 使有界竖直截线段 $\{x = x_L\} \times [-y_0, y_0]$ 的两端点 $(x_L, \pm y_0)$ 避开整个 Voronoi 骨架（不仅是顶点）。于是两端点分别落在某个单 Voronoi 胞腔的内部，其对应站点分别满足 $y < -1$（$\Phi = 0$）或 $y > 1$（$\Phi = 1$）。沿该截线段向上扫描时，依次穿过有限个相邻 Voronoi 胞腔；在每次跨边处，$\tau_{e,x} > 0$ 保证我们由 $V_p$ 进入 $V_q$，故 $b_e = \Phi(q) - \Phi(p) \ge 0$ 伸缩求和为 $\sum_{\mathrm{left}} b_e = 1 - 0 = 1$。在 $x_R$ 处完全同理可得 $\sum_{\mathrm{right}} b_e = 1$，且 $b_e \ge 0$，$|y| > 2$ 时 $b_e = 0$。
 
-在 $\Omega$ 内应用 \eqref{eq:slack-ineq}。对每个 $j\in\mathcal I$，均有 $B_j(30)\subset\Omega$。若 $y_*\in e^*\cap B_j(30)$，则任意 $z\in e$ 均满足 $|z-y_*|\le 1$，故 $z\in B_j(32)$，从而内层积分 $\int_e\rho(z)\,ds_e(z)\ge a_e m_j$。由于平面上每个点在水平和竖直方向各至多落入 $61$ 个半径为 $30$ 的闭球 $B_j(30)$ 内，闭球族 $\{B_j(30)\}_{j\in\mathbb Z^2}$ 的重叠次数有绝对上界 $61^2$。将正余量项按此上界分摊，取 $c_1=c_0/61^2$，即至少获得 $c_1\sum_{j\in\mathcal I}m_jD_j$。
-
-最后估计 \eqref{eq:slack-ineq} 产生的负误差项，其总和不超过
-\[
-C\sum_{e:\,e^*\cap\Omega\ne\varnothing}\ell_e\int_e\rho(z)\,|w'(x)|^2\,ds_e(z).
-\]
-将每条相关边 $e$ 按以整数 $k\in[-2,d+2]$ 为中心的单位宽竖条 $S_k=[k-1/2,k+1/2]\times\mathbb R$ 拆分。在 $S_k$ 内有 $w\asymp w(k)$，故密度 $\rho\le C/w(k)$，且其支撑仅覆盖 $O(w(k))$ 个单位方格。用局部质量界 \eqref{eq:local-mass} 控制每个单位方格内 $N$ 的迹质量，再由 \eqref{eq:w-deriv} 知 $|w'|^2\le C w(k)^2/r_k^2$，因此负误差总和受控于
-\[
-C\sum_{k=-2}^{d+2} w(k)\cdot \frac{1}{w(k)}\cdot \frac{w(k)^2}{r_k^2}
-\le C\sum_{k=-2}^{d+2} r_k^{-6/5}\le C
-\]
-（因 $w(k)\asymp r_k^{2/5}$ 且 $6/5>1$）。合并上述各步，\eqref{eq:flow-main} 得证。
+对 $\{x = x_L\}$ 上每个满足 $b_e > 0$ 的交点 $z_*$，有 $z_* \in \Gamma \subset Z$ 且 $|z_*| \le \sqrt{5}$。由缩尺粗路径界~\eqref{eq:rescaled-coarse} 与 $u(0) = 0$ 得 $0 \le u(z_*) \le C_1(1 + \sqrt{5})$。同理，对 $\{x = x_R\}$ 上每个满足 $b_e > 0$ 的交点 $z_*$，有 $|z_* - (\tilde{d}, 0)| \le \sqrt{5}$，由~\eqref{eq:rescaled-coarse} 与三角不等式得 $|u(z_*) - u(\tilde{d}, 0)| \le C_1(1 + \sqrt{5})$。在 $\Omega$ 内沿有限集 $\mathcal{E}_{\mathrm{flow}}$ 中每条边积分 $z_e = \partial_{\tau_e} u$ 并利用引理~\ref{lem:vertex-cons}(2) 消去全部内部顶点项，即得~\eqref{eq:conservation}。
 \end{proof}
 
-\section{弱误差吸收与一致求和}\label{sec:absorb}
+定义内部指标集与局部密度下界
+\[
+\mathcal{I} := \{j \in \mathbb{Z}^2 : B_j(30) \subset \Omega\},
+\qquad
+m_j := \inf_{B_j(32)} \rho.
+\]
 
-由 $Q(z)=|z|^2/2+E(z)$ 及二维余子式算子的线性性，在分布意义下两次分部积分可得
+\begin{proposition}\label{prop:flow}
+存在绝对常数 $c_1 > 0$ 和 $C > 0$，使得
+\begin{equation}\label{eq:flow-bound}
+u(\tilde{d}, 0) \le C + \int_{\mathbb{R}^2} T : d\mathcal{N} - c_1 \sum_{j \in \mathcal{I}} m_j D_j.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+先建立流盈余的逐点下界。对任意 $z_0 \in [-1, 1]$ 和任意 $b \in \mathbb{R}$，都有 $(b^2 + 1/2)/\sqrt{2} - b z_0 \ge 0$。更精确地，只要 $\rho(z) > 0$（从而 $|\xi| < 1$）且 $b = b(z)$ 如~\eqref{eq:flux} 所定义，我们断言
+\begin{equation}\label{eq:surplus-pt}
+\frac{b^2 + 1/2}{\sqrt{2}} - b z_0 \ge c_0(\theta_e^2 + 1 - z_0) - C|w'(x)|^2
+\end{equation}
+对 $c_0 = 1/32$ 与 $C = 32$ 成立。记 $D := \theta_e^2 + 1 - z_0$。在 $b = \tau_{e,x}$ 处，左端等于 $\theta_e^2/\sqrt{2} + \tau_{e,x}(1 - z_0)$。若 $\tau_{e,x} \ge 1/4$，此式至少为 $D/4$；若 $0 \le \tau_{e,x} < 1/4$，则 $\theta_e \ge 1/\sqrt{2} - 1/4 > 9/20$，从而 $\theta_e^2 > 1/5$、$1 - z_0 \le 2 < 10\theta_e^2$、$D < 11\theta_e^2$，故 $\theta_e^2/\sqrt{2} > D/(11\sqrt{2}) > D/16$。因此两种情形下在 $b = \tau_{e,x}$ 处的取值均至少为 $D/16$。关于 $b$ 的导数在 $\tau_{e,x}$ 处满足 $|\sqrt{2}\,\tau_{e,x} - z_0| \le \sqrt{2}\,\theta_e + (1 - z_0) \le 2\sqrt{D}$（因 $0 \le 1 - z_0 \le 2$）。结合二次函数关于 $b$ 的凸性、$|b - \tau_{e,x}| \le |w'(x)|$ 以及 Young 不等式 $2|w'|\sqrt{D} \le D/32 + 32|w'|^2$，即得~\eqref{eq:surplus-pt}。
+
+对 $\mathcal{E}_\Omega$ 中的每条边 $e$（包括 $b_e = 0$ 的边），均有 $e \subset [-2, \tilde{d} + 2] \times \mathbb{R}$，从而 $e$ 上 $\chi \equiv 1$。由~\eqref{eq:measures} 与~\eqref{eq:tensor-T}，$e$ 对 $\int_{\mathbb{R}^2} T : d\mathcal{N}$ 的贡献为
+\[
+\int_{e^*} \int_e \rho(z)\,\frac{b(z)^2 + 1/2}{\sqrt{2}}\,ds_e(z)\,ds_{e^*}(y_*).
+\]
+由于 $\chi\rho$ 具紧支集且 $\mathcal{P}_\eta$ 局部有限，仅有有限条边 $e \in \mathcal{E}_\Omega$ 与 $\supp(\chi\rho)$ 相交（故该求和为有限和，逐项相减合法）。由~\eqref{eq:flux} 与~\eqref{eq:conservation}，从该积分中减去 $\sum_{e \in \mathcal{E}_\Omega} b_e \int_{e^* \cap \Omega} z_e\,ds_{e^*}$ 后，得到逐项差
+\[
+\rho(z)\left[\frac{b(z)^2 + 1/2}{\sqrt{2}} - b(z) z_e(y_*) \mathbf{1}_\Omega(y_*)\right],
+\]
+其中当 $b_e = 0$ 时括号内第二项带 $\rho(z)\,ds_e(z)$ 权的积分为零，而第一项仍然保留。在 $\Omega$ 外部两者之差非负，$\mathcal{E}_\Omega$ 以外的边对 $\int_{\mathbb{R}^2} T : d\mathcal{N}$ 也贡献非负项。
+
+在 $\Omega$ 内部应用~\eqref{eq:surplus-pt}。我们利用下文引理~\ref{lem:neg-alloc} 的截段分配将非负盈余项
+\[
+c_0 \sum_{e \in \mathcal{E}_\Omega} \int_{e^* \cap \Omega} \bigl(\theta_e^2 + 1 - z_e(y_*)\bigr)\left(\int_e \rho\,ds_e\right) ds_{e^*}(y_*)
+\]
+分配到圆盘 $B_j(30)$（$j \in \mathcal{I}$），得到下界 $c_1 \sum_{j \in \mathcal{I}} m_j D_j$，其中 $c_1 = c_0 / 61^2$。余下只需估计负误差项
+\[
+C \sum_{e \in \mathcal{E}_\Omega} \ell_e \int_e \rho(z)\,|w'(x)|^2\,ds_e(z).
+\]
+因每条 $e \in \mathcal{E}_\Omega$ 均满足 $e \subset (-1, \tilde{d} + 1) \times \mathbb{R}$，我们将每条 $e \in \mathcal{E}_\Omega$ 沿单位宽度的竖直条带 $\Sigma_k := [k - 1/2, k + 1/2] \times \mathbb{R}$（整数 $-2 \le k \le \tilde{d} + 2$）切分。在 $\Sigma_k$ 内，\eqref{eq:w-bounds} 给出 $w(x) \asymp w(k)$、$\rho \le C/w(k)$ 及 $|w'(x)|^2 \le C w(k)^2 / r_k^2$。$\rho$ 在 $\Sigma_k$ 内的支集可被 $O(w(k))$ 个单位方格覆盖。在每个单位方格内应用引理~\ref{lem:local-mass} 控制 $\mathcal{N}$ 的迹质量，单条带的贡献至多为
+\[
+C \cdot w(k) \cdot \frac{1}{w(k)} \cdot \frac{w(k)^2}{r_k^2} = C\,\frac{w(k)^2}{r_k^2} \le C r_k^{-6/5}.
+\]
+对 $-2 \le k \le \tilde{d} + 2$ 求和（由引理~\ref{lem:p-series}）得到绝对常数界，证毕~\eqref{eq:flow-bound}。
+\end{proof}
+
+\section{弱误差吸收与定理~\ref{thm:finite-bound} 的证明}\label{sec:absorb}
+
+在本斜率证明的最后一节，我们给出命题~\ref{prop:flow} 所用的截段盈余分配引理，对 $\int_{\mathbb{R}^2} T : d\mathcal{N}$ 分部积分以分离弱误差 $\int (E - 1/3)\phi$，将 $D_j^{1/4}$ 项吸收进 $-c_1 \sum_{j \in \mathcal{I}} m_j D_j$，显式追踪 $\beta$ 误差项，最后回乘 $R = 1 + \eta$ 并在固定 $d$ 下令 $\eta \downarrow 0$。
+
+\begin{lemma}\label{lem:neg-alloc}
+取~\eqref{eq:surplus-pt} 中的 $c_0 = 1/32$ 并令 $c_1 := c_0 / 61^2$，则有
+\begin{equation}\label{eq:alloc-bound}
+c_0 \sum_{e \in \mathcal{E}_\Omega} \int_{e^* \cap \Omega} \bigl(\theta_e^2 + 1 - z_e(y_*)\bigr)\left(\int_e \rho(z)\,ds_e(z)\right) ds_{e^*}(y_*)
+\ge c_1 \sum_{j \in \mathcal{I}} m_j D_j.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对任意 $j \in \mathcal{I}$ 及分配点 $y_* \in e^* \cap B_j(30)$，有 $y_* \in \Omega$（因 $B_j(30) \subset \Omega$），且每个 $z \in e$ 均位于 $B_j(32)$ 内（因 $|z - y_*| \le 1$）。故内层积分满足 $\int_e \rho(z)\,ds_e(z) \ge a_e m_j$。另一方面，对任意固定点 $y_* \in \mathbb{R}^2$，整格点 $j = (j_1, j_2) \in \mathbb{Z}^2$ 满足 $y_* \in B_j(30)$ 必有 $|j_1 - y_{*,1}| \le 30$ 与 $|j_2 - y_{*,2}| \le 30$。每个长度为 $60$ 的闭区间至多含 $61$ 个整数，故 $y_*$ 至多属于 $61^2$ 个圆盘 $B_j(30)$。因被积函数非负（且截段盈余 $D_j = \sum_e \sigma_e(e^* \cap B_j(30))$ 恰好在截段 $e^* \cap B_j(30)$ 上求和），得
+\begin{align*}
+\sum_{j \in \mathcal{I}} m_j D_j
+&= \sum_{j \in \mathcal{I}} m_j \sum_{e \in \mathcal{E}_\Omega} \int_{e^* \cap B_j(30)} a_e\bigl(\theta_e^2 + 1 - z_e(y_*)\bigr)\,ds_{e^*}(y_*) \\
+&\le 61^2 \sum_{e \in \mathcal{E}_\Omega} \int_{e^* \cap \Omega} \bigl(\theta_e^2 + 1 - z_e(y_*)\bigr)\left(\int_e \rho(z)\,ds_e(z)\right) ds_{e^*}(y_*).
+\end{align*}
+两端乘以 $c_1 = c_0 / 61^2$ 即得~\eqref{eq:alloc-bound}。
+\end{proof}
+
+因 $Q(z) = |z|^2/2 + E(z)$ 且二维余子式算子线性，在分布意义下两次分部积分得
 \begin{equation}\label{eq:ibp-T}
-\int_{\mathbb R^2}T:dN=\int_{\mathbb R^2}\tr T+\int_{\mathbb R^2}\left(E-\frac{1}{3}\right)\phi,\qquad
-\phi=\partial_{yy}T_{xx}+\partial_{xx}T_{yy}-2\partial_{xy}T_{xy}.
+\int_{\mathbb{R}^2} T : d\mathcal{N} = \int_{\mathbb{R}^2} \operatorname{tr} T + \int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi,
+\qquad
+\phi := \partial_{yy} T_{xx} + \partial_{xx} T_{yy} - 2\partial_{xy} T_{xy}.
 \end{equation}
-这里 $\phi\in C_c^1(\mathbb R^2)$ 且满足 $\int\phi=0$。按 $y=w(x)\xi$ 换元计算主项，并利用 $\int_{\mathbb R}|w'|^2\,dx\le C$ 及 $\chi$ 的定义，可得
-\begin{equation}\label{eq:trace-T}
-\int_{\mathbb R^2}\tr T
-=\frac{1}{\sqrt2}\int_{\mathbb R}\chi(x)\left(2+|w'(x)|^2\int_{\mathbb R}\xi^2 g(\xi)\,d\xi\right)dx
-=\sqrt2\,d+O(1).
+这里 $\phi \in C_c^1(\mathbb{R}^2)$ 且 $\int_{\mathbb{R}^2} \phi = 0$，因而可以从 $E$ 中减去参照常数 $1/3$。作变量代换 $y = w(x)\xi$，并利用 $\operatorname{tr}(I/2 + v \otimes v) = 2 + \xi^2 |w'(x)|^2$ 及 $\int_{\mathbb{R}} g(\xi)\,d\xi = 1$，计算得
+\begin{equation}\label{eq:tr-T}
+\int_{\mathbb{R}^2} \operatorname{tr} T
+= \frac{1}{\sqrt{2}} \int_{\mathbb{R}} \chi(x)\left(2 + |w'(x)|^2 \int_{\mathbb{R}} \xi^2 g(\xi)\,d\xi\right) dx
+= \sqrt{2}\,\tilde{d} + O(1),
 \end{equation}
+因为 $\chi$ 支集含于 $[-3, \tilde{d} + 3]$、在 $[-2, \tilde{d} + 2]$ 上等于 $1$，且 $\int_{\mathbb{R}} |w'(x)|^2\,dx \le C$。
 
-\begin{lemma}[弱误差吸收]\label{lem:absorb}
-设 $c_1>0$ 为引理 \ref{lem:flow} 中的绝对常数，则存在绝对常数 $C>0$，使得
-\begin{equation}\label{eq:absorb-est}
-\left|\int_{\mathbb R^2}\left(E-\frac{1}{3}\right)\phi\right|
-\le \frac{c_1}{2}\sum_{j\in\mathcal I}m_jD_j+C.
+\begin{lemma}\label{lem:beta-error}
+设 $c_1 > 0$ 如命题~\ref{prop:flow} 所给，则存在绝对常数 $C > 0$（与 $\mathcal{F}$、$F$、$\eta$ 及 $\tilde{d}$ 无关），使得
+\begin{equation}\label{eq:absorb-bound}
+\left|\int_{\mathbb{R}^2} \Bigl(E - \frac{1}{3}\Bigr)\phi\right|
+\le \frac{c_1}{2}\sum_{j \in \mathcal{I}} m_j D_j + C + C\beta(\tilde{d} + 15).
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-应用弱误差估计（引理 \ref{lem:weak}），只需考虑满足 $B_j(4)\cap\supp\phi\ne\varnothing$ 的整数格点 $j=(k,l)$。记 $W=w(k)$ 与
+由命题~\ref{prop:weak}，只需对满足 $B_j(4) \cap \operatorname{supp}\phi \ne \varnothing$ 的整格点 $j = (k, l) \in \mathbb{Z}^2$ 求和估计。每个此类 $j$ 均满足 $-7 \le k \le \tilde{d} + 7$。置 $W_k := w(k)$ 及 $h_j := (1 - |l|/W_k)_+$；对每个固定整数 $k$，至多有 $C W_k$ 个相关格点 $j$。由~\eqref{eq:w-bounds}，在 $B_j(32)$ 上有 $w \asymp W_k$、$|y| \le C W_k$ 及 $|\nabla \xi| \le C/W_k$，故存在绝对常数 $C_* \ge 1$ 使
 \[
-h_j=\bigl(1-|l|/W\bigr)_+.
+\bigl|(1 - |\xi|)_+ - h_j\bigr| \le \frac{C_*}{W_k} \qquad \text{在 } B_j(32) \text{ 上}.
 \]
-所有相关格点均满足 $-7\le k\le d+7$，且对每个固定 $k$，这样的格点至多 $CW$ 个。由剖面估计 \eqref{eq:w-deriv}，在 $B_j(32)$ 上均有 $w\asymp W$、$|y|\le CW$ 及 $|\nabla\xi|\le C/W$。故可取足够大的绝对常数 $C_*\ge 1$，使
+此外，在 $B_j(32)$ 上，\eqref{eq:w-bounds} 与 $w \le C r_x$ 蕴含对 $0 \le i \le 3$，$w^{-1}$ 的 $i$ 阶导数为 $O(W_k^{-1-i})$，而 $\xi$ 与 $v$ 的 $i$ 阶导数为 $O(W_k^{-i})$（$v$ 的三阶导数一致界用到了 $|w^{(4)}| \le C w / r_x^4$，而 $\nabla \phi$ 本身仅涉及 $w$ 至多 $3$ 阶的导数，因为 $\partial_{yy} T_{xx}$ 不对 $w'$ 求 $x$-导数）。凡 $\chi$ 的任一正阶导数非零之处，$W_k$ 均一致有界。对~\eqref{eq:tensor-T} 求二阶和三阶导数并使用 $|g^{(i)}(\xi)| \le C(1 - |\xi|)_+^{6-i}$——例如主导的 $y$-导数项满足
 \[
-\bigl|(1-|\xi|)_+-h_j\bigr|\le \frac{C_*}{W}\qquad\text{在 }B_j(32)\text{ 上成立}.
+\bigl|w^{-1} g''(\xi)\,(\partial_y \xi)^2\bigr| \le C W_k^{-3}(1 - |\xi|)_+^4,
+\qquad
+\bigl|w^{-1} g'''(\xi)\,(\partial_y \xi)^3\bigr| \le C W_k^{-4}(1 - |\xi|)_+^3,
 \]
-
-在 $B_j(32)$ 上，结合 \eqref{eq:w-deriv} 与 $w\le Cr_x$，可知 $w^{-1}$ 的 $i$ 阶导数为 $O(W^{-1-i})$，而 $\xi$ 与 $v$ 的 $i$ 阶导数为 $O(W^{-i})$（$0\le i\le 3$；其中 $v$ 的统一三阶导数界用到 $w^{(4)}$，而 $\nabla\phi$ 实际最高仅出现 $w'''$）。此外，在 $\chi$ 的各正阶导数非零之处 $W$ 一致有界。利用 $\bigl|g^{(i)}(\xi)\bigr|\le C(1-|\xi|)_+^{6-i}$ 对 \eqref{eq:tensor-T} 求导至二、三阶，即得 $B_j(4)$ 上的逐格界：
+而由于 $r_k^{-1} \le W_k^{-1}$，其余混合导数项与 $x$-导数项的量级至多相同——在 $B_j(4)$ 上得到
 \begin{equation}\label{eq:phi-bounds}
-\sup_{B_j(4)}|\phi|\le C\,W^{-3}\bigl(h_j+C_*/W\bigr)^4,\qquad
-\sup_{B_j(4)}|\nabla\phi|\le C\,W^{-4}\bigl(h_j+C_*/W\bigr)^3.
+\sup_{B_j(4)} |\phi| \le C W_k^{-3}\Bigl(h_j + \frac{C_*}{W_k}\Bigr)^4,
+\qquad
+\sup_{B_j(4)} |\nabla\phi| \le C W_k^{-4}\Bigl(h_j + \frac{C_*}{W_k}\Bigr)^3.
 \end{equation}
 
-现在将 \eqref{eq:weak-est} 右端按竖条 $-7\le k\le d+7$ 逐项求和：
+下面分别估计~\eqref{eq:weak-est} 右端的五类贡献：
 \begin{enumerate}
-  \item \textbf{梯度项：} 由于每条竖条至多 $CW$ 个格点且 $h_j+C_*/W\le C$，梯度项总和不超过
-  \[
-  C\sum_{k=-7}^{d+7} W\cdot W^{-4}=C\sum_{k=-7}^{d+7} W^{-3}\le C\sum_{k=-7}^{d+7} r_k^{-6/5}\le C.
-  \]
-  \item \textbf{靠近支撑边缘的格点（$j\notin\mathcal I$）：} 因条带 $\Omega=(x_L,x_R)\times\mathbb R$ 在竖直方向无界，满足 $j\notin\mathcal I$ 的相关格点仅落在左右两端固定宽度的区域 $k\in[-7,30]\cup[d-31,d+7]$ 内。此处 $W\asymp 1$，格点总数与每格代价均一致有界，故总贡献为 $O(1)$。
-  \item \textbf{内部小高度格（$j\in\mathcal I$ 且 $h_j\le 2C_*/W$）：} 由 \eqref{eq:phi-bounds} 得 $\sup_{B_j(4)}|\phi|\le CW^{-7}$。结合 $D_j\le C$，按竖条求和至多
-  \[
-  C\sum_{k=-7}^{d+7} W\cdot W^{-7}=C\sum_{k=-7}^{d+7} W^{-6}\le C.
-  \]
-  \item \textbf{内部主项格（$j\in\mathcal I$ 且 $h_j>2C_*/W$）：} 此时在整个球 $B_j(32)$ 上有 $(1-|\xi|)_+\ge h_j/2$，故存在绝对常数 $c_2>0$ 使
-  \[
-  m_j=\inf_{B_j(32)}\rho\ge c_2\,\frac{h_j^6}{W},
-  \]
-  同时 $\sup_{B_j(4)}|\phi|\le C W^{-3}h_j^4$。连同 \eqref{eq:weak-est} 中的绝对常数，应用指数为 $4$ 与 $4/3$ 的 Young 不等式：
-  \[
-  C\,W^{-3}h_j^4\,D_j^{1/4}\le \frac{c_1}{2}\,m_jD_j+C\,W^{-11/3}h_j^{10/3},
-  \]
-  其中剩余项来自 $\bigl(W^{-3}h_j^4\bigr)^{4/3}\bigl(h_j^6/W\bigr)^{-1/3}=W^{-11/3}h_j^{10/3}$。每条竖条至多 $CW$ 个格点且 $h_j\le 1$，因此总剩余项至多
-  \[
-  C\sum_{k=-7}^{d+7} W\cdot W^{-11/3}=C\sum_{k=-7}^{d+7} W^{-8/3}
-  \le C\sum_{k=-7}^{d+7} r_k^{-16/15}\le C.
-  \]
+\item \emph{梯度项。} 因 $h_j \le 1$，每条竖直条带 $k$ 至多含 $C W_k$ 个相关格点且满足 $\sup_{B_j(4)} |\nabla\phi| \le C W_k^{-4}$。其总贡献至多为
+\[
+C \sum_{-7 \le k \le \tilde{d} + 7} W_k^{-3} \le C \sum_{-7 \le k \le \tilde{d} + 7} r_k^{-6/5} \le C.
+\]
+
+\item \emph{边界项（$j \notin \mathcal{I}$）。} 因 $\Omega = (x_L, x_R) \times \mathbb{R}$ 在竖直方向无界，所有相关格点 $j \notin \mathcal{I}$ 必位于固定宽度的两端指标带 $k \in [-7, 30] \cup [\tilde{d} - 31, \tilde{d} + 7]$ 内（对所有实数 $\tilde{d} > 100$ 均有效），此处 $W_k \asymp 1$。此类格点的个数以及每个格点的贡献 $D_j^{1/4}\sup_{B_j(4)} |\phi|$ 均由绝对常数控制。
+
+\item \emph{内部项（$j \in \mathcal{I}$）且 $h_j \le 2C_*/W_k$。} 由~\eqref{eq:phi-bounds} 有 $\sup_{B_j(4)} |\phi| \le C W_k^{-7}$。利用 $D_j \le C$ 并对每条带至多 $C W_k$ 个格点求和，总贡献至多为
+\[
+C \sum_{-7 \le k \le \tilde{d} + 7} W_k^{-6} \le C \sum_{-7 \le k \le \tilde{d} + 7} r_k^{-12/5} \le C,
+\]
+其中最后一步由引理~\ref{lem:p-series} 给出。
+
+\item \emph{内部项（$j \in \mathcal{I}$）且 $h_j > 2C_*/W_k$。} 在整个 $B_j(32)$ 上有 $(1 - |\xi|)_+ \ge h_j/2$，故存在绝对常数 $c_2 > 0$ 使 $m_j \ge c_2 h_j^6 / W_k$。由~\eqref{eq:phi-bounds} 有 $\sup_{B_j(4)} |\phi| \le C W_k^{-3} h_j^4$。用指数为 $4$ 和 $4/3$ 的 Young 不等式得
+\[
+C W_k^{-3} h_j^4 D_j^{1/4}
+\le \frac{c_1}{2}\,m_j D_j + C'\bigl(W_k^{-3} h_j^4\bigr)^{4/3}\Bigl(\frac{h_j^6}{W_k}\Bigr)^{-1/3}
+= \frac{c_1}{2}\,m_j D_j + C' W_k^{-11/3} h_j^{10/3}.
+\]
+因 $h_j \le 1$ 且每条竖直条带 $k$ 至多含 $C W_k$ 个此类格点，加性余项总和至多为
+\[
+C \sum_{-7 \le k \le \tilde{d} + 7} W_k^{-8/3} \le C \sum_{-7 \le k \le \tilde{d} + 7} r_k^{-16/15} \le C
+\]
+（由引理~\ref{lem:p-series}）。
+
+\item \emph{收缩（$\beta$）项。} 在~\eqref{eq:phi-bounds} 中使用 $h_j \le 1$ 与 $W_k \ge 1$，得 $\sup_{B_j(4)} |\phi| \le C W_k^{-3}$。对每条带至多 $C W_k$ 个相关格点求和得
+\[
+C\beta \sum_{j:\,B_j(4) \cap \operatorname{supp}\phi \ne \varnothing} \sup_{B_j(4)} |\phi|
+\le C\beta \sum_{-7 \le k \le \tilde{d} + 7} W_k \cdot W_k^{-3}
+= C\beta \sum_{-7 \le k \le \tilde{d} + 7} W_k^{-2}
+\le C\beta(\tilde{d} + 15),
+\]
+因为区间 $[-7, \tilde{d} + 7]$ 内至多有 $\lfloor \tilde{d} + 7 \rfloor - (-7) + 1 \le \tilde{d} + 15$ 个整数 $k$。
 \end{enumerate}
-合并四类贡献即得 \eqref{eq:absorb-est}。
+将这五项估计相加即得~\eqref{eq:absorb-bound}（吸收后仍保留独立绝对加性常数 $+C$）。
 \end{proof}
 
-\begin{proof}[定理 \ref{thm:main} 的证明]
-当 $d=|A-B|<100$ 时，由引理 \ref{lem:coarse} 直接得证。当 $d\ge 100$ 时，将 \eqref{eq:ibp-T}、\eqref{eq:trace-T} 与引理 \ref{lem:absorb} 代入引理 \ref{lem:flow} 的 \eqref{eq:flow-main}，并舍去余下的非正项 $-\frac{c_1}{2}\sum_{j\in\mathcal I}m_jD_j$，立即得到
+\begin{proof}[定理~\ref{thm:finite-bound} 的证明]
+当 $d = |P - Q| \le 110$ 时，命题~\ref{prop:coarse} 给出 $d_{Y_F}(P, Q) \le 111\,C_1$。现设 $d > 110$，经刚体运动归约为 $P = (0, 0)$、$Q = (d, 0)$，并任取 $\eta \in (0, 1/10)$。将~\eqref{eq:ibp-T}、\eqref{eq:tr-T} 与~\eqref{eq:absorb-bound} 代入命题~\ref{prop:flow} 并舍去剩余的非正项 $-\frac{c_1}{2}\sum_{j \in \mathcal{I}} m_j D_j$，得
 \[
-u(B)\le \sqrt2\,d+C.
+u(\tilde{d}, 0) \le \sqrt{2}\,\tilde{d} + C_5 + C'\beta(\tilde{d} + 15),
 \]
-最后将常数增加 $1$，并按 $u(B)$ 的定义选取一条长度逼近下确界的 $X$ 内可求长曲线，定理 \ref{thm:main} 得证。
-\end{proof}
-
-\section{斜率最优性与题设边界}\label{sec:remarks}
-
-\begin{proof}[命题 \ref{prop:sharp} 的证明]
-取站点集 $S=\sqrt2\,\mathbb Z^2$，以每个站点为圆心作闭单位圆盘。因每个边长为 $\sqrt2$ 的基本方格的对角线长为 $2$，这构成全平面的一个局部有限闭单位圆盘覆盖。将每个基本方格的中心称为\textbf{节点}。
-
-两个不同的圆盘若相交，其圆心距离至多为 $2$，故两圆心必为某个基本方格的相邻顶点或对角顶点。对角两盘仅在对应节点处相切；邻边两盘交成一个闭透镜，恰好包含该边两侧的两个节点。此外，任意三个不同圆盘的公共点必为节点，因为格点集 $\sqrt2\,\mathbb Z^2$ 中两两相距至多 $2$ 的三个不同点必含一对基本方格的对角顶点。由此，从二重覆盖区 $X$ 中去掉全部节点后，各闭透镜的剩余部分两两互不相交；结合覆盖的局部有限性，它们在去节点后的 $X$ 中各自既开又闭。
-
-对任意正整数 $N$，取相差 $(N\sqrt2,N\sqrt2)$ 的两个节点 $A_N,B_N$，则 $|A_N-B_N|=2N$。考虑连接 $A_N$ 与 $B_N$ 的任意可求长曲线 $\gamma\subset X$。每当 $\gamma$ 从一个节点出发首次到达某个不同节点时，从它最后一次离开前一节点到这次到达之间的子弧段位于去节点后的 $X$ 内，因而只能经过单个透镜。因此每一步的位移向量只能是 $(\pm\sqrt2,0)$ 或 $(0,\pm\sqrt2)$，至少耗费长度 $\sqrt2$；又因曲线可求长，此类转移步数必有限。由 $\ell^1$ 距离可知从 $A_N$ 到 $B_N$ 至少需要 $2N$ 步，从而
+其中 $C_5, C' > 0$ 为与 $\mathcal{F}$、$F$、$\eta$ 及 $d$ 均无关的绝对常数。两边同乘 $R = 1 + \eta$，并回忆 $R u(\tilde{d}, 0) = d_{Y_F}(0, (d, 0))$、$R\tilde{d} = d$ 及 $R\beta = \eta$，即得
 \[
-\len(\gamma)\ge 2N\sqrt2=\sqrt2\,|A_N-B_N|.
+d_{Y_F}(0, (d, 0)) \le \sqrt{2}\,d + (1 + \eta)C_5 + C'\eta\bigl(d + 15(1 + \eta)\bigr).
 \]
-另一方面，连接相邻节点的直线段完全位于相应的凸透镜内，故上述下界能够精确取到。
+固定 $d$ 并令 $\eta \downarrow 0$，得 $d_{Y_F}(P, Q) \le \sqrt{2}\,|P - Q| + C_5$。取 $C := \max\{C_5, 111\,C_1\}$ 即完成定理~\ref{thm:finite-bound} 的证明。
 \end{proof}
 
-\begin{proof}[命题 \ref{prop:nonlf} 的证明]
-考虑由所有圆心横坐标满足 $x<-1$ 或 $x\ge 1$ 的闭单位圆盘构成的（不可数）圆盘族 $\mathcal F$。显然 $\mathcal F$ 覆盖整个平面。纵轴上的每个点 $(0,y)$ 仅属于圆心为 $(1,y)$ 的唯一一个圆盘，因此纵轴 $\{x=0\}$ 与二重覆盖区 $D_2(\mathcal F)$ 不相交；而两侧开半平面 $\{x<0\}$ 与 $\{x>0\}$ 内的每个点都属于无穷多个圆盘。于是 $D_2(\mathcal F)=\{x<0\}\cup\{x>0\}$，不存在任何跨越纵轴的 $D_2(\mathcal F)$ 内连续路径。
+\section{斜率最优性、反例与闭包推论}\label{sec:examples}
+
+本节证明命题~\ref{prop:slit}、\ref{prop:sharp} 与~\ref{prop:nonlf}，并作为一个简短推论说明定理~\ref{thm:main} 如何推广至任意（不必可数，也不必局部有限）单位圆盘覆盖之二重覆盖区的闭包 $\overline{X}$。
+
+\begin{proof}[命题~\ref{prop:slit} 的证明]
+令 $J := \{0\} \times [-1, 1] \subset \mathbb{R}^2$，并定义闭单位圆盘族
+\[
+\mathcal{F} := \{\overline{B}(0, 1)\} \cup \bigl\{\overline{B}(q, 1) : q \in \mathbb{Q}^2,\; \dist(q, J) > 1\bigr\}.
+\]
+由于 $\dist(0, J) = 0 \not> 1$，原点不属于有理指标集 $\{q \in \mathbb{Q}^2 : \dist(q, J) > 1\}$。故 $\mathcal{F}$ 为可数族，且各圆盘的圆心两两互异。
+
+首先证明 $J \cap X = \varnothing$。任意点 $z = (0, y) \in J$ 均满足 $|z - 0| = |y| \le 1$，从而 $z \in \overline{B}(0, 1)$；另一方面，对每个满足 $\dist(q, J) > 1$ 的 $q \in \mathbb{Q}^2$，有 $|z - q| \ge \dist(q, J) > 1$，从而 $z \notin \overline{B}(q, 1)$。因此 $J$ 中每一点仅属于 $\mathcal{F}$ 中唯一的圆盘 $\overline{B}(0, 1)$，于是 $X \subseteq \mathbb{R}^2 \setminus J$。
+
+其次证明 $\mathbb{R}^2 \setminus J$ 中每一点均被 $\mathcal{F}$ 中无穷多个圆盘覆盖。因 $J$ 非空、紧且凸，任意 $x \in \mathbb{R}^2 \setminus J$ 在 $J$ 上有唯一最近点 $y_0 \in J$（显式地，若 $x = (x_1, x_2)$，则 $y_0 = (0, \min(1, \max(-1, x_2)))$）。置 $r := |x - y_0| = \dist(x, J) > 0$。
+\begin{itemize}
+\item \emph{情形 1：$0 < r \le 1$。} 定义单位向量 $u := (x - y_0)/r$，沿 $u$ 将 $x$ 向外推移距离 $s := 1 - r/2 \in [\tfrac{1}{2}, 1)$，得到
+\[
+p := x + s u = y_0 + \bigl(1 + \tfrac{r}{2}\bigr)u.
+\]
+显然 $|p - x| = s = 1 - r/2 < 1$。此外，对任意 $z \in J$ 与 $t \in (0, 1]$，由 $J$ 的凸性知 $(1 - t)y_0 + tz \in J$，故由 $y_0$ 的最优性可得
+\[
+|x - y_0|^2 \le |x - y_0 - t(z - y_0)|^2 = |x - y_0|^2 - 2t\langle x - y_0, z - y_0\rangle + t^2|z - y_0|^2.
+\]
+两边除以 $t$ 后令 $t \downarrow 0$，得 $\langle x - y_0, z - y_0\rangle \le 0$，从而对一切 $z \in J$ 有 $\langle u, z - y_0\rangle \le 0$。于是对任意 $z \in J$，
+\[
+|p - z|^2 = |p - y_0|^2 - 2\bigl(1 + \tfrac{r}{2}\bigr)\langle u, z - y_0\rangle + |z - y_0|^2 \ge |p - y_0|^2 = \bigl(1 + \tfrac{r}{2}\bigr)^2,
+\]
+故 $\dist(p, J) \ge 1 + r/2 > 1$（在 $z = y_0$ 处取等）。取
+\[
+\delta := \min\bigl\{1 - |p - x|,\; \dist(p, J) - 1\bigr\} = \frac{r}{2} > 0.
+\]
+对每个有理点 $q \in \mathbb{Q}^2 \cap B(p, \delta)$，由三角不等式及 $\dist(\cdot, J)$ 的 $1$-Lipschitz 性，有
+\[
+|q - x| \le |q - p| + |p - x| < \frac{r}{2} + \Bigl(1 - \frac{r}{2}\Bigr) = 1
+\]
+以及
+\[
+\dist(q, J) \ge \dist(p, J) - |q - p| > \Bigl(1 + \frac{r}{2}\Bigr) - \frac{r}{2} = 1.
+\]
+故对每个 $q \in \mathbb{Q}^2 \cap B(p, \delta)$ 均有 $x \in \overline{B}(q, 1)$，而这样的有理点有无穷多个。
+
+\item \emph{情形 2：$r > 1$。} 取 $p := x$ 及 $\delta := \min\{1, r - 1\} > 0$。每个有理点 $q \in \mathbb{Q}^2 \cap B(x, \delta)$ 均满足 $|q - x| < \delta \le 1$（从而 $x \in \overline{B}(q, 1)$）以及 $\dist(q, J) \ge \dist(x, J) - |q - x| > r - (r - 1) = 1$。同样有无穷多个这样的圆盘覆盖 $x$。
+\end{itemize}
+综合两个区域可知，$\mathcal{F}$ 覆盖 $\mathbb{R}^2$，且其二重覆盖区恰好为 $X = \mathbb{R}^2 \setminus J$。特别地，$X$ 是开集、非闭，并满足 $\overline{X} = \mathbb{R}^2$。
+
+现固定任意 $\varepsilon > 0$，考察两点 $A_\varepsilon = (-\varepsilon, 0)$ 与 $B_\varepsilon = (\varepsilon, 0)$，二者均属于 $X$。设 $\gamma = (x, y) : [0, 1] \to X$ 为任意满足 $\gamma(0) = A_\varepsilon$、$\gamma(1) = B_\varepsilon$ 的连续曲线。若 $\gamma$ 不可求长，则 $\len(\gamma) = +\infty > 2\sqrt{1 + \varepsilon^2}$。否则，由于 $x(0) = -\varepsilon < 0 < \varepsilon = x(1)$，由介值定理存在 $t_0 \in (0, 1)$ 使 $x(t_0) = 0$。因 $\gamma(t_0) = (0, y(t_0)) \in X = \mathbb{R}^2 \setminus J$，必有 $|y(t_0)| > 1$。因此，
+\[
+\len(\gamma) \ge |\gamma(t_0) - A_\varepsilon| + |B_\varepsilon - \gamma(t_0)| = 2\sqrt{\varepsilon^2 + y(t_0)^2} > 2\sqrt{1 + \varepsilon^2}.
+\]
+反过来，对任意 $h > 0$，由 $A_\varepsilon$ 经 $(0, 1 + h)$ 到 $B_\varepsilon$ 的两段折线 $\gamma_h$ 仅在 $(0, 1 + h) \notin J$ 处与纵轴 $\{0\} \times \mathbb{R}$ 相交，故 $\gamma_h([0, 1]) \subseteq X$，且 $\len(\gamma_h) = 2\sqrt{\varepsilon^2 + (1 + h)^2}$。令 $h \downarrow 0$ 得
+\[
+d_X(A_\varepsilon, B_\varepsilon) = 2\sqrt{1 + \varepsilon^2},
+\]
+且由上述严格不等式知，该下确界从不被 $X$ 中的任何曲线取到。最后，若对某有限斜率 $\alpha$（特别地 $\alpha = \sqrt{2}$）和常数 $K$，不等式 $d_X(A, B) \le \alpha\,|A - B| + K$ 对一切 $A, B \in X$ 成立，则将其应用于 $A_\varepsilon$ 与 $B_\varepsilon$ 可得 $2\sqrt{1 + \varepsilon^2} \le 2\alpha\varepsilon + K$；令 $\varepsilon \downarrow 0$ 即迫使 $K \ge 2$（此处并不宣称 $K = 2$ 已经足够）。
 \end{proof}
 
-\bibliographystyle{plain}
+\begin{proof}[命题~\ref{prop:sharp} 的证明]
+考虑以格点 $\sqrt{2}\,\mathbb{Z}^2$ 为圆心的局部有限闭单位圆盘覆盖 $\mathcal{F}$。称每个格网基本正方形的中心为一个\emph{节点}，并记所有节点的集合为 $\mathcal{N} := \sqrt{2}\,(\mathbb{Z} + \tfrac{1}{2})^2$。
+
+$\sqrt{2}\,\mathbb{Z}^2$ 中任意两个不同格点的欧氏距离平方为 $2(a^2 + b^2)$（其中 $(a, b) \in \mathbb{Z}^2 \setminus \{(0, 0)\}$）。因此相应的两个闭单位圆盘相交当且仅当 $a^2 + b^2 \le 2$：
+\begin{itemize}
+\item 当 $a^2 + b^2 = 1$（沿格边相邻，距离为 $\sqrt{2}$）时，两盘之交为一个闭凸透镜 $L_e$，其边界恰包含该格边两侧的两个相邻节点。
+\item 当 $a^2 + b^2 = 2$（格网正方形的一对对角顶点，距离为 $2$）时，两盘相切于唯一公共节点。
+\end{itemize}
+任意三个两两距离不超过 $2$ 的不同格点必构成某个边长为 $\sqrt{2}$ 的基本格网正方形的三个顶点，从而必包含一对对角顶点；故任意三个不同圆盘的非空交至多为单个节点。因此，去节点透镜 $L_e^\circ := L_e \setminus \mathcal{N}$ 两两不交，并构成 $X \setminus \mathcal{N}$ 的划分。由局部有限性，任意一个 $L_e^\circ$ 以外的所有去节点透镜之并在 $X \setminus \mathcal{N}$ 中闭，故每个 $L_e^\circ$ 在 $X \setminus \mathcal{N}$ 中既开又闭。
+
+对任意正整数 $N$，取两个节点 $A, B \in \mathcal{N}$ 满足 $B - A = (N\sqrt{2}, N\sqrt{2})$，于是 $|A - B| = 2N$。设 $\gamma : [0, 1] \to X$ 为任意满足 $\gamma(0) = A$、$\gamma(1) = B$ 的可求长曲线。我们归纳定义一列节点转移时刻 $t_k \in [0, 1]$ 及节点 $v_k = \gamma(t_k) \in \mathcal{N}$。置 $t_0 := 0$，$v_0 := A$。若已定义 $t_k$ 且 $v_k \ne B$，则集合
+\[
+E_k := \{t \in (t_k, 1] : \gamma(t) \in \mathcal{N} \setminus \{v_k\}\}
+\]
+非空（因 $\gamma(1) = B \in \mathcal{N} \setminus \{v_k\}$，故 $1 \in E_k$）。由于 $\mathcal{N} \setminus \{v_k\}$ 在 $\mathbb{R}^2$ 中闭且 $\gamma(t_k) = v_k \notin \mathcal{N} \setminus \{v_k\}$，由 $\gamma$ 的连续性可知 $t_{k+1} := \inf E_k$ 满足 $t_k < t_{k+1} \le 1$ 及 $v_{k+1} := \gamma(t_{k+1}) \in \mathcal{N} \setminus \{v_k\}$。接着定义
+\[
+s_k := \sup\{t \in [t_k, t_{k+1}) : \gamma(t) = v_k\}.
+\]
+由 $\gamma$ 的连续性及 $v_{k+1} \ne v_k$，有 $t_k \le s_k < t_{k+1}$ 且 $\gamma(s_k) = v_k$。在开区间 $(s_k, t_{k+1})$ 上，曲线完全避开 $\mathcal{N}$，故 $\gamma((s_k, t_{k+1}))$ 为 $X \setminus \mathcal{N}$ 的连通子集，从而必含于某个单独的去节点透镜 $L_e^\circ$ 中。由连续性，两端点 $v_k = \gamma(s_k)$ 与 $v_{k+1} = \gamma(t_{k+1})$ 均属于闭透镜 $L_e$。因 $L_e$ 恰含两个节点且 $v_k \ne v_{k+1}$，它们正是 $L_e$ 的两个节点，故
+\[
+v_{k+1} - v_k \in \{(\pm\sqrt{2}, 0),\; (0, \pm\sqrt{2})\},
+\]
+从而 $\len(\gamma|_{[t_k, t_{k+1}]}) \ge |v_{k+1} - v_k| = \sqrt{2}$。
+
+由于 $\gamma$ 可求长，累加下界 $\sum_{k=0}^{m-1} \sqrt{2} \le \len(\gamma) < \infty$ 迫使上述过程在有限步 $m$ 后终止并满足 $v_m = B$。写出 $B - A = \sum_{k=0}^{m-1} (v_{k+1} - v_k)$ 并对 $\ell^1$ 范数使用三角不等式，得
+\[
+2N\sqrt{2} = \|B - A\|_1 \le \sum_{k=0}^{m-1} \|v_{k+1} - v_k\|_1 = m\sqrt{2},
+\]
+故 $m \ge 2N$。因此 $\len(\gamma) \ge m\sqrt{2} \ge 2N\sqrt{2} = \sqrt{2}\,|A - B|$。沿相邻节点交替走 $N$ 条长 $\sqrt{2}$ 的水平线段与 $N$ 条长 $\sqrt{2}$ 的竖直线段（每条线段均落于相应的凸透镜内）即可取到等号。
+
+特别地，若存在独立于 $A, B$ 的常数 $\alpha, K$ 使 $d_X(A, B) \le \alpha\,|A - B| + K$ 对所有 $A, B \in X$ 统一成立，则对一切 $N \ge 1$ 有 $2N\sqrt{2} \le 2\alpha N + K$；两边除以 $2N$ 后令 $N \to \infty$ 得 $\alpha \ge \sqrt{2}$。可见即使允许任意加项常数，斜率 $\sqrt{2}$ 亦不能降低。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:nonlf} 的证明]
+令 $\mathcal{F}$ 由圆心 $p = (p_x, p_y) \in \mathbb{R}^2$ 满足 $p_x < -1$ 或 $p_x \ge 1$ 的所有闭单位圆盘 $\overline{B}(p, 1)$ 组成。该族不可数，且覆盖 $\mathbb{R}^2$：当 $x < 0$ 时 $(x, y) \in \overline{B}((x - 1, y), 1)$；当 $x = 0$ 时 $(0, y) \in \overline{B}((1, y), 1)$；当 $0 < x < 1$ 时 $(x, y) \in \overline{B}((1, y), 1)$；当 $x \ge 1$ 时 $(x, y) \in \overline{B}((x, y), 1)$。
+
+对纵轴上任意点 $(0, y)$，每个满足 $p_x < -1$ 的圆心距 $(0, y)$ 严格大于 $1$，而每个满足 $p_x \ge 1$ 的圆心满足 $|(0, y) - p| = \sqrt{p_x^2 + (y - p_y)^2} \ge 1$，且等号成立当且仅当 $p = (1, y)$。故 $(0, y)$ 仅属于 $\mathcal{F}$ 中唯一的圆盘 $\overline{B}((1, y), 1)$，从而 $\{x = 0\} \cap X = \varnothing$。
+
+反之，对任意 $x < 0$ 的点 $(x, y)$，选取 $t \in (0, 1)$ 使 $x - t < -1$，则圆心 $p_0 = (x - t, y)$ 满足 $p_{0,x} < -1$ 且 $|p_0 - (x, y)| = t < 1$；$p_0$ 的某个开邻域含于 $\{p_x < -1\} \cap B((x, y), 1)$，故 $(x, y)$ 属于 $\mathcal{F}$ 中无穷多个圆盘。同理，对任意 $x > 0$ 的点 $(x, y)$，点 $p_0 = (\max(1, x), y)$ 满足 $p_{0,x} \ge 1$ 且 $|p_0 - (x, y)| = \max(0, 1 - x) < 1$，故有无穷多个圆心位于 $\{p_x \ge 1\} \cap B((x, y), 1)$ 的圆盘覆盖 $(x, y)$。
+
+因此 $X = \mathbb{R}^2 \setminus \{x = 0\} = \{x < 0\} \sqcup \{x > 0\}$，即两个非空开半平面的不交并。故 $X$ 不连通，且例如 $(-1, 0)$ 与 $(1, 0)$ 位于 $X$ 的不同道路连通支中。（这说明\emph{存在}某些不可数覆盖使 $X$ 失去连通性，并不意味着每个不可数覆盖都会失败；例如取圆心遍布 $\mathbb{R}^2$ 的所有单位圆盘时就有 $X = \mathbb{R}^2$。）
+\end{proof}
+
+作为本节结尾，我们指出定理~\ref{thm:main} 可推广至任意按指标计重的闭单位圆盘覆盖之二重覆盖区的\emph{闭包} $\overline{X}$，无需可数性或局部有限性假设。正如命题~\ref{prop:slit} 所示（该例中 $\overline{X} = \mathbb{R}^2$ 而 $X = \mathbb{R}^2 \setminus J$），当 $X$ 非闭时，这一闭包结论严格弱于定理~\ref{thm:main}，不能替代定理~\ref{thm:main} 在真实二重覆盖区 $X$ 中的结论。
+
+\begin{corollary}\label{cor:closure}
+设 $K > 0$ 为定理~\ref{thm:main} 中的绝对常数。对任意指标集 $I$（可以不可数）以及任意按指标计重的闭单位圆盘覆盖 $\mathcal{F} = \{D_i\}_{i \in I}$（$D_i = \overline{B}(p_i, 1)$，允许圆心重合，不要求局部有限性），令 $X = D_2(\mathcal{F})$。则：
+\begin{enumerate}
+\item[(a)] $X \ne \varnothing$，且对每个 $z \in \mathbb{R}^2$，
+\begin{equation}\label{eq:dist-X}
+\dist(z, X) = \inf_{\substack{i, j \in I \\ i \ne j}} \max\bigl\{\dist(z, D_i),\; \dist(z, D_j)\bigr\}.
+\end{equation}
+\item[(b)] 对所有 $A, B \in \overline{X}$，存在可求长曲线 $\gamma : [0, 1] \to \overline{X}$，满足 $\gamma(0) = A$、$\gamma(1) = B$ 以及
+\[
+\len(\gamma) \le \sqrt{2}\,|A - B| + K.
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+先通过一条统一断言证明 (a)：\emph{每个与两个不同指标圆盘 $D_{i_1}, D_{i_2}$（$i_1 \ne i_2$）均相交的开球 $B = B(z, r)$ 都必与 $X$ 相交。} 反设 $B \cap X = \varnothing$，令 $I_B := \{i \in I : D_i \cap B \ne \varnothing\}$。则各非空相对片 $\{D_i \cap B\}_{i \in I_B}$ 两两不交。对每个 $i \in I_B$，任取 $x \in D_i \cap B$ 与 $\delta > 0$ 使 $B(x, \delta) \subseteq B$；当 $x \ne p_i$ 时取线段插值点 $y := (1 - t)x + t p_i$，其中插值参数 $t := \min\bigl(\tfrac{1}{2}, \tfrac{\delta}{2|x - p_i|}\bigr)$（若 $x = p_i$ 则直接取 $y := x$），即得 $y \in B(p_i, 1) \cap B$。因此每个 $D_i \cap B$ 均含非空开子集，从而各含一个有理点（属于 $\mathbb{Q}^2$）；由两两不交性知 $I_B$ 至多可数。
+
+任取 $x_1 \in D_{i_1} \cap B$ 与 $x_2 \in D_{i_2} \cap B$（必有 $x_1 \ne x_2$），由 $B$ 的凸性知闭线段 $[x_1, x_2] \subset B$。于是各非空闭集 $[x_1, x_2] \cap D_i$（$i \in I_B$）将连续统 $[x_1, x_2]$ 划分为至少两个、至多可数个两两不交的闭子集，与引理~\ref{lem:sierpinski}（Sierpi\'nski 连续统划分定理~\cite{Sierpinski1918}）矛盾。断言得证。
+
+由于 $\mathbb{R}^2$ 无界而每个圆盘直径为 $2$，必有 $|I| \ge 2$；取充分大的开球 $B(0, r)$ 使其与两个不同指标圆盘相交，立即由上述断言得 $X \ne \varnothing$。接着固定 $z \in \mathbb{R}^2$，记 $R_z$ 为~\eqref{eq:dist-X} 右端的下确界。对任意 $x \in X$ 及互异见证 $i, j \in I$（满足 $x \in D_i \cap D_j$），有
+\[
+R_z \le \max\bigl\{\dist(z, D_i),\; \dist(z, D_j)\bigr\} \le |z - x|,
+\]
+从而 $R_z \le \dist(z, X)$。反之，对任意 $r > R_z$，存在互异指标 $i_1, i_2 \in I$ 满足 $\dist(z, D_{i_1}) < r$ 且 $\dist(z, D_{i_2}) < r$，故 $B(z, r)$ 同时与 $D_{i_1}, D_{i_2}$ 相交。由上述断言知 $B(z, r) \cap X \ne \varnothing$，即 $\dist(z, X) < r$。令 $r \downarrow R_z$ 得 $\dist(z, X) \le R_z$，证毕~\eqref{eq:dist-X}。
+
+再证 (b)。固定 $A, B \in \overline{X}$。若 $A = B$，常值曲线 $\gamma \equiv A$ 平凡满足结论；设 $A \ne B$。对每个整数 $n \ge 1$，置 $\varepsilon_n := 1/n$ 并考虑格点 $\Lambda_n := \varepsilon_n \mathbb{Z}^2$。平面上每一点 $x \in \mathbb{R}^2$ 到某个 $q \in \Lambda_n$ 的距离至多为 $\varepsilon_n/\sqrt{2} < \varepsilon_n$。对每个 $q \in \Lambda_n$，选定一个指标 $i(q) \in I$ 使 $q \in D_{i(q)}$。因 $A, B \in \overline{X}$，可分别选取 $A_n \in X \cap B(A, \varepsilon_n)$ 及其互异见证 $i_{A,n} \ne j_{A,n} \in I$（$A_n \in D_{i_{A,n}} \cap D_{j_{A,n}}$），以及 $B_n \in X \cap B(B, \varepsilon_n)$ 及其互异见证 $i_{B,n} \ne j_{B,n} \in I$（$B_n \in D_{i_{B,n}} \cap D_{j_{B,n}}$）。定义\emph{集合意义下的子集}（不重复计入同一指标）
+\[
+J_n := \{i(q) : q \in \Lambda_n\} \cup \{i_{A,n}, j_{A,n}, i_{B,n}, j_{B,n}\} \subseteq I,
+\]
+以及膨胀圆盘族 $\mathcal{F}_n := \{D_i^{(1+\varepsilon_n)}\}_{i \in J_n}$，其中 $D_i^{(1+\varepsilon_n)} := \overline{B}(p_i, 1 + \varepsilon_n)$。注意若 $I$ 中同一指标被多次选中，其在 $J_n$ 中仅出现一次；而 $i_{A,n}$ 与 $j_{A,n}$ 在 $J_n$ 中仍保持互异（$i_{B,n}, j_{B,n}$ 同理）。
+
+我们验证 $\mathcal{F}_n$ 覆盖 $\mathbb{R}^2$、按指标计重局部有限（从而至多可数），且 $A, B \in D_2(\mathcal{F}_n)$：
+\begin{itemize}
+\item 对任意 $x \in \mathbb{R}^2$，取 $q \in \Lambda_n$ 使 $|x - q| < \varepsilon_n$，则 $|x - p_{i(q)}| \le |x - q| + |q - p_{i(q)}| < 1 + \varepsilon_n$，故 $x \in D_{i(q)}^{(1+\varepsilon_n)}$。
+\item 对任意 $r > 0$，若 $i \in J_n$ 满足 $D_i^{(1+\varepsilon_n)} \cap B(0, r) \ne \varnothing$，则 $|p_i| < r + 1 + \varepsilon_n$；若 $i = i(q)$（$q \in \Lambda_n$），则 $|q| \le |q - p_i| + |p_i| < r + 2 + \varepsilon_n$。因此 $J_n$ 中与 $B(0, r)$ 相交的指标至多有 $|\Lambda_n \cap B(0, r + 2 + \varepsilon_n)| + 4 < \infty$ 个。
+\item 因 $A_n \in D_{i_{A,n}} \cap B(A, \varepsilon_n)$，有 $|A - p_{i_{A,n}}| \le |A - A_n| + |A_n - p_{i_{A,n}}| < 1 + \varepsilon_n$，同理 $|A - p_{j_{A,n}}| < 1 + \varepsilon_n$；于是 $A \in D_2(\mathcal{F}_n)$，同理 $B \in D_2(\mathcal{F}_n)$。
+\end{itemize}
+
+将 $\mathcal{F}_n$ 按比例 $(1 + \varepsilon_n)^{-1}$ 缩放，得到局部有限（故至多可数）、按指标计重的闭单位圆盘覆盖 $\mathcal{G}_n := \{\overline{B}(p_i/(1+\varepsilon_n), 1)\}_{i \in J_n}$，且 $D_2(\mathcal{G}_n) = (1 + \varepsilon_n)^{-1} D_2(\mathcal{F}_n)$。对 $D_2(\mathcal{G}_n)$ 中的两点 $(1 + \varepsilon_n)^{-1}A$ 与 $(1 + \varepsilon_n)^{-1}B$ 应用定理~\ref{thm:main} 后再放大 $1 + \varepsilon_n$ 倍，即得连接 $A, B$ 的可求长曲线 $\gamma_n : [0, 1] \to D_2(\mathcal{F}_n)$，满足
+\[
+L_n := \len(\gamma_n) \le \sqrt{2}\,|A - B| + (1 + \varepsilon_n)K \le M := \sqrt{2}\,|A - B| + 2K.
+\]
+对任意 $z \in D_2(\mathcal{F}_n)$，存在互异 $i, j \in J_n \subseteq I$ 使 $z \in D_i^{(1+\varepsilon_n)} \cap D_j^{(1+\varepsilon_n)}$，故 $\dist(z, D_i) = \max\{0, |z - p_i| - 1\} \le \varepsilon_n$ 且 $\dist(z, D_j) \le \varepsilon_n$。由 (a) 可得
+\[
+\dist(z, X) \le \varepsilon_n \qquad \forall\, z \in D_2(\mathcal{F}_n).
+\]
+
+因 $L_n \ge |A - B| > 0$，设 $s_n(t) := \len(\gamma_n|_{[0, t]})$ 为由 $[0, 1]$ 满射到 $[0, L_n]$ 的连续不减弧长函数，并定义常速重参数化 $\eta_n : [0, 1] \to D_2(\mathcal{F}_n)$ 为：当 $s_n(t) = u L_n$ 时令 $\eta_n(u) := \gamma_n(t)$。若 $s_n(t_1) = s_n(t_2)$，则 $|\gamma_n(t_2) - \gamma_n(t_1)| \le |s_n(t_2) - s_n(t_1)| = 0$，故 $\eta_n$ 良定义；且 $\eta_n(0) = A$、$\eta_n(1) = B$、$\eta_n([0, 1]) = \gamma_n([0, 1])$、$\len(\eta_n) = L_n$，并对一切 $u, v \in [0, 1]$ 有 $|\eta_n(v) - \eta_n(u)| \le L_n|v - u| \le M|v - u|$。于是 $\{\eta_n\}_{n=1}^\infty$ 一致有界（含于 $\overline{B}(A, M)$）且等度连续。
+
+由 Arzel\`a--Ascoli 定理，存在子列 $\{\eta_{n_k}\}_{k=1}^\infty$ 在 $[0, 1]$ 上一致收敛到某连续曲线 $\gamma : [0, 1] \to \mathbb{R}^2$，满足 $\gamma(0) = A$ 与 $\gamma(1) = B$。对任意 $u \in [0, 1]$，由 $\dist(\cdot, X)$ 的连续性得
+\[
+\dist(\gamma(u), X) = \lim_{k\to\infty} \dist(\eta_{n_k}(u), X) \le \lim_{k\to\infty} \varepsilon_{n_k} = 0,
+\]
+故 $\gamma(u) \in \overline{X}$。最后，对 $[0, 1]$ 的任意有限分划 $0 = t_0 < t_1 < \dots < t_m = 1$，
+\begin{align*}
+\sum_{r=1}^m |\gamma(t_r) - \gamma(t_{r-1})|
+&= \lim_{k\to\infty} \sum_{r=1}^m |\eta_{n_k}(t_r) - \eta_{n_k}(t_{r-1})|
+\le \liminf_{k\to\infty} L_{n_k} \\
+&\le \liminf_{k\to\infty}\bigl(\sqrt{2}\,|A - B| + (1 + \varepsilon_{n_k})K\bigr)
+= \sqrt{2}\,|A - B| + K.
+\end{align*}
+对所有有限分划取上确界，即知 $\gamma$ 可求长且 $\len(\gamma) \le \sqrt{2}\,|A - B| + K$。
+\end{proof}
+
+\appendix
+
+\section{光滑带状剖面与初等常数}\label{app:profile}
+
+本附录给出第~\ref{sec:flow} 与第~\ref{sec:absorb} 节所用带状剖面 $w(x)$ 的显式构造及导数上界，并汇总吸收估计中使用的初等 Young 不等式与 $p$-级数上界。
+
+\begin{lemma}\label{lem:profile-c6}
+固定 $\tilde{d} > 100$。取光滑截断函数 $\zeta \in C^\infty(\mathbb{R})$ 满足 $0 \le \zeta \le 1$、$x \le 4$ 时 $\zeta(x) = 0$、$x \ge 5$ 时 $\zeta(x) = 1$，并取光滑截断函数 $\chi \in C^\infty(\mathbb{R})$ 满足 $0 \le \chi \le 1$、$\supp \chi \subseteq [-3, \tilde{d} + 3]$、在 $[-2, \tilde{d} + 2]$ 上 $\chi \equiv 1$，且两端过渡形状固定（不依赖 $\tilde{d}$）。定义
+\[
+f(x) := 1 + \zeta(x)\zeta(\tilde{d} - x)\,\frac{x(\tilde{d} - x)}{\tilde{d}},
+\qquad
+w(x) := f(x)^{2/5},
+\qquad
+r_x := 1 + \max\bigl(0,\, \min(x, \tilde{d} - x)\bigr).
+\]
+则 $w \in C^\infty(\mathbb{R})$（特别地 $w \in C^6(\mathbb{R})$），并且：
+\begin{enumerate}
+\item[(a)] 对一切 $x \in \mathbb{R}$ 有 $w(x) \ge 1$，且当 $x \le 4$ 或 $x \ge \tilde{d} - 4$ 时 $w(x) = 1$。
+\item[(b)] 存在独立于 $x$ 与 $\tilde{d}$ 的绝对常数 $0 < c_w \le C_w$，使得
+\[
+c_w\, r_x^{2/5} \le w(x) \le C_w\, r_x^{2/5} \qquad \forall\, x \in \mathbb{R}.
+\]
+\item[(c)] 对每个整数 $k \in \{0, 1, \dots, 6\}$，存在独立于 $x$ 与 $\tilde{d}$ 的绝对常数 $C_k > 0$，使得
+\[
+|w^{(k)}(x)| \le C_k\,\frac{w(x)}{r_x^k} \qquad \forall\, x \in \mathbb{R}.
+\]
+\item[(d)] $|w'(x)|$ 在 $\mathbb{R}$ 上一致有界，且 $\int_{\mathbb{R}} |w'(x)|^2\,dx \le C$（$C > 0$ 为绝对常数）。
+\end{enumerate}
+此外，归一化核函数 $g(\xi) := c_g(1 - \xi^2)_+^6$（其中 $c_g > 0$ 取为使 $\int_{\mathbb{R}} g = 1$）属于 $C^5(\mathbb{R})$，且对 $0 \le i \le 5$ 满足 $|g^{(i)}(\xi)| \le C(1 - |\xi|)_+^{6-i}$。
+\end{lemma}
+
+\begin{proof}
+由于 $x \le 4$ 时 $\zeta(x) = 0$，$x \ge \tilde{d} - 4$ 时 $\zeta(\tilde{d} - x) = 0$，函数 $f(x)$ 处处满足 $f(x) \ge 1$（因在 $(4, \tilde{d} - 4)$ 上 $x(\tilde{d} - x)/\tilde{d} > 0$），并在 $(-\infty, 4] \cup [\tilde{d} - 4, \infty)$ 上恒为 $1$。又 $s \mapsto s^{2/5}$ 在 $(0, \infty)$ 上为 $C^\infty$ 且 $f \in C^\infty(\mathbb{R})$ 取值于 $[1, \infty)$，故 $w \in C^\infty(\mathbb{R})$，即得 (a)。
+
+对于 (b)，由对称性 $x \mapsto \tilde{d} - x$ 只需考察 $x \le \tilde{d}/2$：
+\begin{itemize}
+\item 在 $(-\infty, 4]$ 上，$f(x) = 1$ 且 $1 \le r_x \le 5$，故 $5^{-1} r_x \le f(x) \le r_x$。
+\item 在 $[4, 5]$ 上，$0 \le \zeta(x) \le 1$、$\zeta(\tilde{d} - x) = 1$ 且 $0 \le x(\tilde{d} - x)/\tilde{d} \le x \le 5$，故 $1 \le f(x) \le 6$ 而 $5 \le r_x \le 6$，从而 $6^{-1} r_x \le f(x) \le 6 r_x$。
+\item 在 $[5, \tilde{d}/2]$ 上，$\zeta(x) = \zeta(\tilde{d} - x) = 1$ 且 $\tfrac{1}{2} \le (\tilde{d} - x)/\tilde{d} \le 1$，故 $\tfrac{1}{2} x \le x(\tilde{d} - x)/\tilde{d} \le x$。因 $r_x = 1 + x$，即得 $\tfrac{1}{2} r_x \le 1 + \tfrac{1}{2} x \le f(x) \le 1 + x = r_x$。
+\end{itemize}
+因此在 $\mathbb{R}$ 上一致有 $f(x) \asymp r_x$，两端取 $2/5$ 次幂即证 (b)。
+
+对于 (c)，首先验证对每个 $1 \le m \le 6$ 有 $|f^{(m)}(x)| \le C'_m f(x) r_x^{-m}$：
+\begin{itemize}
+\item 在 $(-\infty, 4] \cup [\tilde{d} - 4, \infty)$ 上，$f^{(m)}(x) = 0$。
+\item 在过渡带 $[4, 5] \cup [\tilde{d} - 5, \tilde{d} - 4]$ 上，有 $r_x \asymp 1$ 与 $f(x) \asymp 1$；由于 $\zeta$ 固定，且 $x(\tilde{d} - x)/\tilde{d}$ 在 $[4, 5]$ 上各阶导数一致有界（一阶导数 $1 - 2x/\tilde{d} \in [0, 1]$，二阶导数 $-2/\tilde{d} \in (-2/100, 0)$，更高阶导数为 $0$），由 Leibniz 法则得 $|f^{(m)}(x)| \le C''_m \le C'_m f(x) r_x^{-m}$。
+\item 在内部区间 $[5, \tilde{d} - 5]$ 上，$f(x) = 1 + x(\tilde{d} - x)/\tilde{d}$，于是
+\[
+|f'(x)| = \Bigl|1 - \frac{2x}{\tilde{d}}\Bigr| \le 1 \le C'_1 \frac{f(x)}{r_x},
+\qquad
+|f''(x)| = \frac{2}{\tilde{d}} \le \frac{2}{r_x} \le C'_2 \frac{f(x)}{r_x^2}
+\]
+（这里用到了 $\tilde{d} > 100$ 所蕴含的 $r_x \le 1 + \tilde{d}/2 \le \tilde{d}$），且对一切 $m \ge 3$ 有 $f^{(m)}(x) = 0$。
+\end{itemize}
+现在，对任意 $1 \le k \le 6$，Fa\`a di Bruno 公式将 $w^{(k)}(x) = \frac{d^k}{dx^k}\bigl(f(x)^{2/5}\bigr)$ 表示为如下各项的有限线性组合：
+\[
+f(x)^{2/5 - s} \prod_{j=1}^s f^{(m_j)}(x),
+\]
+其中 $1 \le s \le k$ 且正整数 $m_1, \dots, m_s \ge 1$ 满足 $m_1 + \dots + m_s = k$。用 $|f^{(m_j)}(x)| \le C'_{m_j} f(x) r_x^{-m_j}$ 估计每一因子，得到
+\[
+\bigl|f(x)^{2/5 - s} \prod_{j=1}^s f^{(m_j)}(x)\bigr|
+\le \Bigl(\prod_{j=1}^s C'_{m_j}\Bigr) f(x)^{2/5} r_x^{-(m_1 + \dots + m_s)}
+= \Bigl(\prod_{j=1}^s C'_{m_j}\Bigr) \frac{w(x)}{r_x^k},
+\]
+从而证明 (c)（$k = 0$ 的情形取 $C_0 = 1$ 即可）。
+
+对于 (d)，取 (c) 中 $k = 1$ 并结合 (b) 可得 $|w'(x)| \le C_1 w(x)/r_x \le C_1 C_w r_x^{-3/5}$，因 $r_x \ge 1$ 故一致有界。又 $w'(x) = 0$ 在 $[4, \tilde{d} - 4]$ 之外成立，由对称性有
+\[
+\int_{\mathbb{R}} |w'(x)|^2\,dx
+= 2\int_4^{\tilde{d}/2} |w'(x)|^2\,dx
+\le 2(C_1 C_w)^2 \int_4^\infty (1 + x)^{-6/5}\,dx
+= 10(C_1 C_w)^2\, 5^{-1/5} \le C.
+\]
+最后，因 $(1 - \xi^2)_+^6 = (1 - |\xi|)_+^6 (1 + |\xi|)^6$ 在 $\xi = \pm 1$ 处以 $6$ 阶零点消失，故它属于 $C^5(\mathbb{R})$；由 Leibniz 法则逐阶求导即得对 $0 \le i \le 5$ 有 $|g^{(i)}(\xi)| \le C(1 - |\xi|)_+^{6-i}$。
+\end{proof}
+
+\begin{lemma}\label{lem:p-series}
+\begin{enumerate}
+\item[(a)] \emph{（Young 不等式）} 对一切 $a, b \ge 0$ 及满足 $1/p + 1/q = 1$ 的共轭指数 $p, q > 1$，有 $ab \le a^p/p + b^q/q$。特别地，取 $p = 4$ 与 $q = 4/3$，对任意 $\varepsilon > 0$ 与一切 $a, b \ge 0$，
+\[
+ab \le \varepsilon a^4 + \frac{3}{4}(4\varepsilon)^{-1/3} b^{4/3}.
+\]
+\item[(b)] \emph{（$p$-级数上界）} 对每个实数 $p > 1$，
+\[
+\sum_{n=1}^\infty n^{-p} \le 1 + \int_1^\infty t^{-p}\,dt = 1 + \frac{1}{p - 1} = \frac{p}{p - 1}.
+\]
+特别地，第~\ref{sec:absorb} 节出现的三个级数满足
+\[
+\sum_{n=1}^\infty n^{-16/15} \le 16,
+\qquad
+\sum_{n=1}^\infty n^{-12/5} \le \frac{12}{7},
+\qquad
+\sum_{n=1}^\infty n^{-6/5} \le 6.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) 由对数函数 $\log$ 的凹性即得（当 $a, b > 0$ 时，有 $\log(a^p/p + b^q/q) \ge \frac{1}{p}\log a^p + \frac{1}{q}\log b^q = \log(ab)$；当 $ab = 0$ 时平凡成立）。取 $p = 4$、$q = 4/3$，并将 $(a, b)$ 替换为 $((4\varepsilon)^{1/4} a,\; (4\varepsilon)^{-1/4} b)$ 即得所述放缩形式。
+
+对于 (b)，由于 $t \mapsto t^{-p}$ 在 $[1, \infty)$ 上为正且严格递减，对每个整数 $n \ge 2$ 有 $n^{-p} \le \int_{n-1}^n t^{-p}\,dt$。对 $n \ge 2$ 求和并加上 $n = 1$ 项，得
+\[
+\sum_{n=1}^\infty n^{-p} \le 1 + \int_1^\infty t^{-p}\,dt = 1 + \left[-\frac{t^{1-p}}{p - 1}\right]_1^\infty = 1 + \frac{1}{p - 1} = \frac{p}{p - 1}.
+\]
+分别代入 $p = 16/15$、$p = 12/5$ 与 $p = 6/5$，即得上界 $16$、$12/7$ 与 $6$。
+\end{proof}
+
+\bibliographystyle{amsplain}
 \bibliography{refs}
 
 \end{document}

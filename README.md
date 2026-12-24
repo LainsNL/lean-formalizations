@@ -7,7 +7,7 @@ Integrated public repository hosting self-contained Lean 4 formalizations prepar
 | Project | Path | Main Theorems | Axioms | Lean Toolchain | Manuscripts |
 |---|---|---|---|---|---|
 | Ghafari–Wanless Conjecture 3 ($n \ge 14$) | [`projects/gw2026-conjecture3`](projects/gw2026-conjecture3) | `GW26.conjecture3`, `GW26.even_ge_16`, `GW26.even_ge_14` | `propext`, `Quot.sound` | `v4.36.0` | [EN](projects/gw2026-conjecture3/paper/even_order_latin_squares.pdf) / [ZH](projects/gw2026-conjecture3/paper/even_order_latin_squares_zh.pdf) |
-| Fejes Tóth Doubly Covered Region | [`projects/fejes-toth-doubly-covered`](projects/fejes-toth-doubly-covered) | `FejesToth.main`, `sqLattice_*`, `non_locally_finite_counterexample` | `propext`, `Classical.choice`, `Quot.sound` | `v4.36.0` | [EN](projects/fejes-toth-doubly-covered/paper/doubly_covered_paths.pdf) / [ZH](projects/fejes-toth-doubly-covered/paper/doubly_covered_paths_zh.pdf) |
+| Fejes Tóth Doubly Covered Region (Countable) | [`projects/fejes-toth-doubly-covered`](projects/fejes-toth-doubly-covered) | `FejesToth.countable_main`, `finite_forbidden_bound`, `intrinsic_dist_limit` | `propext`, `Classical.choice`, `Quot.sound` | `v4.36.0` | [EN](projects/fejes-toth-doubly-covered/paper/doubly_covered_paths.pdf) / [ZH](projects/fejes-toth-doubly-covered/paper/doubly_covered_paths_zh.pdf) |
 
 ## Repository Conventions
 
